@@ -1,0 +1,14 @@
+.generador-qr {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.generador-header h2 {
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.generador-header p {
+  color: var(--text-secondary);
+}

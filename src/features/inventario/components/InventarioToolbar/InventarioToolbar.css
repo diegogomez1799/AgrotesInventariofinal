@@ -1,0 +1,77 @@
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.buscador {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  outline: none;
+  font-size: 15px;
+  transition: 0.25s;
+}
+
+.buscador:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-escanear,
+.btn-exportar,
+.btn-reiniciar {
+  border: none;
+  color: white;
+  padding: 14px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.btn-escanear {
+  background: var(--primary);
+}
+
+.btn-escanear:hover {
+  transform: translateY(-2px);
+}
+
+.btn-reiniciar {
+  background: var(--danger);
+}
+
+.btn-reiniciar:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .acciones {
+    flex-direction: column-reverse;
+  }
+
+  .btn-escanear,
+  .btn-exportar,
+  .btn-reiniciar {
+    width: 100%;
+  }
+}
+.btn-exportar {
+  background: var(--accent);
+}
+
+.btn-exportar:hover {
+  transform: translateY(-2px);
+}

@@ -1,0 +1,59 @@
+.tabla-container {
+  width: 100%;
+  max-height: 600px;
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.tabla-inventario {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-inventario thead th {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  background: var(--secondary);
+
+  color: white;
+
+  padding: 18px;
+
+  text-align: left;
+}
+
+.tabla-inventario td {
+  padding: 18px;
+
+  border-bottom: 1px solid #ececec;
+}
+
+.tabla-inventario tbody tr:hover {
+  background: #f7faf8;
+}
+
+.tabla-vacia {
+  background: white;
+  padding: 60px;
+  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+}
+
+.tabla-vacia h3 {
+  margin-bottom: 10px;
+}
+
+.tabla-vacia p {
+  color: var(--text-secondary);
+}
+.fila-inventario {
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.fila-inventario:hover {
+  background: #f4faf4;
+}

@@ -1,0 +1,49 @@
+.toast {
+  position: fixed;
+
+  top: 25px;
+
+  right: 25px;
+
+  min-width: 300px;
+
+  padding: 18px 22px;
+
+  border-radius: 12px;
+
+  color: white;
+
+  font-weight: 600;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+  z-index: 5000;
+
+  animation: toast 0.35s ease;
+}
+
+.success {
+  background: var(--primary);
+}
+
+.error {
+  background: var(--danger);
+}
+
+.info {
+  background: var(--info);
+}
+
+@keyframes toast {
+  from {
+    transform: translateX(100%);
+
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+
+    opacity: 1;
+  }
+}

@@ -1,0 +1,16 @@
+.dashboard {
+  padding-top: var(--spacing-lg);
+}
+
+.dashboard-title {
+  text-align: center;
+  color: var(--secondary);
+  margin-bottom: var(--spacing-xl);
+  font-size: 2rem;
+}
+
+.dashboard-subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-xl);
+}

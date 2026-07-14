@@ -1,0 +1,162 @@
+.qr-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 1000;
+}
+
+.qr-modal {
+  width: 380px;
+  max-width: 95%;
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+
+  animation: aparecer 0.2s ease;
+}
+
+.qr-modal h2 {
+  margin: 0 0 20px;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.qr-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+}
+
+.qr-image {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+}
+
+.codigo {
+  margin-top: 18px;
+  margin-bottom: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.nombre {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.unidad {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.acciones-qr {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-descargar,
+.btn-imprimir {
+  flex: 1;
+  border: none;
+  color: white;
+  padding: 14px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.btn-descargar {
+  background: var(--primary);
+}
+
+.btn-imprimir {
+  background: var(--accent);
+}
+
+.btn-descargar:hover,
+.btn-imprimir:hover,
+.btn-cerrar:hover {
+  transform: translateY(-2px);
+}
+
+.btn-cerrar {
+  width: 100%;
+  margin-top: 14px;
+  border: none;
+  background: var(--danger);
+  color: white;
+  padding: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.qr-preview-vacio {
+  padding: 60px 30px;
+  background: white;
+  border-radius: 16px;
+  border: 2px dashed #d1d5db;
+  text-align: center;
+}
+
+.qr-preview-vacio h3 {
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.qr-preview-vacio p {
+  color: var(--text-secondary);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .qr-modal {
+    width: 95%;
+    padding: 18px;
+  }
+
+  .qr-image {
+    width: 150px;
+    height: 150px;
+  }
+
+  .acciones-qr {
+    flex-direction: column;
+  }
+
+  .btn-descargar,
+  .btn-imprimir {
+    width: 100%;
+  }
+}

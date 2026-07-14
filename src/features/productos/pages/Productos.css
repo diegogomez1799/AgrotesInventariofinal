@@ -1,0 +1,37 @@
+.productos {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.productos-header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+
+  color: white;
+
+  padding: 28px;
+
+  border-radius: 18px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.productos-header h2 {
+  margin-bottom: 8px;
+
+  color: white;
+}
+
+.productos-header p {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.productos-info {
+  background: white;
+
+  padding: 18px 22px;
+
+  border-radius: 14px;
+
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+}

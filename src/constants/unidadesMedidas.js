@@ -1,0 +1,17 @@
+export const UNIDADES_MEDIDA = [
+  "Un _Unidad",
+  "Kg _Kilogramo",
+  "Gr _Gramo",
+  "Mt _Metro",
+  "Cm _Centímetro",
+  "Mm _Milímetro",
+  "Lt _Litro",
+  "Ml _Mililitro",
+  "Gal _Galón",
+  "Cj _Caja",
+  "Pq _Paquete",
+  "Par",
+  "Rollo",
+  "Saco",
+  "Bulto",
+];
