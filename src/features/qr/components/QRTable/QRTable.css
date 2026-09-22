@@ -1,46 +1,338 @@
 .tabla-container {
-  overflow-x: auto;
-}
-
-.tabla-qr {
   width: 100%;
-  border-collapse: collapse;
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
+  max-height: 70vh;
+  overflow: auto;
+
+  background: #fff;
+
+  border: 1px solid #e9ecef;
+  border-radius: 14px;
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .06);
 }
 
-.tabla-qr thead {
-  background: var(--primary);
-  color: white;
+/* Scroll */
+
+.tabla-container::-webkit-scrollbar{
+  width:7px;
+  height:7px;
 }
 
-.tabla-qr th,
-.tabla-qr td {
-  padding: 14px 16px;
-  text-align: left;
-  border-bottom: 1px solid #ececec;
+.tabla-container::-webkit-scrollbar-thumb{
+  background:#c9c9c9;
+  border-radius:20px;
 }
 
-.tabla-qr tbody tr:hover {
-  background: #f8f9fa;
+.tabla-container::-webkit-scrollbar-thumb:hover{
+  background:#a8a8a8;
 }
 
-.btn-generar {
-  border: none;
-  background: var(--accent);
-  color: white;
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s;
+/* ==========================
+   TABLA
+========================== */
+
+.tabla-qr{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
 }
 
-.btn-generar:hover {
-  transform: translateY(-2px);
+/* ==========================
+   ENCABEZADO
+========================== */
+
+.tabla-qr thead th{
+
+  position:sticky;
+  top:0;
+  z-index:20;
+
+  background:var(--secondary);
+
+  color:white;
+
+  padding:16px 12px;
+
+  text-align:left;
+
+  font-size:14px;
+
+  font-weight:600;
+
+  letter-spacing:.3px;
+
+  border-bottom:1px solid rgba(255,255,255,.12);
+
 }
 
-.tabla-vacia {
-  text-align: center;
-  padding: 40px;
+/* ==========================
+   CUERPO
+========================== */
+
+.tabla-qr td{
+
+  padding:15px 12px;
+
+  font-size:14px;
+
+  color:#333;
+
+  border-bottom:1px solid #efefef;
+
+  vertical-align:middle;
+
+}
+
+.tabla-qr tbody tr:nth-child(even){
+
+  background:#fcfcfc;
+
+}
+
+.tabla-qr tbody tr{
+
+  cursor:pointer;
+
+  transition:background .25s;
+
+}
+
+.tabla-qr tbody tr:hover{
+
+  background:#eef8ef;
+
+}
+
+/* ==========================
+   FILA SELECCIONADA
+========================== */
+
+.fila-seleccionada{
+
+  background:#e8f7e8 !important;
+
+}
+
+.fila-seleccionada:hover{
+
+  background:#def3df !important;
+
+}
+
+/* ==========================
+   COLUMNAS
+========================== */
+
+.tabla-qr th:nth-child(1),
+.tabla-qr td:nth-child(1){
+
+  width:8%;
+
+  text-align:center;
+
+}
+
+.tabla-qr th:nth-child(2),
+.tabla-qr td:nth-child(2){
+
+  width:18%;
+
+  white-space:nowrap;
+
+}
+
+.tabla-qr th:nth-child(3),
+.tabla-qr td:nth-child(3){
+
+  width:42%;
+
+}
+
+.tabla-qr th:nth-child(4),
+.tabla-qr td:nth-child(4){
+
+  width:12%;
+
+  text-align:center;
+
+}
+
+.tabla-qr th:nth-child(5),
+.tabla-qr td:nth-child(5){
+
+  width:20%;
+
+  text-align:center;
+
+}
+
+/* ==========================
+   BOTÓN
+========================== */
+
+.btn-generar{
+
+  border:none;
+
+  background:var(--primary);
+
+  color:white;
+
+  padding:10px 14px;
+
+  border-radius:8px;
+
+  font-size:13px;
+
+  font-weight:600;
+
+  cursor:pointer;
+
+  transition:.2s;
+
+}
+
+.btn-generar:hover{
+
+  transform:translateY(-1px);
+
+  filter:brightness(.95);
+
+}
+
+/* ==========================
+   TABLA VACÍA
+========================== */
+
+.tabla-vacia{
+
+  background:white;
+
+  padding:70px;
+
+  text-align:center;
+
+  border-radius:16px;
+
+  box-shadow:0 6px 20px rgba(0,0,0,.06);
+
+}
+
+.tabla-vacia h3{
+
+  margin-bottom:10px;
+
+}
+
+.tabla-vacia p{
+
+  color:var(--text-secondary);
+
+}
+
+/* ==========================
+   TABLET
+========================== */
+
+@media(max-width:768px){
+
+  .tabla-container{
+
+    max-height:70vh;
+
+  }
+
+  .tabla-qr thead th{
+
+    padding:12px 8px;
+
+    font-size:13px;
+
+  }
+
+  .tabla-qr td{
+
+    padding:12px 8px;
+
+    font-size:13px;
+
+  }
+
+}
+
+/* ==========================
+   CELULAR
+========================== */
+
+@media(max-width:480px){
+
+  .tabla-container{
+
+    max-height:65vh;
+
+  }
+
+  .tabla-qr thead th{
+
+    padding:10px 4px;
+
+    font-size:11px;
+
+  }
+
+  .tabla-qr td{
+
+    padding:10px 4px;
+
+    font-size:11px;
+
+  }
+
+  .tabla-qr th:nth-child(1),
+  .tabla-qr td:nth-child(1){
+
+    width:8%;
+
+  }
+
+  .tabla-qr th:nth-child(2),
+  .tabla-qr td:nth-child(2){
+
+    width:20%;
+
+  }
+
+  .tabla-qr th:nth-child(3),
+  .tabla-qr td:nth-child(3){
+
+    width:36%;
+
+    word-break:break-word;
+
+  }
+
+  .tabla-qr th:nth-child(4),
+  .tabla-qr td:nth-child(4){
+
+    width:12%;
+
+  }
+
+  .tabla-qr th:nth-child(5),
+  .tabla-qr td:nth-child(5){
+
+    width:24%;
+
+  }
+
+  .btn-generar{
+
+    width:100%;
+
+    padding:8px 4px;
+
+    font-size:10px;
+
+  }
+
 }

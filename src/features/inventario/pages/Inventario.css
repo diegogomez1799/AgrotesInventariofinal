@@ -1,11 +1,24 @@
+/* =========================================
+   CONTENEDOR PRINCIPAL
+========================================= */
+
 .inventario {
   display: flex;
   flex-direction: column;
   gap: 25px;
 }
 
+
+/* =========================================
+   HEADER
+========================================= */
+
 .inventario-header {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    var(--secondary)
+  );
 
   color: white;
 
@@ -13,25 +26,265 @@
 
   border-radius: 18px;
 
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .inventario-header h2 {
-  margin-bottom: 8px;
+  margin: 0 0 8px;
 
   color: white;
+
+  font-size: 2rem;
 }
 
 .inventario-header p {
+  margin: 0;
+
   color: rgba(255, 255, 255, 0.9);
+
+  line-height: 1.5;
 }
 
-.inventario-info {
-  background: white;
 
+/* =========================================
+   ÚLTIMO PRODUCTO INVENTARIADO
+========================================= */
+
+.ultimo-inventariado {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 16px 20px;
+
+  background: var(--white);
+
+  border-left: 5px solid var(--primary);
+
+  border-radius: 12px;
+
+  box-shadow: var(--shadow);
+}
+
+.ultimo-inventariado-icono {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 40px;
+
+  height: 40px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--primary);
+
+  color: white;
+
+  font-size: 20px;
+
+  font-weight: bold;
+}
+
+.ultimo-inventariado-info {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.ultimo-inventariado-info span {
+  color: var(--text-secondary);
+
+  font-size: 13px;
+}
+
+.ultimo-inventariado-info strong {
+  color: var(--text-primary);
+
+  font-size: 16px;
+}
+
+
+/* =========================================
+   FILTRO DE INVENTARIO
+========================================= */
+
+.filtro-inventario {
+  display: flex;
+
+  justify-content: flex-end;
+
+  margin-top: -8px;
+
+  margin-bottom: -8px;
+}
+
+.filtro-inventario button {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 8px 13px;
+
+  border: 1px solid #e1e7e2;
+
+  border-radius: 20px;
+
+  background: var(--white);
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.filtro-inventario button::before {
+  content: "☷";
+
+  font-size: 15px;
+
+  line-height: 1;
+}
+
+.filtro-inventario button:hover {
+  border-color: var(--primary);
+
+  color: var(--primary);
+
+  transform: translateY(-1px);
+}
+
+.filtro-inventario button.filtro-activo {
+  border-color: var(--primary);
+
+  background: #eef7ef;
+
+  color: var(--primary);
+}
+
+.filtro-inventario button.filtro-activo::before {
+  content: "✓";
+}
+
+
+/* =========================================
+   INFORMACIÓN DEL INVENTARIO
+========================================= */
+
+.inventario-info {
   padding: 18px 22px;
+
+  background: var(--white);
 
   border-radius: 14px;
 
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow);
+}
+
+.inventario-info p {
+  margin: 0;
+
+  color: var(--text-secondary);
+
+  font-size: 15px;
+}
+
+.inventario-info strong {
+  color: var(--text-primary);
+
+  font-size: 17px;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .inventario {
+    gap: 18px;
+  }
+
+  .inventario-header {
+    padding: 22px;
+  }
+
+  .inventario-header h2 {
+    font-size: 1.7rem;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .inventario {
+    gap: 14px;
+  }
+
+  .inventario-header {
+    padding: 18px;
+  }
+
+  .inventario-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .inventario-header p {
+    font-size: 14px;
+  }
+
+  .ultimo-inventariado {
+    gap: 10px;
+
+    padding: 14px 15px;
+  }
+
+  .ultimo-inventariado-icono {
+    width: 36px;
+
+    height: 36px;
+
+    font-size: 18px;
+  }
+
+  .ultimo-inventariado-info strong {
+    font-size: 14px;
+  }
+
+  .filtro-inventario {
+    justify-content: flex-start;
+
+    margin-top: -4px;
+
+    margin-bottom: -4px;
+  }
+
+  .filtro-inventario button {
+    padding: 7px 11px;
+
+    font-size: 12px;
+  }
+
+  .inventario-info {
+    padding: 15px 18px;
+  }
 }

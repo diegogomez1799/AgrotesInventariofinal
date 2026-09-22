@@ -1,112 +1,289 @@
+/* ==========================
+CONTENEDOR
+========================== */
+
 .tabla-container {
   width: 100%;
-  max-height: 600px;
+  max-height: 70vh;
   overflow: auto;
-  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
+
+/* ==========================
+SCROLL
+========================== */
+
+.tabla-container::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.tabla-container::-webkit-scrollbar-thumb {
+  background: #c9c9c9;
+  border-radius: 20px;
+}
+
+.tabla-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* ==========================
+TABLA
+========================== */
 
 .tabla-productos {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 }
+
+/* ==========================
+ENCABEZADO
+========================== */
 
 .tabla-productos thead th {
   position: sticky;
   top: 0;
   z-index: 20;
-
   background: var(--secondary);
-
   color: white;
-
-  padding: 18px;
-
+  padding: 16px 12px;
   text-align: left;
-
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* ==========================
+CUERPO
+========================== */
+
 .tabla-productos td {
-  padding: 18px;
-  border-bottom: 1px solid #ececec;
+  padding: 15px 12px;
+  font-size: 14px;
   color: var(--text-primary);
+  border-bottom: 1px solid #efefef;
+  vertical-align: middle;
+}
+
+.tabla-productos tbody tr:nth-child(even) {
+  background: #fcfcfc;
 }
 
 .tabla-productos tbody tr {
-  transition: 0.25s;
+  transition: background 0.25s;
 }
 
 .tabla-productos tbody tr:hover {
-  background: #f7faf8;
+  background: #eef8ef;
 }
 
+/* ==========================
+COLUMNAS
+========================== */
+
+/* Código */
 .tabla-productos th:nth-child(1),
 .tabla-productos td:nth-child(1) {
-  width: 130px;
+  width: 15%;
+  white-space: nowrap;
 }
 
+/* Nombre */
 .tabla-productos th:nth-child(2),
 .tabla-productos td:nth-child(2) {
-  width: auto;
+  width: 38%;
 }
 
+/* Familia */
 .tabla-productos th:nth-child(3),
 .tabla-productos td:nth-child(3) {
-  width: 140px;
+  width: 20%;
 }
 
+/* Unidad */
 .tabla-productos th:nth-child(4),
 .tabla-productos td:nth-child(4) {
-  width: 170px;
+  width: 12%;
+  text-align: center;
 }
+
+/* Acciones */
+.tabla-productos th:nth-child(5),
+.tabla-productos td:nth-child(5) {
+  width: 15%;
+  text-align: center;
+}
+
+/* ==========================
+ACCIONES
+========================== */
 
 .acciones {
   display: flex;
-  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
 
-.btn-editar,
-.btn-eliminar {
+/* ==========================
+BOTONES DE ICONO - SOLO SÍMBOLOS EN NEGRO
+========================== */
+
+.btn-icono {
+  width: 34px;
+  height: 34px;
   border: none;
-  color: white;
-  padding: 8px 14px;
   border-radius: 8px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
   transition: 0.2s;
+  background: transparent;
+  color: #1a1a1a;
 }
 
-.btn-editar {
-  background: var(--info);
+.btn-icono:hover {
+  background: rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
 }
 
-.btn-eliminar {
-  background: var(--danger);
+.btn-icono:active {
+  transform: scale(0.92);
 }
 
-.btn-editar:hover,
-.btn-eliminar:hover {
-  transform: translateY(-2px);
-}
+/* ==========================
+TABLA VACÍA
+========================== */
 
 .tabla-vacia {
   background: white;
-  padding: 60px;
+  padding: 70px;
   text-align: center;
   border-radius: 16px;
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
 .tabla-vacia h3 {
   margin-bottom: 10px;
-  color: var(--text-primary);
 }
 
 .tabla-vacia p {
   color: var(--text-secondary);
 }
 
+/* ==========================
+TABLET
+========================== */
+
 @media (max-width: 768px) {
-  .tabla-productos {
-    min-width: 700px;
+  .tabla-container {
+    max-height: 70vh;
+  }
+
+  .tabla-productos thead th {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  .tabla-productos td {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  .tabla-productos th:nth-child(1),
+  .tabla-productos td:nth-child(1) {
+    width: 16%;
+  }
+
+  .tabla-productos th:nth-child(2),
+  .tabla-productos td:nth-child(2) {
+    width: 36%;
+  }
+
+  .tabla-productos th:nth-child(3),
+  .tabla-productos td:nth-child(3) {
+    width: 18%;
+  }
+
+  .tabla-productos th:nth-child(4),
+  .tabla-productos td:nth-child(4) {
+    width: 14%;
+  }
+
+  .tabla-productos th:nth-child(5),
+  .tabla-productos td:nth-child(5) {
+    width: 16%;
+  }
+
+  .btn-icono {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+}
+
+/* ==========================
+CELULAR
+========================== */
+
+@media (max-width: 480px) {
+  .tabla-container {
+    max-height: 65vh;
+    border-radius: 12px;
+  }
+
+  .tabla-productos thead th {
+    padding: 10px 4px;
+    font-size: 11px;
+  }
+
+  .tabla-productos td {
+    padding: 10px 4px;
+    font-size: 11px;
+  }
+
+  .tabla-productos th:nth-child(1),
+  .tabla-productos td:nth-child(1) {
+    width: 16%;
+  }
+
+  .tabla-productos th:nth-child(2),
+  .tabla-productos td:nth-child(2) {
+    width: 34%;
+    word-break: break-word;
+  }
+
+  .tabla-productos th:nth-child(3),
+  .tabla-productos td:nth-child(3) {
+    width: 18%;
+    word-break: break-word;
+  }
+
+  .tabla-productos th:nth-child(4),
+  .tabla-productos td:nth-child(4) {
+    width: 14%;
+  }
+
+  .tabla-productos th:nth-child(5),
+  .tabla-productos td:nth-child(5) {
+    width: 18%;
+  }
+
+  .btn-icono {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+
+  .acciones {
+    gap: 4px;
   }
 }

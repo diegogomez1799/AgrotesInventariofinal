@@ -7,13 +7,10 @@ function Dashboard() {
   return (
     <Layout>
       <div className="dashboard">
-        <h2 className="dashboard-title">Bienvenido</h2>
-
-        <p className="dashboard-subtitle">Seleccione una opción</p>
 
         <MenuCard
           icon="📦"
-          title="Administrar catálogo"
+          title="Administrar Insumos"
           description="Crear, editar e importar productos."
           route="/productos"
         />
@@ -33,11 +30,26 @@ function Dashboard() {
         />
 
         <MenuCard
+          icon="💲"
+          title="Valorizaciones"
+          description="Actualizar precios del inventario."
+          route="/valorizaciones"
+        />
+
+        <MenuCard
           icon="📄"
           title="Reportes"
           description="Consultar inventarios realizados."
           route="/reportes"
         />
+
+        <MenuCard
+          icon="📊"
+          title="Control y Análisis"
+          description="Analizar inventarios, movimientos y valores."
+          route="/control-analisis"
+        />
+
       </div>
     </Layout>
   );

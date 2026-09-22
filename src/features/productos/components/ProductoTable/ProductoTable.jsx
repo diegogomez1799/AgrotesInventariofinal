@@ -1,5 +1,5 @@
 import "./ProductoTable.css";
-
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 function ProductoTable({ productos, onEditar, onEliminar }) {
   if (productos.length === 0) {
     return (
@@ -13,46 +13,52 @@ function ProductoTable({ productos, onEditar, onEliminar }) {
   return (
     <div className="tabla-container">
       <table className="tabla-productos">
-        <thead>
-          <tr>
-            <th>Código</th>
+  <thead>
+    <tr>
+      <th>Código</th>
 
-            <th>Nombre</th>
+      <th>Nombre</th>
 
-            <th>Unidad</th>
+      <th>Familia</th>
 
-            <th>Acciones</th>
-          </tr>
-        </thead>
+      <th>Unidad</th>
 
-        <tbody>
-          {productos.map((producto) => (
-            <tr key={producto.id}>
-              <td>{producto.codigo}</td>
+      <th>Acciones</th>
+    </tr>
+  </thead>
 
-              <td>{producto.nombre}</td>
+  <tbody>
+    {productos.map((producto) => (
+      <tr key={producto.id}>
+        <td>{producto.codigo}</td>
 
-              <td>{producto.unidad}</td>
+        <td>{producto.nombre}</td>
 
-              <td className="acciones">
-                <button
-                  className="btn-editar"
-                  onClick={() => onEditar(producto)}
-                >
-                  Editar
-                </button>
+        <td>{producto.familia}</td>
 
-                <button
-                  className="btn-eliminar"
-                  onClick={() => onEliminar(producto)}
-                >
-                  Eliminar
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        <td>{producto.unidad.split("_")[0].trim()}</td>
+
+        <td className="acciones">
+          <button
+            className="btn-icono editar"
+            onClick={() => onEditar(producto)}
+            title="Editar"
+          >
+            <FiEdit2 />
+          </button>
+
+          <button
+            className="btn-icono eliminar"
+            onClick={() => onEliminar(producto)}
+            title="Eliminar"
+          >
+            <FiTrash2 />
+          </button>
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
     </div>
   );
 }

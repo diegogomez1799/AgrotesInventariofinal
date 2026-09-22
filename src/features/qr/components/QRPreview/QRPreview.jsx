@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 
 import { generarQR } from "../../services/qrService";
+import { imprimirQR } from "../../services/printService";
 
 import "./QRPreview.css";
 
 function QRPreview({ abierto, cerrar, producto }) {
-  const [qr, setQr] = useState("");
+  const [qr, setQr] = useState(null);
 
   useEffect(() => {
     async function cargarQR() {
-      if (!producto) return;
+      if (!producto) {
+        setQr(null);
+        return;
+      }
 
       const imagen = await generarQR(producto.codigo);
 
@@ -27,24 +31,37 @@ function QRPreview({ abierto, cerrar, producto }) {
         <h2>Vista previa del código QR</h2>
 
         <div className="qr-card">
-          <img src={qr} alt={producto.nombre} className="qr-image" />
+          {qr ? (
+            <img
+              src={qr}
+              alt={producto.codigo}
+              className="qr-image"
+            />
+          ) : (
+            <p>Generando código QR...</p>
+          )}
 
-          <h2 className="codigo">{producto.codigo}</h2>
-
-          <h3 className="nombre">{producto.nombre}</h3>
-
-          <p className="unidad">{producto.unidad}</p>
+          <h2 className="codigo">
+            {producto.codigo}
+          </h2>
         </div>
 
-        <div className="acciones-qr">
-          <button className="btn-descargar">Descargar PNG</button>
+        <div className="qr-footer">
+          <button
+            className="btn-cerrar-print"
+            onClick={cerrar}
+          >
+            Cerrar
+          </button>
 
-          <button className="btn-imprimir">Imprimir</button>
+          <button
+            className="btn-imprimir-print"
+            onClick={() => imprimirQR([producto])}
+            disabled={!qr}
+          >
+            Imprimir
+          </button>
         </div>
-
-        <button className="btn-cerrar" onClick={cerrar}>
-          Cerrar
-        </button>
       </div>
     </div>
   );

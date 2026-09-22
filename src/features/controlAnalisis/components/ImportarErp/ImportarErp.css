@@ -1,0 +1,344 @@
+/* ============================================================
+   ImportarErp.css
+   ============================================================ */
+
+.importar-erp {
+  width: 100%;
+  padding: var(--spacing-lg);
+  background: var(--white);
+  border: 1px solid rgba(44, 62, 80, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.importar-erp__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.importar-erp__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--earth);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.importar-erp__title {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.importar-erp__description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.importar-erp__clear {
+  padding: 7px 11px;
+  border: 1px solid rgba(44, 62, 80, 0.12);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   FIELD
+   ============================================================ */
+
+.importar-erp__field {
+  width: 100%;
+}
+
+.importar-erp__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   FILE
+   ============================================================ */
+
+.importar-erp__file {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(121, 85, 72, 0.4);
+  border-radius: 10px;
+  background: rgba(121, 85, 72, 0.04);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.importar-erp__file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(121, 85, 72, 0.1);
+  color: var(--earth);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.importar-erp__file-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.importar-erp__file-content strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.importar-erp__file-content small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+/* ============================================================
+   MESSAGE
+   ============================================================ */
+
+.importar-erp__message {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: var(--spacing-md);
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.importar-erp__message strong {
+  font-size: 12px;
+}
+
+.importar-erp__message.is-error {
+  border: 1px solid rgba(229, 57, 53, 0.16);
+  background: rgba(229, 57, 53, 0.06);
+  color: var(--danger);
+}
+
+.importar-erp__message.is-warning {
+  border: 1px solid rgba(249, 168, 37, 0.2);
+  background: rgba(249, 168, 37, 0.09);
+  color: #7a5c00;
+}
+
+.importar-erp__message.is-success {
+  border: 1px solid rgba(76, 175, 80, 0.18);
+  background: rgba(76, 175, 80, 0.07);
+  color: var(--secondary);
+}
+
+/* ============================================================
+   PREVIEW
+   ============================================================ */
+
+.importar-erp__preview {
+  margin-top: var(--spacing-md);
+  overflow: hidden;
+  border: 1px solid rgba(44, 62, 80, 0.08);
+  border-radius: 12px;
+}
+
+.importar-erp__preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 11px 13px;
+  border-bottom: 1px solid rgba(44, 62, 80, 0.07);
+}
+
+.importar-erp__preview-header div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.importar-erp__preview-header span {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.importar-erp__preview-header strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.importar-erp__status {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(121, 85, 72, 0.1);
+  color: var(--earth) !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+}
+
+/* ============================================================
+   ORGANIZATION + PERIOD
+   ============================================================ */
+
+.importar-erp__organization,
+.importar-erp__period {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 13px;
+  border-bottom: 1px solid rgba(44, 62, 80, 0.07);
+}
+
+.importar-erp__organization span,
+.importar-erp__period span {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.importar-erp__organization strong,
+.importar-erp__period strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+
+.importar-erp__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.importar-erp__stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 13px;
+  border-right: 1px solid rgba(44, 62, 80, 0.07);
+}
+
+.importar-erp__stats div:last-child {
+  border-right: none;
+}
+
+.importar-erp__stats span {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.importar-erp__stats strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+
+.importar-erp__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: var(--spacing-lg);
+}
+
+.importar-erp__button {
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.importar-erp__button--secondary {
+  border: 1px solid rgba(44, 62, 80, 0.12);
+  background: var(--white);
+  color: var(--text-primary);
+}
+
+.importar-erp__button--primary {
+  background: var(--secondary);
+  color: var(--white);
+}
+
+.importar-erp__button--warning {
+  background: var(--accent);
+  color: #4f3c00;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 600px) {
+  .importar-erp {
+    padding: var(--spacing-md);
+  }
+
+  .importar-erp__header {
+    flex-direction: column;
+  }
+
+  .importar-erp__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .importar-erp__stats div {
+    border-right: none;
+    border-bottom: 1px solid rgba(44, 62, 80, 0.07);
+  }
+
+  .importar-erp__stats div:last-child {
+    border-bottom: none;
+  }
+
+  .importar-erp__actions {
+    flex-direction: column;
+  }
+
+  .importar-erp__button {
+    width: 100%;
+  }
+}

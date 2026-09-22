@@ -1,0 +1,97 @@
+.producto-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+  margin: 18px 0 22px;
+}
+
+.producto-action {
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  width: 110px;
+  height: 40px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 9px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.producto-action:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+.producto-action:active {
+  transform: translateY(0);
+}
+
+.producto-action-importar {
+  background: var(--accent);
+}
+
+.producto-action-nuevo {
+  background: var(--primary);
+}
+
+
+/* =========================================
+   CELULAR
+========================================= */
+
+@media (max-width: 500px) {
+  .producto-actions {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 8px;
+
+    width: 100%;
+  }
+
+  .producto-action {
+    width: 100%;
+    height: 62px;
+
+    min-width: 0;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    padding: 8px;
+  }
+
+  .producto-action span {
+    font-size: 10px;
+
+    line-height: 1;
+
+    white-space: nowrap;
+  }
+}

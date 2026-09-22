@@ -1,0 +1,57 @@
+.cantidad-chip {
+  min-width: 55px;
+  height: 34px;
+
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 0 12px;
+
+  border-radius: 8px;
+
+  border: 1px solid #d7d7d7;
+
+  background: #f7f7f7;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: .2s;
+}
+
+.cantidad-chip:hover{
+  border-color: var(--primary);
+  background:#eef8ef;
+}
+
+.cantidad-chip.completo{
+
+  background:#dff6df;
+
+  border-color:#45a049;
+
+  color:#1f6d1f;
+
+}
+
+.cantidad-input{
+
+  width:60px;
+
+  height:34px;
+
+  text-align:center;
+
+  border:2px solid var(--primary);
+
+  border-radius:8px;
+
+  outline:none;
+
+  font-size:14px;
+
+  font-weight:600;
+
+}

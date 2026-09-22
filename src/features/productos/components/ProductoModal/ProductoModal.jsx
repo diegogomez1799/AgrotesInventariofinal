@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./ProductoModal.css";
 import { UNIDADES_MEDIDA } from "../../../../constants/unidadesMedidas";
+import { CATEGORIAS_PRODUCTO } from "../../../../constants/categoriasProducto";
 
 function ProductoModal({
   abierto,
@@ -12,6 +13,7 @@ function ProductoModal({
   const [formulario, setFormulario] = useState({
     codigo: "",
     nombre: "",
+    familia: "",
     unidad: "",
   });
 
@@ -20,12 +22,14 @@ function ProductoModal({
       setFormulario({
         codigo: producto.codigo,
         nombre: producto.nombre,
+        familia: producto.familia || "",
         unidad: producto.unidad,
       });
     } else {
       setFormulario({
         codigo: "",
         nombre: "",
+        familia: "",
         unidad: "",
       });
     }
@@ -46,6 +50,7 @@ function ProductoModal({
     if (
       formulario.codigo.trim() === "" ||
       formulario.nombre.trim() === "" ||
+      formulario.familia === "" ||
       formulario.unidad === ""
     ) {
       alert("Complete todos los campos.");
@@ -55,6 +60,7 @@ function ProductoModal({
     const datos = {
       codigo: formulario.codigo.trim(),
       nombre: formulario.nombre.trim(),
+      familia: formulario.familia,
       unidad: formulario.unidad,
     };
 
@@ -66,6 +72,9 @@ function ProductoModal({
       resultado = await guardarProducto({
         ...datos,
         cantidad: 0,
+        valorUnitario: 0,
+        observacion: "",
+        activo: true,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -79,6 +88,7 @@ function ProductoModal({
     setFormulario({
       codigo: "",
       nombre: "",
+      familia: "",
       unidad: "",
     });
 
@@ -125,6 +135,24 @@ function ProductoModal({
               value={formulario.nombre}
               onChange={handleChange}
             />
+          </div>
+
+          <div className="campo">
+            <label>Categoría de producto</label>
+
+            <select
+              name="familia"
+              value={formulario.familia}
+              onChange={handleChange}
+            >
+              <option value="">Seleccione...</option>
+
+              {CATEGORIAS_PRODUCTO.map((categoria) => (
+                <option key={categoria} value={categoria}>
+                  {categoria}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="campo">

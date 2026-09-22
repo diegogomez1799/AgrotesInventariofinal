@@ -1,0 +1,372 @@
+/* ============================================================
+   ImportarValorizado.css
+   ============================================================ */
+
+.importar-valorizado {
+  width: 100%;
+  padding: var(--spacing-lg);
+  background: var(--white);
+  border: 1px solid rgba(44, 62, 80, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.importar-valorizado__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.importar-valorizado__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.importar-valorizado__title {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.importar-valorizado__description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.importar-valorizado__clear {
+  padding: 7px 11px;
+  border: 1px solid rgba(44, 62, 80, 0.12);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   FORM
+   ============================================================ */
+
+.importar-valorizado__form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(130px, 0.7fr)
+    minmax(150px, 0.8fr);
+  gap: 12px;
+}
+
+.importar-valorizado__field {
+  min-width: 0;
+}
+
+.importar-valorizado__field--file {
+  min-width: 0;
+}
+
+.importar-valorizado__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   INPUTS
+   ============================================================ */
+
+.importar-valorizado__field select {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(44, 62, 80, 0.12);
+  border-radius: 10px;
+  outline: none;
+  background: var(--white);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.importar-valorizado__field select:focus {
+  border-color: var(--primary);
+}
+
+/* ============================================================
+   FILE
+   ============================================================ */
+
+.importar-valorizado__file {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px dashed rgba(76, 175, 80, 0.45);
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.04);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.importar-valorizado__file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(76, 175, 80, 0.12);
+  color: var(--secondary);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.importar-valorizado__file-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.importar-valorizado__file-content strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.importar-valorizado__file-content small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+
+.importar-valorizado__message {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: var(--spacing-md);
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.importar-valorizado__message strong {
+  font-size: 12px;
+}
+
+.importar-valorizado__message span {
+  color: inherit;
+}
+
+.importar-valorizado__message.is-error {
+  border: 1px solid rgba(229, 57, 53, 0.16);
+  background: rgba(229, 57, 53, 0.06);
+  color: var(--danger);
+}
+
+.importar-valorizado__message.is-warning {
+  border: 1px solid rgba(249, 168, 37, 0.2);
+  background: rgba(249, 168, 37, 0.09);
+  color: #7a5c00;
+}
+
+.importar-valorizado__message.is-success {
+  border: 1px solid rgba(76, 175, 80, 0.18);
+  background: rgba(76, 175, 80, 0.07);
+  color: var(--secondary);
+}
+
+/* ============================================================
+   PREVIEW
+   ============================================================ */
+
+.importar-valorizado__preview {
+  margin-top: var(--spacing-md);
+  overflow: hidden;
+  border: 1px solid rgba(44, 62, 80, 0.08);
+  border-radius: 12px;
+}
+
+.importar-valorizado__preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 11px 13px;
+  border-bottom: 1px solid rgba(44, 62, 80, 0.07);
+}
+
+.importar-valorizado__preview-header div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.importar-valorizado__preview-header span {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.importar-valorizado__preview-header strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.importar-valorizado__status {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(76, 175, 80, 0.1);
+  color: var(--secondary) !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+
+.importar-valorizado__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.importar-valorizado__stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 13px;
+  border-right: 1px solid rgba(44, 62, 80, 0.07);
+}
+
+.importar-valorizado__stats div:last-child {
+  border-right: none;
+}
+
+.importar-valorizado__stats span {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.importar-valorizado__stats strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+
+.importar-valorizado__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: var(--spacing-lg);
+}
+
+.importar-valorizado__button {
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.importar-valorizado__button--secondary {
+  border: 1px solid rgba(44, 62, 80, 0.12);
+  background: var(--white);
+  color: var(--text-primary);
+}
+
+.importar-valorizado__button--primary {
+  background: var(--secondary);
+  color: var(--white);
+}
+
+.importar-valorizado__button--warning {
+  background: var(--accent);
+  color: #4f3c00;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 800px) {
+  .importar-valorizado__form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .importar-valorizado__field--file {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .importar-valorizado {
+    padding: var(--spacing-md);
+  }
+
+  .importar-valorizado__header {
+    flex-direction: column;
+  }
+
+  .importar-valorizado__form {
+    grid-template-columns: 1fr;
+  }
+
+  .importar-valorizado__field--file {
+    grid-column: auto;
+  }
+
+  .importar-valorizado__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .importar-valorizado__stats div {
+    border-right: none;
+    border-bottom: 1px solid rgba(44, 62, 80, 0.07);
+  }
+
+  .importar-valorizado__stats div:last-child {
+    border-bottom: none;
+  }
+
+  .importar-valorizado__actions {
+    flex-direction: column;
+  }
+
+  .importar-valorizado__button {
+    width: 100%;
+  }
+}

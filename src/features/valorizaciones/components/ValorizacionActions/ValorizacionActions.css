@@ -1,0 +1,133 @@
+.valorizacion-actions {
+  display: flex;
+
+  justify-content: flex-end;
+
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+}
+
+
+/* =========================================
+   BOTÓN BASE
+========================================= */
+
+.valorizacion-action-btn {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 120px;
+
+  height: 42px;
+
+  padding: 0 14px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  color: white;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+/* =========================================
+   ICONO
+========================================= */
+
+.valorizacion-action-icon {
+  font-size: 17px;
+
+  line-height: 1;
+}
+
+
+/* =========================================
+   TEXTO
+========================================= */
+
+.valorizacion-action-text {
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   IMPORTAR
+========================================= */
+
+.valorizacion-action-btn.importar {
+  background: var(--primary);
+}
+
+
+/* =========================================
+   EXPORTAR
+========================================= */
+
+.valorizacion-action-btn.exportar {
+  background: var(--secondary);
+}
+
+
+/* =========================================
+   INTERACCIONES
+========================================= */
+
+.valorizacion-action-btn:hover {
+  opacity: 0.9;
+
+  transform: translateY(-2px);
+
+  box-shadow: var(--shadow);
+}
+
+.valorizacion-action-btn:active {
+  transform: scale(0.97);
+}
+
+
+/* =========================================
+   CELULAR
+========================================= */
+
+@media (max-width: 480px) {
+
+  .valorizacion-actions {
+    justify-content: center;
+
+    gap: 8px;
+  }
+
+  .valorizacion-action-btn {
+    flex: 1;
+
+    min-width: 0;
+
+    height: 40px;
+
+    padding: 0 10px;
+  }
+
+  .valorizacion-action-text {
+    font-size: 13px;
+  }
+
+}

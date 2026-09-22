@@ -1,0 +1,7 @@
+.reporte-nombre {
+  word-break: break-word;
+}
+
+.reporte-accion {
+  transition: opacity 0.2s ease;
+}

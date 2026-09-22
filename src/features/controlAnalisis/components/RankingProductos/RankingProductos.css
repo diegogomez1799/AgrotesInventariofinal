@@ -1,0 +1,646 @@
+/* ============================================================
+   RankingProductos.css
+   ============================================================ */
+
+.ranking-productos {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--spacing-lg);
+  background: var(--white);
+  border: 1px solid rgba(44, 62, 80, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.ranking-productos__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  width: 100%;
+  min-width: 0;
+  margin-bottom: var(--spacing-md);
+}
+
+.ranking-productos__header > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ranking-productos__eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.ranking-productos__title {
+  margin: 0 0 5px;
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ranking-productos__description {
+  max-width: 100%;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ranking-productos__badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(76, 175, 80, 0.1);
+  color: var(--secondary);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* ============================================================
+   BODY
+   ============================================================ */
+
+.ranking-productos__body {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.95fr)
+    minmax(0, 1.05fr);
+
+  gap: var(--spacing-lg);
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  align-items: stretch;
+
+  overflow: hidden;
+}
+
+/* ============================================================
+   VISUAL
+   ============================================================ */
+
+.ranking-productos__visual {
+  min-width: 0;
+  max-width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  overflow: hidden;
+}
+
+.ranking-productos__chart {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+
+  height: 285px;
+  min-height: 285px;
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+/* ============================================================
+   CENTRO DEL DONUT
+   ============================================================ */
+
+.ranking-productos__center {
+  position: absolute;
+
+  top: 48%;
+  left: 50%;
+
+  width: 155px;
+  max-width: 38%;
+
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px;
+
+  text-align: center;
+
+  pointer-events: none;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  border-radius: 12px;
+
+  box-sizing: border-box;
+
+  z-index: 2;
+}
+
+.ranking-productos__center span {
+  margin-bottom: 5px;
+
+  color: var(--text-secondary);
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ranking-productos__center strong {
+  display: block;
+
+  max-width: 100%;
+
+  color: var(--text-primary);
+
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ============================================================
+   LEYENDA
+   ============================================================ */
+
+.ranking-productos__legend {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 6px 12px;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  margin-top: 2px;
+  padding-top: 7px;
+
+  overflow: hidden;
+}
+
+.ranking-productos__legend-item {
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+  max-width: 100%;
+
+  gap: 6px;
+
+  overflow: hidden;
+}
+
+.ranking-productos__legend-dot {
+  width: 9px;
+  height: 9px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.ranking-productos__legend-name {
+  min-width: 0;
+  max-width: 100%;
+
+  overflow: hidden;
+
+  color: var(--text-secondary);
+
+  font-size: 9px;
+  line-height: 1.2;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   SUMMARY
+   ============================================================ */
+
+.ranking-productos__summary {
+  min-width: 0;
+  max-width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  overflow: hidden;
+}
+
+.ranking-productos__summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding-bottom: 9px;
+  margin-bottom: 2px;
+
+  border-bottom: 1px solid rgba(44, 62, 80, 0.08);
+
+  color: var(--text-secondary);
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 0.06em;
+}
+
+.ranking-productos__summary-header span {
+  min-width: 0;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-productos__summary-header strong {
+  flex-shrink: 0;
+
+  color: var(--secondary);
+
+  font-size: 11px;
+}
+
+/* ============================================================
+   SUMMARY LIST
+   ============================================================ */
+
+.ranking-productos__summary-list {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow: hidden;
+}
+
+.ranking-productos__summary-item {
+  display: grid;
+
+  grid-template-columns:
+    28px
+    minmax(0, 1fr)
+    minmax(0, 110px);
+
+  align-items: center;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  padding: 8px 0;
+
+  border-bottom: 1px solid rgba(44, 62, 80, 0.06);
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+}
+
+.ranking-productos__summary-item:last-child {
+  border-bottom: none;
+}
+
+/* ============================================================
+   RANK
+   ============================================================ */
+
+.ranking-productos__summary-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+
+  border-radius: 7px;
+
+  background: rgba(44, 62, 80, 0.06);
+
+  color: var(--text-secondary);
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+
+.ranking-productos__summary-main {
+  min-width: 0;
+  max-width: 100%;
+
+  overflow: hidden;
+}
+
+.ranking-productos__summary-name {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow: hidden;
+
+  color: var(--text-primary);
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-productos__summary-meta {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 2px;
+
+  color: var(--text-secondary);
+
+  font-size: 9px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   VALUE
+   ============================================================ */
+
+.ranking-productos__summary-value {
+  display: block;
+
+  min-width: 0;
+  max-width: 110px;
+
+  overflow: hidden;
+
+  color: var(--text-primary);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-align: right;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   OTROS
+   ============================================================ */
+
+.ranking-productos__summary-item--others .ranking-productos__summary-rank {
+  background: rgba(176, 190, 197, 0.18);
+}
+
+.ranking-productos__summary-item--others .ranking-productos__summary-name {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   TOOLTIP
+   ============================================================ */
+
+.ranking-productos__tooltip {
+  width: 215px;
+  max-width: 215px;
+
+  padding: 10px 12px;
+
+  background: var(--white);
+
+  border: 1px solid rgba(44, 62, 80, 0.08);
+
+  border-radius: 10px;
+
+  box-shadow: var(--shadow);
+
+  box-sizing: border-box;
+
+  pointer-events: none;
+}
+
+.ranking-productos__tooltip-name {
+  margin-bottom: 3px;
+
+  color: var(--text-primary);
+
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.ranking-productos__tooltip-code {
+  margin-bottom: 8px;
+
+  color: var(--text-secondary);
+
+  font-size: 9px;
+
+  overflow-wrap: anywhere;
+}
+
+.ranking-productos__tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-top: 5px;
+
+  color: var(--text-secondary);
+
+  font-size: 10px;
+}
+
+.ranking-productos__tooltip-row span {
+  min-width: 0;
+}
+
+.ranking-productos__tooltip-row strong {
+  flex-shrink: 0;
+
+  color: var(--text-primary);
+
+  font-size: 10px;
+}
+
+/* ============================================================
+   EMPTY
+   ============================================================ */
+
+.ranking-productos__empty {
+  min-height: 320px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--spacing-xl);
+
+  text-align: center;
+
+  box-sizing: border-box;
+}
+
+.ranking-productos__empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  margin-bottom: var(--spacing-md);
+
+  border-radius: 50%;
+
+  background: rgba(44, 62, 80, 0.06);
+
+  color: var(--text-secondary);
+
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ranking-productos__empty h3 {
+  margin: 0 0 6px;
+
+  color: var(--text-primary);
+
+  font-size: 16px;
+}
+
+.ranking-productos__empty p {
+  max-width: 360px;
+
+  margin: 0;
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1050px) {
+  .ranking-productos__body {
+    grid-template-columns:
+      minmax(0, 0.9fr)
+      minmax(0, 1.1fr);
+  }
+
+  .ranking-productos__chart {
+    height: 265px;
+    min-height: 265px;
+  }
+
+  .ranking-productos__summary-item {
+    grid-template-columns:
+      26px
+      minmax(0, 1fr)
+      minmax(0, 100px);
+  }
+
+  .ranking-productos__summary-value {
+    max-width: 100px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 900px) {
+  .ranking-productos__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ranking-productos__chart {
+    height: 300px;
+    min-height: 300px;
+  }
+
+  .ranking-productos__summary {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .ranking-productos {
+    padding: var(--spacing-md);
+  }
+
+  .ranking-productos__header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ranking-productos__chart {
+    height: 280px;
+    min-height: 280px;
+  }
+
+  .ranking-productos__legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ranking-productos__summary-item {
+    grid-template-columns:
+      26px
+      minmax(0, 1fr)
+      minmax(0, 95px);
+  }
+
+  .ranking-productos__summary-value {
+    max-width: 95px;
+    font-size: 9px;
+  }
+}

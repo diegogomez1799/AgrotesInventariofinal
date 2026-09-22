@@ -4,11 +4,34 @@
   gap: 25px;
 }
 
+.generador-header {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+
+  color: white;
+
+  padding: 28px;
+
+  border-radius: 18px;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
 .generador-header h2 {
-  color: var(--text-primary);
   margin-bottom: 8px;
+
+  color: white;
 }
 
 .generador-header p {
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.generador-info {
+  background: white;
+
+  padding: 18px 22px;
+
+  border-radius: 14px;
+
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
 }

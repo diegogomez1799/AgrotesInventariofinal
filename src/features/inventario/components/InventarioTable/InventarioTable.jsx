@@ -1,6 +1,11 @@
 import "./InventarioTable.css";
+import CantidadEditable from "../CantidadEditable/CantidadEditable";
 
-function InventarioTable({ productos, abrirCantidad }) {
+function InventarioTable({
+  productos,
+  guardarCantidad,
+  abrirCantidad,
+}) {
   if (productos.length === 0) {
     return (
       <div className="tabla-vacia">
@@ -14,28 +19,44 @@ function InventarioTable({ productos, abrirCantidad }) {
     <div className="tabla-container">
       <table className="tabla-inventario">
         <thead>
-          <tr>
-            <th>Código</th>
-            <th>Producto</th>
-            <th>Unidad</th>
-            <th>Cantidad</th>
-          </tr>
-        </thead>
+  <tr>
+    <th>Código</th>
+    <th>Producto</th>
+    <th>Cantidad</th>
+    <th>Unidad</th>
+    <th>Observación</th>
+  </tr>
+</thead>
 
         <tbody>
           {productos.map((producto) => (
             <tr
               key={producto.id}
-              onClick={() => abrirCantidad(producto)}
               className="fila-inventario"
             >
               <td>{producto.codigo}</td>
 
-              <td>{producto.nombre}</td>
+              <td>
+  <span
+    className="nombre-producto"
+    onClick={() => abrirCantidad(producto)}
+  >
+    {producto.nombre}
+  </span>
+</td>
 
-              <td>{producto.unidad}</td>
+              <td>
+                <CantidadEditable
+                  producto={producto}
+                  guardarCantidad={guardarCantidad}
+                />
+              </td>
+<td>{String(producto.unidad ?? "").split("_")[0].trim()}</td>
 
-              <td>{producto.cantidad ?? 0}</td>
+
+<td>
+  {producto.observacion || "-"}
+</td>
             </tr>
           ))}
         </tbody>

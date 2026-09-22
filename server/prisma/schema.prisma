@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// BODEGAS ERP
+// ============================================================
+
+model BodegaERP {
+  id                 BigInt   @id @default(autoincrement())
+  codigo             String?  @unique @db.VarChar(100)
+  nombre             String   @unique @db.VarChar(255)
+  activo             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  movimientos   MovimientoERP[]
+  correlaciones BodegaCorrelacion[]
+
+  @@index([activo], map: "idx_bodegas_erp_activo")
+  @@map("bodegas_erp")
+}
+
+// ============================================================
+// BODEGAS VALORIZADO
+// ============================================================
+
+model BodegaValorizado {
+  id                 BigInt   @id @default(autoincrement())
+  nombre             String   @unique @db.VarChar(255)
+  activo             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  correlaciones BodegaCorrelacion[]
+  valorizados   ValorizadoMensual[]
+
+  @@index([activo], map: "idx_bodegas_valorizado_activo")
+  @@map("bodegas_valorizado")
+}
+
+// ============================================================
+// CORRELACIÓN DE BODEGAS
+// ============================================================
+
+model BodegaCorrelacion {
+  id                 BigInt   @id @default(autoincrement())
+  bodegaErpId        BigInt   @map("bodega_erp_id")
+  bodegaValorizadoId BigInt   @map("bodega_valorizado_id")
+  nombreMostrar      String   @map("nombre_mostrar") @db.VarChar(255)
+  activo             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  bodegaErp        BodegaERP        @relation(fields: [bodegaErpId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  bodegaValorizado BodegaValorizado @relation(fields: [bodegaValorizadoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@unique([bodegaErpId, bodegaValorizadoId], map: "uq_correlacion_bodegas")
+  @@index([activo], map: "idx_correlacion_activo")
+  @@index([bodegaErpId], map: "idx_correlacion_erp")
+  @@index([bodegaValorizadoId], map: "idx_correlacion_valorizado")
+  @@map("bodegas_correlacion")
+}
+
+// ============================================================
+// PRODUCTOS
+// ============================================================
+
+model Producto {
+  id                 BigInt   @id @default(autoincrement())
+  codigo             String   @unique @db.VarChar(100)
+  nombre             String   @db.Text
+  unidadMedida       String?  @map("unidad_medida") @db.VarChar(50)
+  activo             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  movimientos        MovimientoERP[]
+  valorizadoDetalles ValorizadoDetalle[]
+
+  @@index([nombre], map: "idx_productos_nombre")
+  @@map("productos")
+}
+
+// ============================================================
+// IMPORTACIONES ERP
+// ============================================================
+
+model ImportacionERP {
+  id            BigInt  @id @default(autoincrement())
+  nombreArchivo String  @map("nombre_archivo") @db.VarChar(500)
+  hashArchivo   String? @map("hash_archivo") @db.VarChar(128)
+
+  organizacion String @db.VarChar(255)
+  anio         Int
+  mes          Int
+
+  fechaInicio DateTime? @map("fecha_inicio") @db.Date
+  fechaFin    DateTime? @map("fecha_fin") @db.Date
+
+  totalFilas        Int @default(0) @map("total_filas")
+  filasNuevas       Int @default(0) @map("filas_nuevas")
+  filasActualizadas Int @default(0) @map("filas_actualizadas")
+  filasSinCambios   Int @default(0) @map("filas_sin_cambios")
+  filasError        Int @default(0) @map("filas_error")
+
+  estado       String  @default("PROCESANDO") @db.VarChar(30)
+  mensajeError String? @map("mensaje_error") @db.Text
+
+  fechaImportacion DateTime @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
+
+  movimientos MovimientoERP[]
+
+  @@unique([organizacion, anio, mes], map: "uq_importacion_erp_organizacion_periodo")
+  @@index([fechaImportacion], map: "idx_importaciones_erp_fecha")
+  @@index([hashArchivo], map: "idx_importaciones_erp_hash")
+  @@index([organizacion], map: "idx_importaciones_erp_organizacion")
+  @@index([anio, mes], map: "idx_importaciones_erp_periodo")
+  @@map("importaciones_erp")
+}
+
+// ============================================================
+// MOVIMIENTOS ERP
+// ============================================================
+
+model MovimientoERP {
+  id            BigInt @id @default(autoincrement())
+  bodegaErpId   BigInt @map("bodega_erp_id")
+  productoId    BigInt @map("producto_id")
+  importacionId BigInt @map("importacion_id")
+
+  fechaMovimiento DateTime @map("fecha_movimiento") @db.Timestamptz(6)
+
+  socioNegocio              String? @map("socio_negocio") @db.VarChar(255)
+  documento                 String? @db.VarChar(150)
+  numeroDocumentoReferencia String? @map("numero_documento_referencia") @db.VarChar(150)
+  tipoMovimiento            String? @map("tipo_movimiento") @db.VarChar(100)
+
+  cantidadInicial   Decimal @default(0) @map("cantidad_inicial") @db.Decimal(18, 4)
+  entrada           Decimal @default(0) @db.Decimal(18, 4)
+  salida            Decimal @default(0) @db.Decimal(18, 4)
+  cantidadAcumulada Decimal @default(0) @map("cantidad_acumulada") @db.Decimal(18, 4)
+
+  estadoStock String? @map("estado_stock") @db.VarChar(100)
+  observacion String? @db.Text
+  filaExcel   Int?    @map("fila_excel")
+
+  fechaRegistro      DateTime @default(now()) @map("fecha_registro") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  bodega      BodegaERP      @relation(fields: [bodegaErpId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  producto    Producto       @relation(fields: [productoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  importacion ImportacionERP @relation(fields: [importacionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([bodegaErpId], map: "idx_movimientos_bodega")
+  @@index([bodegaErpId, fechaMovimiento], map: "idx_movimientos_bodega_fecha")
+  @@index([documento], map: "idx_movimientos_documento")
+  @@index([fechaMovimiento], map: "idx_movimientos_fecha")
+  @@index([productoId], map: "idx_movimientos_producto")
+  @@index([productoId, fechaMovimiento], map: "idx_movimientos_producto_fecha")
+  @@index([tipoMovimiento], map: "idx_movimientos_tipo")
+  @@index([importacionId], map: "idx_movimientos_importacion")
+  @@map("movimientos_erp")
+}
+
+// ============================================================
+// IMPORTACIONES VALORIZADO
+// ============================================================
+
+model ImportacionValorizado {
+  id            BigInt  @id @default(autoincrement())
+  nombreArchivo String  @map("nombre_archivo") @db.VarChar(500)
+  hashArchivo   String? @map("hash_archivo") @db.VarChar(128)
+
+  anio Int
+  mes  Int
+
+  totalFilas        Int @default(0) @map("total_filas")
+  filasNuevas       Int @default(0) @map("filas_nuevas")
+  filasActualizadas Int @default(0) @map("filas_actualizadas")
+  filasSinCambios   Int @default(0) @map("filas_sin_cambios")
+  filasError        Int @default(0) @map("filas_error")
+
+  estado       String  @default("PROCESANDO") @db.VarChar(30)
+  mensajeError String? @map("mensaje_error") @db.Text
+
+  fechaImportacion DateTime @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
+
+  valorizados ValorizadoMensual[]
+
+  @@unique([anio, mes], map: "uq_importacion_valorizado_periodo")
+  @@index([hashArchivo], map: "idx_importaciones_valorizado_hash")
+  @@index([anio, mes], map: "idx_importaciones_valorizado_periodo")
+  @@map("importaciones_valorizado")
+}
+
+// ============================================================
+// VALORIZADOS MENSUALES
+// ============================================================
+
+model ValorizadoMensual {
+  id                 BigInt  @id @default(autoincrement())
+  bodegaValorizadoId BigInt  @map("bodega_valorizado_id")
+  importacionId      BigInt? @map("importacion_id")
+
+  anio Int
+  mes  Int
+
+  nombreArchivo String? @map("nombre_archivo") @db.VarChar(500)
+
+  estado String @default("ACTIVO") @db.VarChar(30)
+
+  fechaImportacion   DateTime @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  bodegaValorizado BodegaValorizado       @relation(fields: [bodegaValorizadoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  importacion      ImportacionValorizado? @relation(fields: [importacionId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  detalles ValorizadoDetalle[]
+
+  @@unique([bodegaValorizadoId, anio, mes], map: "uq_valorizado_bodega_periodo")
+  @@index([bodegaValorizadoId], map: "idx_valorizados_bodega")
+  @@index([anio, mes], map: "idx_valorizados_periodo")
+  @@map("valorizados_mensuales")
+}
+
+// ============================================================
+// DETALLE VALORIZADO
+// ============================================================
+
+model ValorizadoDetalle {
+  id           BigInt @id @default(autoincrement())
+  valorizadoId BigInt @map("valorizado_id")
+  productoId   BigInt @map("producto_id")
+
+  codigoProducto String  @map("codigo_producto") @db.VarChar(100)
+  nombreProducto String? @map("nombre_producto") @db.Text
+  unidadMedida   String? @map("unidad_medida") @db.VarChar(50)
+
+  cantidad      Decimal @default(0) @db.Decimal(18, 4)
+  valorUnitario Decimal @default(0) @map("valor_unitario") @db.Decimal(18, 4)
+  valorTotal    Decimal @default(0) @map("valor_total") @db.Decimal(20, 4)
+
+  filaExcel    Int?    @map("fila_excel")
+  hashRegistro String? @map("hash_registro") @db.VarChar(128)
+
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  valorizado ValorizadoMensual @relation(fields: [valorizadoId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  producto   Producto          @relation(fields: [productoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@unique([valorizadoId, productoId], map: "uq_valorizado_producto")
+  @@index([codigoProducto], map: "idx_valorizado_detalle_codigo")
+  @@index([productoId], map: "idx_valorizado_detalle_producto")
+  @@index([valorizadoId], map: "idx_valorizado_detalle_valorizado")
+  @@map("valorizado_detalle")
+}

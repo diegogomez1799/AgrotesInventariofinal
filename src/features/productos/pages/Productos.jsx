@@ -6,7 +6,7 @@ import ProductoTable from "../components/ProductoTable/ProductoTable";
 import ProductoModal from "../components/ProductoModal/ProductoModal";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmDialog from "../../../components/ConfirmDialog/ConfirmDialog";
-
+import ProductoActions from "../components/ProductoActions/ProductoActions";
 import { useToast } from "../../../context/ToastContext";
 import { TOAST_TYPES } from "../../../constants/toastTypes";
 
@@ -112,17 +112,25 @@ function Productos() {
           <p>Administre todos los productos registrados.</p>
         </div>
 
-        <ProductoToolbar
-          abrirModal={abrirNuevoProducto}
-          abrirImportarExcel={abrirImportarExcel}
-          busqueda={busqueda}
-          onBuscar={manejarBusqueda}
+        <ProductoActions
+          onNuevoProducto={abrirNuevoProducto}
+          onImportarExcel={abrirImportarExcel}
         />
+
         <div className="productos-info">
           <p>
             Mostrando <strong>{productosFiltrados.length}</strong> de{" "}
             <strong>{productos.length}</strong> productos
           </p>
+        </div>
+
+        <div className="toolbar-search">
+          <input
+            type="text"
+            placeholder="Buscar por código o nombre..."
+            value={busqueda}
+            onChange={(e) => manejarBusqueda(e.target.value)}
+          />
         </div>
 
         <ProductoTable

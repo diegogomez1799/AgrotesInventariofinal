@@ -1,0 +1,280 @@
+/* ============================================================
+   GraficasValorizado.css
+   ============================================================ */
+
+.graficas-valorizado {
+  width: 100%;
+  margin-top: var(--spacing-lg);
+}
+
+.graficas-valorizado__card {
+  width: 100%;
+  overflow: hidden;
+  padding: var(--spacing-lg);
+  background: var(--white);
+  border: 1px solid rgba(45, 62, 80, 0.06);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.graficas-valorizado__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+}
+
+.graficas-valorizado__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.graficas-valorizado__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.graficas-valorizado__description {
+  max-width: 700px;
+  margin: 7px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   LEYENDA
+   ============================================================ */
+
+.graficas-valorizado__legend {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding-top: 5px;
+}
+
+.graficas-valorizado__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.graficas-valorizado__legend-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.graficas-valorizado__legend-dot--valorizado {
+  background: var(--primary);
+}
+
+.graficas-valorizado__legend-dot--erp {
+  background: var(--earth);
+}
+
+/* ============================================================
+   DIVISOR
+   ============================================================ */
+
+.graficas-valorizado__divider {
+  width: 100%;
+  height: 1px;
+  margin: var(--spacing-md) 0 0;
+  background: rgba(45, 62, 80, 0.07);
+}
+
+/* ============================================================
+   GRÁFICA
+   ============================================================ */
+
+.graficas-valorizado__chart {
+  width: 100%;
+  height: 580px;
+  margin-top: var(--spacing-md);
+}
+
+/* ============================================================
+   TOOLTIP
+   ============================================================ */
+
+.graficas-valorizado__tooltip {
+  min-width: 250px;
+  padding: 13px 15px;
+  border: 1px solid rgba(45, 62, 80, 0.08);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.graficas-valorizado__tooltip-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.graficas-valorizado__tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 3px 0;
+}
+
+.graficas-valorizado__tooltip-row span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.graficas-valorizado__tooltip-row strong {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.graficas-valorizado__tooltip-divider {
+  width: 100%;
+  height: 1px;
+  margin: 7px 0;
+  background: rgba(45, 62, 80, 0.08);
+}
+
+.graficas-valorizado__tooltip-positive {
+  color: var(--secondary) !important;
+}
+
+.graficas-valorizado__tooltip-negative {
+  color: var(--danger) !important;
+}
+
+.graficas-valorizado__tooltip-neutral {
+  color: var(--text-secondary) !important;
+}
+
+.graficas-valorizado__tooltip-percentage {
+  display: block;
+  margin-top: 7px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+/* ============================================================
+   RESUMEN DE COMPARACIÓN
+   ============================================================ */
+
+.graficas-valorizado__comparison-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.graficas-valorizado__comparison-summary > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid rgba(45, 62, 80, 0.06);
+  border-radius: 10px;
+  background: rgba(245, 240, 230, 0.45);
+}
+
+.graficas-valorizado__comparison-summary span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.graficas-valorizado__comparison-summary strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graficas-valorizado__comparison-value--positive {
+  color: var(--secondary) !important;
+}
+
+.graficas-valorizado__comparison-value--negative {
+  color: var(--danger) !important;
+}
+
+.graficas-valorizado__comparison-value--neutral {
+  color: var(--text-secondary) !important;
+}
+
+/* ============================================================
+   VACÍO
+   ============================================================ */
+
+.graficas-valorizado__empty {
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .graficas-valorizado__header {
+    flex-direction: column;
+  }
+
+  .graficas-valorizado__legend {
+    padding-top: 0;
+  }
+
+  .graficas-valorizado__chart {
+    height: 650px;
+  }
+
+  .graficas-valorizado__comparison-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .graficas-valorizado__card {
+    padding: var(--spacing-md);
+  }
+
+  .graficas-valorizado__title {
+    font-size: 21px;
+  }
+
+  .graficas-valorizado__legend {
+    flex-wrap: wrap;
+  }
+
+  .graficas-valorizado__chart {
+    height: 700px;
+  }
+
+  .graficas-valorizado__comparison-summary {
+    grid-template-columns: 1fr;
+  }
+}
