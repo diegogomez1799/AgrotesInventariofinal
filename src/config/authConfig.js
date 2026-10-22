@@ -1,5 +1,17 @@
 export const AUTH_CONFIG = {
-  usuario: "admin",
-  contrasena: "Agrotes2026",
-  version: "2",
+  usuarios: [
+    {
+      usuario: "almacenista",
+      contrasena: "Agrotes2026",
+      rol: "ALMACENISTA",
+    },
+
+    {
+      usuario: "administrador",
+      contrasena: "Agrogaira2026",
+      rol: "ADMINISTRADOR",
+    },
+  ],
+
+  version: "3",
 };

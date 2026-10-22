@@ -70,21 +70,31 @@ const ocultasIniciales = {
   barcadilla: false,
 };
 
-const FirmasMultiples = ({
-  onFirmasListas,
-}) => {
-  const [firmas, setFirmas] = useState(
-    firmasIniciales
-  );
+const FirmasMultiples = ({ onFirmasListas, sesionId = null }) => {
+  /*
+  =========================================
+  ESTADO DE LAS FIRMAS
+  =========================================
 
-  const [estadoFirmas, setEstadoFirmas] =
-    useState(estadoInicial);
+  Este estado pertenece únicamente a la
+  instancia actual de FirmasMultiples.
 
-  const [firmasOmitidas, setFirmasOmitidas] =
-    useState(omitidasIniciales);
+  Inventario.jsx utiliza:
 
-  const [firmasOcultas, setFirmasOcultas] =
-    useState(ocultasIniciales);
+  key={sesionInventario?.id ?? almacen}
+
+  Por lo tanto, cuando cambia la sesión,
+  React desmonta esta instancia y crea
+  una completamente nueva.
+  */
+
+  const [firmas, setFirmas] = useState(firmasIniciales);
+
+  const [estadoFirmas, setEstadoFirmas] = useState(estadoInicial);
+
+  const [firmasOmitidas, setFirmasOmitidas] = useState(omitidasIniciales);
+
+  const [firmasOcultas, setFirmasOcultas] = useState(ocultasIniciales);
 
   /*
   =========================================
@@ -95,19 +105,20 @@ const FirmasMultiples = ({
   const verificarFirmasCompletas = (
     nuevoEstado,
     nuevasOmitidas,
-    nuevasFirmas
+    nuevasFirmas,
   ) => {
-    const todasCompletas =
-      Object.keys(nuevoEstado).every(
-        (key) =>
-          nuevoEstado[key] ||
-          nuevasOmitidas[key]
-      );
+    const todasCompletas = Object.keys(nuevoEstado).every(
+      (key) => nuevoEstado[key] || nuevasOmitidas[key],
+    );
 
-    if (
-      todasCompletas &&
-      onFirmasListas
-    ) {
+    if (todasCompletas && onFirmasListas) {
+      /*
+      Las firmas que se entregan al padre
+      corresponden únicamente a esta instancia.
+
+      Esta instancia está asociada a sesionId.
+      */
+
       onFirmasListas(nuevasFirmas);
     }
   };
@@ -116,15 +127,9 @@ const FirmasMultiples = ({
   =========================================
   GUARDAR FIRMA
   =========================================
-
-  Guarda el DATA URL y automáticamente
-  contrae esa firma.
   */
 
-  const handleFirmaSave = (
-    tipo,
-    dataURL
-  ) => {
+  const handleFirmaSave = (tipo, dataURL) => {
     const nuevasFirmas = {
       ...firmas,
       [tipo]: dataURL,
@@ -146,34 +151,25 @@ const FirmasMultiples = ({
     };
 
     setFirmas(nuevasFirmas);
+
     setEstadoFirmas(nuevoEstado);
+
     setFirmasOmitidas(nuevasOmitidas);
+
     setFirmasOcultas(nuevasOcultas);
 
-    verificarFirmasCompletas(
-      nuevoEstado,
-      nuevasOmitidas,
-      nuevasFirmas
-    );
+    verificarFirmasCompletas(nuevoEstado, nuevasOmitidas, nuevasFirmas);
   };
 
   /*
   =========================================
   OMITIR FIRMA
   =========================================
-
-  También contrae automáticamente.
   */
 
-  const handleFirmaOmitir = (
-    tipo
-  ) => {
+  const handleFirmaOmitir = (tipo) => {
     const nuevasFirmas = {
       ...firmas,
-
-      /*
-      Una firma omitida no tiene firma.
-      */
       [tipo]: null,
     };
 
@@ -193,28 +189,23 @@ const FirmasMultiples = ({
     };
 
     setFirmas(nuevasFirmas);
+
     setEstadoFirmas(nuevoEstado);
+
     setFirmasOmitidas(nuevasOmitidas);
+
     setFirmasOcultas(nuevasOcultas);
 
-    verificarFirmasCompletas(
-      nuevoEstado,
-      nuevasOmitidas,
-      nuevasFirmas
-    );
+    verificarFirmasCompletas(nuevoEstado, nuevasOmitidas, nuevasFirmas);
   };
 
   /*
   =========================================
   LIMPIAR FIRMA
   =========================================
-
-  Limpiar sí elimina la firma guardada.
   */
 
-  const handleFirmaClear = (
-    tipo
-  ) => {
+  const handleFirmaClear = (tipo) => {
     const nuevasFirmas = {
       ...firmas,
       [tipo]: null,
@@ -236,8 +227,11 @@ const FirmasMultiples = ({
     };
 
     setFirmas(nuevasFirmas);
+
     setEstadoFirmas(nuevoEstado);
+
     setFirmasOmitidas(nuevasOmitidas);
+
     setFirmasOcultas(nuevasOcultas);
   };
 
@@ -247,15 +241,11 @@ const FirmasMultiples = ({
   =========================================
   */
 
-  const alternarFirma = (
-    tipo
-  ) => {
-    setFirmasOcultas(
-      (actuales) => ({
-        ...actuales,
-        [tipo]: !actuales[tipo],
-      })
-    );
+  const alternarFirma = (tipo) => {
+    setFirmasOcultas((actuales) => ({
+      ...actuales,
+      [tipo]: !actuales[tipo],
+    }));
   };
 
   /*
@@ -263,38 +253,26 @@ const FirmasMultiples = ({
   OCULTAR / MOSTRAR TODAS
   =========================================
 
-  MUY IMPORTANTE:
-
-  Esta función SOLO modifica
-  firmasOcultas.
+  Esta función solamente modifica
+  la visibilidad.
 
   NO modifica:
+
   - firmas
   - estadoFirmas
   - firmasOmitidas
-
-  Por eso las firmas no se borran.
   */
 
   const alternarTodasLasFirmas = () => {
-    const todasOcultas =
-      TIPOS_FIRMA.every(
-        (firma) =>
-          firmasOcultas[firma.key]
-      );
+    const todasOcultas = TIPOS_FIRMA.every((firma) => firmasOcultas[firma.key]);
 
     const nuevoEstado = {};
 
-    TIPOS_FIRMA.forEach(
-      (firma) => {
-        nuevoEstado[firma.key] =
-          !todasOcultas;
-      }
-    );
+    TIPOS_FIRMA.forEach((firma) => {
+      nuevoEstado[firma.key] = !todasOcultas;
+    });
 
-    setFirmasOcultas(
-      nuevoEstado
-    );
+    setFirmasOcultas(nuevoEstado);
   };
 
   /*
@@ -303,11 +281,9 @@ const FirmasMultiples = ({
   =========================================
   */
 
-  const todasLasFirmasOcultas =
-    TIPOS_FIRMA.every(
-      (firma) =>
-        firmasOcultas[firma.key]
-    );
+  const todasLasFirmasOcultas = TIPOS_FIRMA.every(
+    (firma) => firmasOcultas[firma.key],
+  );
 
   /*
   =========================================
@@ -315,32 +291,25 @@ const FirmasMultiples = ({
   =========================================
   */
 
-  const renderFirma = (
-    tipo,
-    label
-  ) => {
-    const estaFirmada =
-      estadoFirmas[tipo];
+  const renderFirma = (tipo, label) => {
+    const estaFirmada = estadoFirmas[tipo];
 
-    const estaOmitida =
-      firmasOmitidas[tipo];
+    const estaOmitida = firmasOmitidas[tipo];
 
-    const estaOculta =
-      firmasOcultas[tipo];
+    const estaOculta = firmasOcultas[tipo];
 
     return (
       <div
         key={tipo}
         style={{
-          border:
-            "1px solid #dee2e6",
+          border: "1px solid #dee2e6",
           borderRadius: "8px",
           padding: "15px",
           marginBottom: "15px",
           background: "white",
         }}
       >
-        {/* =================================
+        {/* ================================
             ENCABEZADO
         ================================= */}
 
@@ -348,13 +317,9 @@ const FirmasMultiples = ({
           style={{
             display: "flex",
             alignItems: "center",
-            justifyContent:
-              "space-between",
+            justifyContent: "space-between",
             gap: "10px",
-            marginBottom:
-              estaOculta
-                ? "0"
-                : "10px",
+            marginBottom: estaOculta ? "0" : "10px",
           }}
         >
           <div>
@@ -370,12 +335,11 @@ const FirmasMultiples = ({
               style={{
                 marginTop: "4px",
                 fontSize: "12px",
-                color:
-                  estaFirmada
-                    ? "#28a745"
-                    : estaOmitida
-                      ? "#856404"
-                      : "#6c757d",
+                color: estaFirmada
+                  ? "#28a745"
+                  : estaOmitida
+                    ? "#856404"
+                    : "#6c757d",
               }}
             >
               {estaFirmada
@@ -386,84 +350,44 @@ const FirmasMultiples = ({
             </div>
           </div>
 
-          {/* ===============================
+          {/* ================================
               BOTÓN INDIVIDUAL
-          =============================== */}
+          ================================= */}
 
-          {(estaFirmada ||
-            estaOmitida) && (
+          {(estaFirmada || estaOmitida) && (
             <button
               type="button"
-              onClick={() =>
-                alternarFirma(tipo)
-              }
+              onClick={() => alternarFirma(tipo)}
               style={{
-                padding:
-                  "6px 14px",
-                background:
-                  "#6c757d",
+                padding: "6px 14px",
+                background: "#6c757d",
                 color: "white",
                 border: "none",
-                borderRadius:
-                  "4px",
-                cursor:
-                  "pointer",
-                fontSize:
-                  "12px",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "12px",
               }}
             >
-              {estaOculta
-                ? "Volver a mostrar"
-                : "Ocultar"}
+              {estaOculta ? "Volver a mostrar" : "Ocultar"}
             </button>
           )}
         </div>
 
-        {/* =================================
+        {/* ================================
             FIRMA DIGITAL
-
-            NUNCA se desmonta.
-
-            Solo se oculta visualmente.
         ================================= */}
 
         <div
           style={{
-            display:
-              estaOculta
-                ? "none"
-                : "block",
+            display: estaOculta ? "none" : "block",
           }}
         >
           <FirmaDigital
             label={label}
-
-            /*
-            ESTA ES LA PARTE QUE FALTABA
-            */
-
-            firmaGuardada={
-              firmas[tipo]
-            }
-
-            onSave={(data) =>
-              handleFirmaSave(
-                tipo,
-                data
-              )
-            }
-
-            onClear={() =>
-              handleFirmaClear(
-                tipo
-              )
-            }
-
-            onOmit={() =>
-              handleFirmaOmitir(
-                tipo
-              )
-            }
+            firmaGuardada={firmas[tipo]}
+            onSave={(data) => handleFirmaSave(tipo, data)}
+            onClear={() => handleFirmaClear(tipo)}
+            onOmit={() => handleFirmaOmitir(tipo)}
           />
         </div>
       </div>
@@ -478,17 +402,13 @@ const FirmasMultiples = ({
 
   return (
     <div
+      data-sesion-inventario={sesionId ?? ""}
       style={{
-        background:
-          "#f8f9fa",
-        borderRadius:
-          "8px",
-        padding:
-          "20px",
-        margin:
-          "20px 0",
-        border:
-          "1px solid #dee2e6",
+        background: "#f8f9fa",
+        borderRadius: "8px",
+        padding: "20px",
+        margin: "20px 0",
+        border: "1px solid #dee2e6",
       }}
     >
       {/* =================================
@@ -497,26 +417,19 @@ const FirmasMultiples = ({
 
       <div
         style={{
-          display:
-            "flex",
-          justifyContent:
-            "space-between",
-          alignItems:
-            "center",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
           gap: "15px",
-          marginBottom:
-            "20px",
-          flexWrap:
-            "wrap",
+          marginBottom: "20px",
+          flexWrap: "wrap",
         }}
       >
         <div>
           <h3
             style={{
-              margin:
-                "0 0 5px 0",
-              fontSize:
-                "18px",
+              margin: "0 0 5px 0",
+              fontSize: "18px",
             }}
           >
             Firmas Digitales
@@ -525,37 +438,21 @@ const FirmasMultiples = ({
           <p
             style={{
               margin: 0,
-              color:
-                "#666",
-              fontSize:
-                "14px",
+              color: "#666",
+              fontSize: "14px",
             }}
           >
-            Complete las firmas
-            requeridas o utilice
-            "Omitir" cuando
+            Complete las firmas requeridas o utilice "Omitir" cuando
             corresponda.
           </p>
         </div>
-
-        {/* =================================
-            BOTÓN GENERAL
-        ================================= */}
-
-        
       </div>
 
       {/* =================================
           FIRMAS
       ================================= */}
 
-      {TIPOS_FIRMA.map(
-        (firma) =>
-          renderFirma(
-            firma.key,
-            firma.label
-          )
-      )}
+      {TIPOS_FIRMA.map((firma) => renderFirma(firma.key, firma.label))}
 
       {/* =================================
           ESTADO DE FIRMAS
@@ -563,24 +460,17 @@ const FirmasMultiples = ({
 
       <div
         style={{
-          marginTop:
-            "20px",
-          padding:
-            "15px",
-          background:
-            "white",
-          borderRadius:
-            "4px",
-          border:
-            "1px solid #e0e0e0",
+          marginTop: "20px",
+          padding: "15px",
+          background: "white",
+          borderRadius: "4px",
+          border: "1px solid #e0e0e0",
         }}
       >
         <h4
           style={{
-            margin:
-              "0 0 10px 0",
-            fontSize:
-              "14px",
+            margin: "0 0 10px 0",
+            fontSize: "14px",
           }}
         >
           Estado de Firmas:
@@ -588,54 +478,34 @@ const FirmasMultiples = ({
 
         <ul
           style={{
-            listStyle:
-              "none",
-            padding:
-              0,
-            margin:
-              0,
+            listStyle: "none",
+            padding: 0,
+            margin: 0,
           }}
         >
-          {TIPOS_FIRMA.map(
-            (firma) => {
-              const firmado =
-                estadoFirmas[
-                  firma.key
-                ];
+          {TIPOS_FIRMA.map((firma) => {
+            const firmado = estadoFirmas[firma.key];
 
-              const omitido =
-                firmasOmitidas[
-                  firma.key
-                ];
+            const omitido = firmasOmitidas[firma.key];
 
-              return (
-                <li
-                  key={
-                    firma.key
-                  }
-                  style={{
-                    fontSize:
-                      "13px",
-                    padding:
-                      "4px 0",
-                    color:
-                      firmado
-                        ? "#28a745"
-                        : omitido
-                          ? "#856404"
-                          : "#dc3545",
-                  }}
-                >
-                  {firma.nombre}:{" "}
-                  {firmado
-                    ? "✅ Firmado"
-                    : omitido
-                      ? "⚠️ Omitido"
-                      : "❌ Pendiente"}
-                </li>
-              );
-            }
-          )}
+            return (
+              <li
+                key={firma.key}
+                style={{
+                  fontSize: "13px",
+                  padding: "4px 0",
+                  color: firmado ? "#28a745" : omitido ? "#856404" : "#dc3545",
+                }}
+              >
+                {firma.nombre}:{" "}
+                {firmado
+                  ? "✅ Firmado"
+                  : omitido
+                    ? "⚠️ Omitido"
+                    : "❌ Pendiente"}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>

@@ -1,0 +1,1191 @@
+.herbicidas-admin-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  padding: 20px;
+  margin: 18px 0 26px;
+  border: 1px solid var(--border, #dce5dc);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+
+.herbicidas-admin-form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.herbicidas-admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.herbicidas-admin-form input,
+.herbicidas-admin-form select,
+.herbicidas-admin-clave input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 10px 11px;
+  border: 1px solid #cbd8cc;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.herbicidas-admin-form input:focus,
+.herbicidas-admin-form select:focus,
+.herbicidas-admin-clave input:focus {
+  outline: 2px solid #8abf9d;
+  outline-offset: 1px;
+  border-color: #267447;
+}
+
+.herbicidas-admin-form button {
+  min-height: 40px;
+}
+
+.herbicidas-admin-form button:disabled,
+.herbicidas-admin-acciones button:disabled,
+.herbicidas-edicion-fincas button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Resumen de usuarios */
+
+.herbicidas-admin-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.herbicidas-admin-resumen > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color, #dce5dc);
+  border-radius: 10px;
+  background: var(--card-background, #fff);
+}
+
+.herbicidas-admin-resumen span {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.herbicidas-admin-resumen strong {
+  font-size: 1.5rem;
+}
+
+/* Mensajes */
+
+.herbicidas-admin-mensaje {
+  margin: 12px 0;
+  padding: 11px 14px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+.herbicidas-admin-mensaje.error {
+  color: #9f2821;
+  background: #fce8e6;
+  border: 1px solid #f3c7c2;
+}
+
+.herbicidas-admin-mensaje.exito {
+  color: #174d35;
+  background: #eaf3e9;
+  border: 1px solid #c9e0ce;
+}
+
+/* Roles */
+
+.herbicidas-admin-rol {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.herbicidas-admin-rol.superadmin {
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.herbicidas-admin-rol.administrador {
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.herbicidas-admin-rol.almacenista {
+  color: #456a58;
+  background: #e7efe8;
+}
+
+/* Estados */
+
+.herbicidas-admin-estado {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.herbicidas-admin-estado.activo {
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.herbicidas-admin-estado.inactivo {
+  color: #9f2821;
+  background: #fce8e6;
+}
+
+/* Tabla */
+
+.herbicidas-admin-tabla-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 24px;
+}
+
+.herbicidas-admin-tabla-wrap h3 {
+  margin: 0 0 14px;
+}
+
+.herbicidas-admin-tabla {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.herbicidas-admin-tabla th,
+.herbicidas-admin-tabla td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #dce5dc;
+  vertical-align: top;
+}
+
+.herbicidas-admin-tabla th {
+  background: #f7f8f5;
+  color: #34443a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.herbicidas-admin-tabla tbody tr:hover {
+  background: #f7f8f5;
+}
+
+/* Acciones de cada usuario */
+
+.herbicidas-admin-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 210px;
+}
+
+.herbicidas-admin-acciones button {
+  padding: 8px 10px;
+  border: 1px solid #cbd8cc;
+  border-radius: 7px;
+  background: #fff;
+  color: #34443a;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.herbicidas-admin-acciones button:hover:not(:disabled) {
+  background: #f0f5f0;
+}
+
+.herbicidas-admin-clave {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.herbicidas-admin-clave input {
+  min-width: 90px;
+  padding: 8px;
+  font-size: 12px;
+}
+
+.herbicidas-admin-clave button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Selector múltiple de fincas */
+
+.herbicidas-fincas-selector {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #cbd8cc;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.herbicidas-fincas-selector legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.herbicidas-fincas-selector p {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #647268;
+}
+
+.herbicidas-fincas-selector small {
+  display: block;
+  margin-top: 10px;
+  color: #647268;
+  font-size: 12px;
+}
+
+.herbicidas-fincas-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.herbicidas-finca-opcion {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 9px !important;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  background: #f7f8f5;
+  cursor: pointer;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.herbicidas-finca-opcion:hover {
+  border-color: #8abf9d;
+  background: #eaf3e9;
+}
+
+.herbicidas-finca-opcion input {
+  flex: 0 0 16px;
+  width: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: #267447;
+}
+
+.herbicidas-finca-opcion span {
+  overflow-wrap: anywhere;
+}
+
+/* Fincas visibles en la tabla */
+
+.herbicidas-fincas-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.herbicidas-fincas-etiquetas span {
+  display: inline-block;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #dce5dc;
+  color: #34443a;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.herbicidas-link-button {
+  display: block;
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #174d35;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.herbicidas-link-button:hover {
+  text-decoration: underline;
+}
+
+/* Panel para editar las fincas de un usuario */
+
+.herbicidas-edicion-fincas {
+  margin: 20px 0 26px;
+  padding: 18px;
+  border: 1px solid #8abf9d;
+  border-radius: 12px;
+  background: #eaf3e9;
+}
+
+.herbicidas-edicion-fincas-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.herbicidas-edicion-fincas-header h3,
+.herbicidas-edicion-fincas-header p {
+  margin: 0 0 6px;
+}
+
+.herbicidas-edicion-fincas-header p {
+  color: #526358;
+  font-size: 13px;
+}
+
+.herbicidas-edicion-fincas-header button,
+.herbicidas-edicion-fincas > button {
+  padding: 9px 12px;
+  border: 1px solid #cbd8cc;
+  border-radius: 7px;
+  background: #fff;
+  color: #34443a;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.herbicidas-edicion-fincas > p {
+  margin: 10px 0;
+  color: #526358;
+  font-size: 13px;
+}
+
+.herbicidas-edicion-fincas .herbicidas-boton-primario {
+  border: 0;
+}
+
+/* Botón de actualización del encabezado */
+
+.herbicidas-text-button {
+  cursor: pointer;
+}
+
+.herbicidas-text-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Diseño adaptable */
+
+@media (max-width: 1000px) {
+  .herbicidas-admin-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .herbicidas-admin-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .herbicidas-admin-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .herbicidas-admin-form h3,
+  .herbicidas-fincas-selector {
+    grid-column: auto;
+  }
+
+  .herbicidas-admin-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .herbicidas-admin-resumen > div {
+    padding: 12px;
+  }
+
+  .herbicidas-admin-resumen span {
+    font-size: 12px;
+  }
+
+  .herbicidas-admin-resumen strong {
+    font-size: 1.3rem;
+  }
+
+  .herbicidas-fincas-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .herbicidas-edicion-fincas {
+    padding: 14px;
+  }
+
+  .herbicidas-edicion-fincas-header {
+    flex-direction: column;
+  }
+
+  .herbicidas-admin-clave {
+    flex-direction: column;
+  }
+
+  .herbicidas-admin-clave button {
+    width: 100%;
+  }
+}
+
+/* ======================================================
+   AGROTES · USUARIOS HERBICIDAS — SISTEMA VISUAL UNIFICADO
+   Estilos limitados a este submódulo.
+====================================================== */
+
+.herbicidas-panel .herbicidas-admin-form,
+.herbicidas-panel .herbicidas-edicion-fincas {
+  box-shadow: 0 2px 10px rgba(23, 77, 53, 0.045);
+}
+
+.herbicidas-panel .herbicidas-admin-form h3,
+.herbicidas-panel .herbicidas-admin-tabla-wrap > h3,
+.herbicidas-panel .herbicidas-edicion-fincas h3 {
+  color: #174d35;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.herbicidas-admin-form label {
+  color: #34443a;
+  line-height: 1.45;
+}
+
+.herbicidas-admin-form input,
+.herbicidas-admin-form select,
+.herbicidas-admin-clave input {
+  min-height: 42px;
+  border-color: #dce5dc;
+  border-radius: 8px;
+  color: #24352a;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.herbicidas-admin-form input:focus-visible,
+.herbicidas-admin-form select:focus-visible,
+.herbicidas-admin-clave input:focus-visible,
+.herbicidas-finca-opcion input:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.22);
+  outline-offset: 1px;
+  border-color: #38845b;
+}
+
+.herbicidas-admin-form button,
+.herbicidas-admin-acciones button,
+.herbicidas-edicion-fincas-header button,
+.herbicidas-edicion-fincas > button {
+  min-height: 40px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.herbicidas-admin-acciones button:hover:not(:disabled),
+.herbicidas-edicion-fincas-header button:hover:not(:disabled),
+.herbicidas-edicion-fincas > button:hover:not(:disabled) {
+  border-color: #a9c8b0;
+  background: #f0f5f0;
+  color: #174d35;
+}
+
+.herbicidas-admin-form button:focus-visible,
+.herbicidas-admin-acciones button:focus-visible,
+.herbicidas-edicion-fincas button:focus-visible,
+.herbicidas-link-button:focus-visible,
+.herbicidas-text-button:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.25);
+  outline-offset: 2px;
+}
+
+.herbicidas-admin-resumen > div {
+  border-color: #dce5dc;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(23, 77, 53, 0.04);
+}
+
+.herbicidas-admin-resumen span {
+  color: #647268;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.herbicidas-admin-resumen strong {
+  color: #174d35;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.herbicidas-admin-tabla {
+  color: #34443a;
+  font-size: 0.8125rem;
+}
+
+.herbicidas-admin-tabla th {
+  background: #eaf3e9;
+  color: #174d35;
+  border-bottom-color: #dce5dc;
+}
+
+.herbicidas-admin-tabla td {
+  border-bottom-color: #e7ede6;
+  line-height: 1.5;
+}
+
+.herbicidas-admin-tabla tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.herbicidas-admin-tabla tbody tr:hover {
+  background: #f7f8f5;
+}
+
+.herbicidas-finca-opcion {
+  border-color: #dce5dc;
+  background: #ffffff;
+  color: #34443a;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.herbicidas-finca-opcion:hover {
+  border-color: #8abf9d;
+  background: #f0f5f0;
+}
+
+.herbicidas-finca-opcion input {
+  accent-color: #267447;
+}
+
+.herbicidas-fincas-etiquetas span {
+  background: #eaf3e9;
+  color: #174d35;
+}
+
+.herbicidas-edicion-fincas {
+  border-color: #c9e0ce;
+  background: #f7faf6;
+}
+
+.herbicidas-admin-mensaje {
+  border-radius: 9px;
+  font-size: 0.875rem;
+}
+
+.herbicidas-admin-rol,
+.herbicidas-admin-estado {
+  line-height: 1.4;
+}
+
+.herbicidas-link-button {
+  color: #267447;
+  transition: color 0.2s ease;
+}
+
+.herbicidas-link-button:hover {
+  color: #174d35;
+}
+
+@media (max-width: 650px) {
+  .herbicidas-admin-tabla-wrap {
+    margin-top: 20px;
+  }
+
+  .herbicidas-admin-tabla th,
+  .herbicidas-admin-tabla td {
+    padding: 10px;
+  }
+
+  .herbicidas-admin-resumen strong {
+    font-size: 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .herbicidas-panel .herbicidas-admin-form *,
+  .herbicidas-panel .herbicidas-admin-tabla tbody tr,
+  .herbicidas-panel .herbicidas-finca-opcion,
+  .herbicidas-panel .herbicidas-link-button,
+  .herbicidas-panel .herbicidas-admin-acciones button {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   AGROTES · TARJETAS DE ESTADÍSTICAS — USUARIOS HERBICIDAS
+   ========================================================= */
+
+.herbicidas-panel .herbicidas-admin-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0 28px;
+  align-items: stretch;
+}
+
+/* Tarjeta base */
+.herbicidas-panel .herbicidas-admin-resumen > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 21px 20px 18px;
+  overflow: hidden;
+
+  border: 1px solid #dce7dd;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fbf8 100%);
+
+  box-shadow:
+    0 4px 14px rgba(23, 77, 53, 0.055),
+    0 1px 3px rgba(23, 77, 53, 0.035);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Línea superior de color */
+.herbicidas-panel .herbicidas-admin-resumen > div::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #38845b;
+}
+
+/* Administradores */
+.herbicidas-panel .herbicidas-admin-resumen > div:nth-child(2)::before {
+  background: #4388c7;
+}
+
+/* Almacenistas */
+.herbicidas-panel .herbicidas-admin-resumen > div:nth-child(3)::before {
+  background: #8170c9;
+}
+
+/* Total de usuarios */
+.herbicidas-panel .herbicidas-admin-resumen > div:nth-child(4)::before {
+  background: #d99a48;
+}
+
+/* Elevación sutil */
+.herbicidas-panel .herbicidas-admin-resumen > div:hover {
+  transform: translateY(-3px);
+  border-color: #c5d9c8;
+  box-shadow:
+    0 10px 24px rgba(23, 77, 53, 0.09),
+    0 3px 7px rgba(23, 77, 53, 0.04);
+}
+
+/* Título de cada métrica */
+.herbicidas-panel .herbicidas-admin-resumen > div > span {
+  display: block;
+  color: #647268;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.15px;
+  opacity: 1;
+}
+
+/* Cifra principal */
+.herbicidas-panel .herbicidas-admin-resumen > div > strong {
+  display: block;
+  margin-top: auto;
+  color: #174d35;
+  font-size: clamp(30px, 2.5vw, 38px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabletas y portátiles pequeños */
+@media (max-width: 1000px) {
+  .herbicidas-panel .herbicidas-admin-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Móviles */
+@media (max-width: 560px) {
+  .herbicidas-panel .herbicidas-admin-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 22px;
+  }
+
+  .herbicidas-panel .herbicidas-admin-resumen > div {
+    min-height: 112px;
+    padding: 17px 14px 15px;
+    gap: 13px;
+    border-radius: 12px;
+  }
+
+  .herbicidas-panel .herbicidas-admin-resumen > div > span {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .herbicidas-panel .herbicidas-admin-resumen > div > strong {
+    font-size: 29px;
+    letter-spacing: -0.7px;
+  }
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .herbicidas-panel .herbicidas-admin-resumen > div {
+    transition: none;
+  }
+
+  .herbicidas-panel .herbicidas-admin-resumen > div:hover {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   AGROTES · TABLA DE USUARIOS HERBICIDAS
+   Estilo moderno unificado con las demás tablas
+   ========================================================= */
+
+/* Contenedor */
+.herbicidas-panel .herbicidas-admin-tabla-wrap {
+  width: 100%;
+  min-width: 0;
+  margin-top: 28px;
+  padding: 0;
+  overflow-x: auto;
+  border: 1px solid #dce7dd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow:
+    0 4px 14px rgba(23, 77, 53, 0.06),
+    0 1px 3px rgba(23, 77, 53, 0.04);
+  scrollbar-width: thin;
+  scrollbar-color: #bdcfc0 transparent;
+}
+
+.herbicidas-panel .herbicidas-admin-tabla-wrap::-webkit-scrollbar {
+  height: 7px;
+}
+
+.herbicidas-panel .herbicidas-admin-tabla-wrap::-webkit-scrollbar-track {
+  background: #f5f8f5;
+}
+
+.herbicidas-panel .herbicidas-admin-tabla-wrap::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #bdcfc0;
+}
+
+/* Título de la tabla */
+.herbicidas-panel .herbicidas-admin-tabla-wrap > h3 {
+  margin: 0;
+  padding: 19px 20px;
+  border-bottom: 1px solid #e4ece4;
+  color: #174d35;
+  background: #ffffff;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+/* Tabla */
+.herbicidas-panel .herbicidas-admin-tabla {
+  width: 100%;
+  min-width: 1050px;
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+  color: #526158;
+  font-size: 12px;
+  text-align: left;
+}
+
+/* Encabezado verde oscuro */
+.herbicidas-panel .herbicidas-admin-tabla thead th {
+  height: 46px;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 3px solid #38845b;
+  background: #174d35;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Celdas */
+.herbicidas-panel .herbicidas-admin-tabla tbody td {
+  padding: 14px 13px;
+  border: 0;
+  border-bottom: 1px solid #e9efe9;
+  color: #526158;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+/* Filas alternadas */
+.herbicidas-panel .herbicidas-admin-tabla tbody tr {
+  background: #ffffff;
+  transition: background-color 0.18s ease;
+}
+
+.herbicidas-panel .herbicidas-admin-tabla tbody tr:nth-child(even) {
+  background: #f7faf7;
+}
+
+/* Hover */
+.herbicidas-panel .herbicidas-admin-tabla tbody tr:hover {
+  background: #edf5ee;
+}
+
+/* Última fila */
+.herbicidas-panel .herbicidas-admin-tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Etiquetas de rol */
+.herbicidas-panel .herbicidas-admin-rol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.herbicidas-panel .herbicidas-admin-rol.superadmin {
+  border-color: #c9e5d0;
+  background: #e6f5eb;
+  color: #21663e;
+}
+
+.herbicidas-panel .herbicidas-admin-rol.administrador {
+  border-color: #d3e4f5;
+  background: #eaf3fc;
+  color: #2e6597;
+}
+
+.herbicidas-panel .herbicidas-admin-rol.almacenista {
+  border-color: #e2dcf5;
+  background: #f0edfb;
+  color: #6554a0;
+}
+
+/* Estado activo/inactivo */
+.herbicidas-panel .herbicidas-admin-estado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.herbicidas-panel .herbicidas-admin-estado.activo {
+  border-color: #c9e5d0;
+  background: #e6f5eb;
+  color: #21663e;
+}
+
+.herbicidas-panel .herbicidas-admin-estado.activo::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #38845b;
+}
+
+.herbicidas-panel .herbicidas-admin-estado.inactivo {
+  border-color: #f0ceca;
+  background: #fcecea;
+  color: #a43d35;
+}
+
+.herbicidas-panel .herbicidas-admin-estado.inactivo::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #c64d43;
+}
+
+/* Etiquetas de fincas asignadas */
+.herbicidas-panel .herbicidas-fincas-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.herbicidas-panel .herbicidas-fincas-etiquetas span {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #dce9dc;
+  border-radius: 6px;
+  background: #f0f6ef;
+  color: #315c3e;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Enlace para asignar o editar fincas */
+.herbicidas-panel .herbicidas-link-button {
+  display: inline-block;
+  margin-top: 7px;
+  color: #267447;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.herbicidas-panel .herbicidas-link-button:hover {
+  color: #174d35;
+  text-decoration: underline;
+}
+
+/* Columna de acciones */
+.herbicidas-panel .herbicidas-admin-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 190px;
+}
+
+/* Botones de acciones */
+.herbicidas-panel .herbicidas-admin-acciones > button,
+.herbicidas-panel .herbicidas-admin-clave button {
+  min-height: 32px;
+  padding: 7px 10px;
+  border: 1px solid #cbdccc;
+  border-radius: 7px;
+  background: #f5f9f4;
+  color: #174d35;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.herbicidas-panel .herbicidas-admin-acciones > button:hover:not(:disabled),
+.herbicidas-panel .herbicidas-admin-clave button:hover:not(:disabled) {
+  border-color: #a8c5ad;
+  background: #e8f3e8;
+}
+
+.herbicidas-panel .herbicidas-admin-acciones button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Campo de nueva contraseña */
+.herbicidas-panel .herbicidas-admin-clave {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.herbicidas-panel .herbicidas-admin-clave input {
+  min-width: 0;
+  min-height: 32px;
+  padding: 7px 8px;
+  border: 1px solid #d5e0d6;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #34443a;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.herbicidas-panel .herbicidas-admin-clave input:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.2);
+  outline-offset: 1px;
+  border-color: #38845b;
+}
+
+.herbicidas-panel .herbicidas-admin-clave button {
+  flex-shrink: 0;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+/* Foco accesible */
+.herbicidas-panel .herbicidas-admin-tabla button:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.25);
+  outline-offset: 2px;
+}
+
+/* Móviles: conservar ancho legible y permitir desplazamiento */
+@media (max-width: 650px) {
+  .herbicidas-panel .herbicidas-admin-tabla-wrap {
+    margin-top: 20px;
+    border-radius: 12px;
+  }
+
+  .herbicidas-panel .herbicidas-admin-tabla-wrap > h3 {
+    padding: 15px;
+    font-size: 14px;
+  }
+
+  .herbicidas-panel .herbicidas-admin-tabla {
+    min-width: 1050px;
+  }
+
+  .herbicidas-panel .herbicidas-admin-tabla thead th {
+    padding: 0 10px;
+  }
+
+  .herbicidas-panel .herbicidas-admin-tabla tbody td {
+    padding: 11px 10px;
+  }
+}
+
+/* Respetar la preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .herbicidas-panel .herbicidas-admin-tabla tbody tr,
+  .herbicidas-panel .herbicidas-admin-acciones button,
+  .herbicidas-panel .herbicidas-link-button {
+    transition: none;
+  }
+}
+
+/* Reducir ancho de botones y campo de contraseña */
+.herbicidas-panel .herbicidas-admin-acciones {
+  min-width: 0;
+  width: 165px;
+  gap: 6px;
+}
+
+.herbicidas-panel .herbicidas-admin-acciones > button,
+.herbicidas-panel .herbicidas-admin-clave button {
+  width: auto;
+  min-width: 0;
+  padding-left: 5px;
+  padding-right: 5px;
+  font-size: 10px;
+}
+
+.herbicidas-panel .herbicidas-admin-clave {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+}
+
+.herbicidas-panel .herbicidas-admin-clave input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  padding-left: 5px;
+  padding-right: 5px;
+  font-size: 10px;
+}
+
+.herbicidas-panel .herbicidas-admin-clave button {
+  flex: 0 0 auto;
+  padding-left: 5px;
+  padding-right: 5px;
+  white-space: nowrap;
+}
+/* Dar espacio a la derecha de los botones de acciones */
+.herbicidas-panel .herbicidas-admin-tabla th:last-child,
+.herbicidas-panel .herbicidas-admin-tabla td:last-child {
+  padding-right: 20px;
+}
+
+/* Separar ligeramente los controles del borde derecho */
+.herbicidas-panel .herbicidas-admin-acciones {
+  margin-right: 8px;
+}

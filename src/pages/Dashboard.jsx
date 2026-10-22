@@ -4,10 +4,13 @@ import Layout from "../components/Layout/Layout";
 import MenuCard from "../components/MenuCard/MenuCard";
 
 function Dashboard() {
+  const rolSesion = localStorage.getItem("rolSesion");
+
+  const puedeVerControlAnalisis = rolSesion === "ADMINISTRADOR";
+
   return (
     <Layout>
       <div className="dashboard">
-
         <MenuCard
           icon="📦"
           title="Administrar Insumos"
@@ -43,13 +46,21 @@ function Dashboard() {
           route="/reportes"
         />
 
-        <MenuCard
-          icon="📊"
-          title="Control y Análisis"
-          description="Analizar inventarios, movimientos y valores."
-          route="/control-analisis"
-        />
+        {puedeVerControlAnalisis && (
+          <MenuCard
+            icon="📊"
+            title="Control y Análisis"
+            description="Analizar inventarios, movimientos y valores."
+            route="/control-analisis"
+          />
+        )}
 
+        <MenuCard
+          icon="🧪"
+          title="Herbicidas"
+          description="Gestionar movimientos y existencias de herbicidas."
+          route="/herbicidas"
+        />
       </div>
     </Layout>
   );

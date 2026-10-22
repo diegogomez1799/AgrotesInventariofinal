@@ -11,7 +11,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { obtenerTrazabilidadProducto } from "../../services/trazabilidadProductoService.js";
+import {
+  obtenerProductosParaTrazabilidad,
+  obtenerTrazabilidadProducto,
+} from "../../services/trazabilidadProductoService.js";
 
 import "./TrazabilidadProducto.css";
 
@@ -81,9 +84,17 @@ export default function TrazabilidadProducto({
   // BÚSQUEDA
   // ==========================================================
 
-  const [codigoProducto, setCodigoProducto] = useState(
+  const [textoBusqueda, setTextoBusqueda] = useState(
     String(codigoProductoInicial ?? ""),
   );
+
+  const [productoSeleccionado, setProductoSeleccionado] = useState(null);
+
+  const [productos, setProductos] = useState([]);
+
+  const [cargandoProductos, setCargandoProductos] = useState(false);
+
+  const [mostrarSugerencias, setMostrarSugerencias] = useState(false);
 
   // ==========================================================
   // DATOS
@@ -112,7 +123,11 @@ export default function TrazabilidadProducto({
       return;
     }
 
-    setCodigoProducto(String(codigoProductoInicial ?? ""));
+    const codigoInicial = String(codigoProductoInicial ?? "").trim();
+
+    setTextoBusqueda(codigoInicial);
+    setProductoSeleccionado(null);
+    setMostrarSugerencias(false);
 
     setPagina(1);
     setError("");
@@ -123,13 +138,13 @@ export default function TrazabilidadProducto({
   // ==========================================================
 
   async function cargarTrazabilidad(
-    codigo = codigoProducto,
+    codigo = productoSeleccionado?.codigo,
     paginaSolicitada = pagina,
   ) {
     const codigoLimpio = String(codigo ?? "").trim();
 
     if (!codigoLimpio) {
-      setError("Ingresa un código de producto.");
+      setError("Selecciona un producto de la lista de resultados.");
       setDatos(null);
       return;
     }
@@ -160,7 +175,7 @@ export default function TrazabilidadProducto({
   }
 
   // ==========================================================
-  // CARGA AUTOMÁTICA AL ABRIR CON PRODUCTO
+  // CARGAR CATÁLOGO DE PRODUCTOS AL ABRIR
   // ==========================================================
 
   useEffect(() => {
@@ -168,21 +183,120 @@ export default function TrazabilidadProducto({
       return;
     }
 
-    const codigoInicial = String(codigoProductoInicial ?? "").trim();
+    let cancelado = false;
 
-    if (!codigoInicial) {
-      setDatos(null);
+    async function cargarProductos() {
+      try {
+        setCargandoProductos(true);
+
+        const resultado = await obtenerProductosParaTrazabilidad();
+
+        if (!cancelado) {
+          setProductos(resultado);
+        }
+      } catch (err) {
+        console.error("ERROR CARGANDO PRODUCTOS:", err);
+
+        if (!cancelado) {
+          setProductos([]);
+          setError(
+            err.message || "No fue posible cargar el catálogo de productos.",
+          );
+        }
+      } finally {
+        if (!cancelado) {
+          setCargandoProductos(false);
+        }
+      }
+    }
+
+    cargarProductos();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [abierto]);
+
+  // ==========================================================
+  // SELECCIONAR PRODUCTO INICIAL
+  // ==========================================================
+
+  useEffect(() => {
+    if (!abierto || !codigoProductoInicial || productos.length === 0) {
       return;
     }
 
-    setCodigoProducto(codigoInicial);
+    const codigoInicial = String(codigoProductoInicial).trim();
+
+    const encontrado = productos.find(
+      (producto) => String(producto.codigo).trim() === codigoInicial,
+    );
+
+    if (!encontrado) {
+      return;
+    }
+
+    setProductoSeleccionado(encontrado);
+    setTextoBusqueda(encontrado.codigo);
     setPagina(1);
+    cargarTrazabilidad(encontrado.codigo, 1);
 
-    cargarTrazabilidad(codigoInicial, 1);
-
-    // Solo debe ejecutarse al abrir o cambiar el producto inicial.
+    // Solo se ejecuta cuando el catálogo ya está disponible.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [abierto, codigoProductoInicial, anio, mes, bodegaId]);
+  }, [abierto, codigoProductoInicial, productos, anio, mes, bodegaId]);
+
+  // ==========================================================
+  // SUGERENCIAS
+  // ==========================================================
+
+  const sugerencias = useMemo(() => {
+    const termino = String(textoBusqueda ?? "")
+      .trim()
+      .toLowerCase();
+
+    if (!termino) {
+      return [];
+    }
+
+    return productos
+      .filter((producto) => {
+        const codigo = String(producto.codigo ?? "").toLowerCase();
+        const nombre = String(producto.nombre ?? "").toLowerCase();
+
+        return codigo.includes(termino) || nombre.includes(termino);
+      })
+      .sort((a, b) => {
+        const terminoA = String(a.codigo ?? "").toLowerCase();
+        const terminoB = String(b.codigo ?? "").toLowerCase();
+
+        const codigoA = terminoA.startsWith(termino) ? 0 : 1;
+        const codigoB = terminoB.startsWith(termino) ? 0 : 1;
+
+        if (codigoA !== codigoB) {
+          return codigoA - codigoB;
+        }
+
+        return String(a.nombre ?? "").localeCompare(
+          String(b.nombre ?? ""),
+          "es",
+        );
+      })
+      .slice(0, 10);
+  }, [productos, textoBusqueda]);
+
+  // ==========================================================
+  // SELECCIONAR SUGERENCIA
+  // ==========================================================
+
+  async function manejarSeleccionProducto(producto) {
+    setProductoSeleccionado(producto);
+    setTextoBusqueda(String(producto.codigo ?? ""));
+    setMostrarSugerencias(false);
+    setPagina(1);
+    setError("");
+
+    await cargarTrazabilidad(producto.codigo, 1);
+  }
 
   // ==========================================================
   // EVOLUCIÓN
@@ -244,7 +358,7 @@ export default function TrazabilidadProducto({
 
     setPagina(nuevaPagina);
 
-    await cargarTrazabilidad(codigoProducto, nuevaPagina);
+    await cargarTrazabilidad(productoSeleccionado?.codigo, nuevaPagina);
   }
 
   // ==========================================================
@@ -254,9 +368,16 @@ export default function TrazabilidadProducto({
   async function manejarBusqueda(evento) {
     evento.preventDefault();
 
+    if (!productoSeleccionado) {
+      setError("Selecciona un producto de la lista de resultados.");
+      setDatos(null);
+      setMostrarSugerencias(sugerencias.length > 0);
+      return;
+    }
+
     setPagina(1);
 
-    await cargarTrazabilidad(codigoProducto, 1);
+    await cargarTrazabilidad(productoSeleccionado.codigo, 1);
   }
 
   // ==========================================================
@@ -347,16 +468,67 @@ export default function TrazabilidadProducto({
           onSubmit={manejarBusqueda}
         >
           <div className="trazabilidad-producto__search-field">
-            <label htmlFor="trazabilidad-codigo">Código de producto</label>
+            <label htmlFor="trazabilidad-codigo">Buscar producto</label>
 
             <input
               id="trazabilidad-codigo"
               type="text"
-              value={codigoProducto}
-              onChange={(evento) => setCodigoProducto(evento.target.value)}
-              placeholder="Ej. 816"
+              value={textoBusqueda}
+              onChange={(evento) => {
+                setTextoBusqueda(evento.target.value);
+                setProductoSeleccionado(null);
+                setDatos(null);
+                setError("");
+                setMostrarSugerencias(true);
+              }}
+              onFocus={() => {
+                if (sugerencias.length > 0) {
+                  setMostrarSugerencias(true);
+                }
+              }}
+              onBlur={() => {
+                window.setTimeout(() => setMostrarSugerencias(false), 150);
+              }}
+              placeholder="Busca por código o nombre del producto"
               autoComplete="off"
+              disabled={cargandoProductos}
             />
+
+            {mostrarSugerencias && textoBusqueda.trim() && (
+              <div className="trazabilidad-producto__suggestions">
+                {sugerencias.length > 0 ? (
+                  sugerencias.map((producto) => (
+                    <button
+                      key={String(producto.id ?? producto.codigo)}
+                      type="button"
+                      className="trazabilidad-producto__suggestion"
+                      onMouseDown={(evento) => evento.preventDefault()}
+                      onClick={() => manejarSeleccionProducto(producto)}
+                    >
+                      <span className="trazabilidad-producto__suggestion-code">
+                        {producto.codigo}
+                      </span>
+
+                      <span className="trazabilidad-producto__suggestion-name">
+                        {producto.nombre}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <div className="trazabilidad-producto__suggestions-empty">
+                    No se encontraron productos.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {productoSeleccionado && (
+              <div className="trazabilidad-producto__selected">
+                Producto seleccionado:{" "}
+                <strong>{productoSeleccionado.codigo}</strong> —{" "}
+                {productoSeleccionado.nombre}
+              </div>
+            )}
           </div>
 
           <button

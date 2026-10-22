@@ -1,0 +1,1363 @@
+/* =========================================================
+   CATÁLOGO DE HERBICIDAS
+   Identidad visual compartida con el panel AGROTES
+   ========================================================= */
+
+.ch-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  color: var(--herb-texto, #24352a);
+  font-family: inherit;
+}
+
+/* Hereda el modelo de cajas del panel principal */
+.ch-contenedor *,
+.ch-contenedor *::before,
+.ch-contenedor *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   ENCABEZADOS
+   ========================================================= */
+
+.ch-encabezado,
+.ch-formulario-encabezado,
+.ch-tabla-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ch-encabezado h2 {
+  margin: 0;
+  color: var(--herb-texto, #24352a);
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+.ch-formulario-encabezado h3,
+.ch-tabla-cabecera h3 {
+  margin: 0;
+  color: #24352a;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ch-encabezado p,
+.ch-formulario-encabezado p,
+.ch-tabla-cabecera p {
+  margin: 7px 0 0;
+  color: var(--herb-secundario, #647268);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ch-etiqueta {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #38845b;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   BOTONES
+   ========================================================= */
+
+.ch-boton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ch-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ch-boton-principal {
+  border-color: #174d35;
+  color: #ffffff;
+  background: #174d35;
+}
+
+.ch-boton-principal:hover:not(:disabled) {
+  border-color: #103b28;
+  background: #103b28;
+  box-shadow: 0 3px 8px rgba(23, 77, 53, 0.16);
+}
+
+.ch-boton-secundario {
+  border-color: #dce5dc;
+  color: #174d35;
+  background: #ffffff;
+}
+
+.ch-boton-secundario:hover:not(:disabled) {
+  border-color: #b8cebd;
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.ch-boton-principal:active:not(:disabled),
+.ch-boton-secundario:active:not(:disabled),
+.ch-boton-tabla:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* =========================================================
+   RESUMEN
+   ========================================================= */
+
+.ch-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ch-tarjeta-resumen {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 19px 20px;
+  border: 1px solid var(--herb-borde, #dce5dc);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(32 58 38 / 2%);
+}
+
+.ch-tarjeta-resumen span {
+  color: #647268;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ch-tarjeta-resumen strong {
+  color: #174d35;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+
+.ch-mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ch-error {
+  border-color: #f1d1c9;
+  color: #853e2e;
+  background: #fff5f1;
+}
+
+.ch-exito {
+  border-color: #c5e6d0;
+  color: #216b43;
+  background: #eefaf1;
+}
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.ch-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border: 1px solid var(--herb-borde, #dce5dc);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(32 58 38 / 2%);
+}
+
+.ch-formulario-encabezado {
+  align-items: flex-start;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #e5ebe5;
+}
+
+.ch-cerrar {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  color: #34443a;
+  background: #fff;
+  font: inherit;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.ch-cerrar:hover {
+  background: var(--herb-fondo, #f7f8f5);
+}
+
+.ch-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ch-campos label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  color: #34443a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ch-campos input,
+.ch-busqueda {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #d3ded4;
+  border-radius: 8px;
+  color: #24352a;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ch-campos input::placeholder,
+.ch-busqueda::placeholder {
+  color: #7b887e;
+}
+
+.ch-campos input:focus,
+.ch-busqueda:focus {
+  border-color: #38845b;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(56, 132, 91, 0.12);
+}
+
+.ch-campos input:disabled {
+  color: #647268;
+  background: #f1f4f1;
+  cursor: not-allowed;
+}
+
+.ch-campos small {
+  color: #647268;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Información de unidad o dosificación */
+
+.ch-unidad {
+  display: flex;
+  min-height: 65px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid #dce5dc;
+  border-radius: 9px;
+  background: var(--herb-verde-claro, #eaf3e9);
+}
+
+.ch-unidad > span,
+.ch-unidad small {
+  color: #647268;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ch-unidad strong {
+  color: var(--herb-verde, #174d35);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+/* Acciones del formulario */
+
+.ch-acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-top: 17px;
+  border-top: 1px solid #e5ebe5;
+}
+
+/* =========================================================
+   CABECERA Y BÚSQUEDA DE LA TABLA
+   ========================================================= */
+
+.ch-tabla-cabecera {
+  align-items: center;
+  padding: 21px 23px;
+}
+
+.ch-busqueda {
+  max-width: 290px;
+}
+
+/* =========================================================
+   TABLA
+   ========================================================= */
+
+.ch-tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--herb-borde, #dce5dc);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ch-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.ch-tabla thead {
+  background: #eaf3e9;
+}
+
+.ch-tabla th {
+  padding: 13px 18px;
+  color: #647268;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ch-tabla td {
+  padding: 15px 18px;
+  border-top: 1px solid #e5ebe5;
+  color: #34443a;
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.ch-tabla tbody tr:hover {
+  background: #f7f8f5;
+}
+
+.ch-tabla td strong {
+  color: #24352a;
+  font-weight: 650;
+}
+
+.ch-tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ch-columna-acciones {
+  width: 1%;
+  min-width: 145px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ch-acciones-tabla {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* Botones dentro de las filas */
+
+.ch-boton-tabla {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid #dce5dc;
+  border-radius: 7px;
+  color: var(--herb-verde, #174d35);
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ch-boton-tabla:hover {
+  border-color: #b8cebd;
+  background: var(--herb-verde-claro, #eaf3e9);
+}
+
+.ch-boton-tabla:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* =========================================================
+   ESTADOS
+   ========================================================= */
+
+.ch-estado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.ch-estado.activo {
+  color: #205d37;
+  background: #eaf3e9;
+}
+
+.ch-estado.inactivo {
+  color: #647268;
+  background: #eef2ed;
+}
+
+.ch-celda-vacia {
+  padding: 30px 18px !important;
+  color: #647268 !important;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* =========================================================
+   ACCESIBILIDAD
+   ========================================================= */
+
+.ch-boton:focus-visible,
+.ch-cerrar:focus-visible,
+.ch-boton-tabla:focus-visible,
+.ch-campos input:focus-visible,
+.ch-busqueda:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.3);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1000px) {
+  .ch-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ch-tabla-cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ch-busqueda {
+    max-width: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .ch-encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ch-encabezado .ch-boton {
+    width: 100%;
+  }
+
+  .ch-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ch-formulario {
+    padding: 16px;
+  }
+
+  .ch-tabla-cabecera {
+    padding: 17px;
+  }
+
+  .ch-tabla th,
+  .ch-tabla td {
+    padding: 12px;
+  }
+
+  .ch-acciones {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .ch-acciones .ch-boton {
+    width: 100%;
+  }
+
+  .ch-columna-acciones {
+    min-width: 130px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ch-resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ch-encabezado h2 {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-boton,
+  .ch-cerrar,
+  .ch-campos input,
+  .ch-busqueda,
+  .ch-boton-tabla {
+    transition: none;
+  }
+}
+.ch-cabecera-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ch-cabecera-acciones .ch-busqueda {
+  min-width: 220px;
+}
+
+@media (max-width: 640px) {
+  .ch-cabecera-acciones {
+    width: 100%;
+  }
+
+  .ch-cabecera-acciones .ch-busqueda {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ch-cabecera-acciones .ch-boton {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   AGROTES · CATÁLOGO DE HERBICIDAS
+   Homologación visual: verde natural, controles y estados
+   Alcance exclusivo de este componente
+   ========================================================= */
+
+.ch-contenedor {
+  gap: 24px;
+  color: #24352a;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+}
+
+.ch-encabezado h2 {
+  color: #174d35;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+
+.ch-formulario-encabezado h3,
+.ch-tabla-cabecera h3 {
+  color: #24352a;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.ch-encabezado p,
+.ch-formulario-encabezado p,
+.ch-tabla-cabecera p {
+  color: #647268;
+  font-size: 13px;
+}
+
+.ch-etiqueta {
+  color: #38845b;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* Botones: misma altura, peso y respuesta de interacción */
+.ch-boton {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ch-boton-principal {
+  border-color: #174d35;
+  color: #ffffff;
+  background: #174d35;
+}
+
+.ch-boton-principal:hover:not(:disabled) {
+  border-color: #103b28;
+  background: #103b28;
+  box-shadow: 0 3px 8px rgba(23, 77, 53, 0.16);
+}
+
+.ch-boton-principal:active:not(:disabled),
+.ch-boton-secundario:active:not(:disabled),
+.ch-boton-tabla:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ch-boton-secundario {
+  border-color: #dce5dc;
+  color: #174d35;
+  background: #ffffff;
+}
+
+.ch-boton-secundario:hover:not(:disabled) {
+  border-color: #b8cebd;
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.ch-boton:focus-visible,
+.ch-cerrar:focus-visible,
+.ch-boton-tabla:focus-visible,
+.ch-campos input:focus-visible,
+.ch-busqueda:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.3);
+  outline-offset: 2px;
+}
+
+.ch-boton:disabled,
+.ch-boton-tabla:disabled,
+.ch-cerrar:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Tarjetas de resumen */
+.ch-resumen {
+  gap: 16px;
+}
+
+.ch-tarjeta-resumen {
+  gap: 10px;
+  padding: 20px;
+  border-color: #dce5dc;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(23, 77, 53, 0.045);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ch-tarjeta-resumen:hover {
+  border-color: #c6d9c9;
+  box-shadow: 0 5px 16px rgba(23, 77, 53, 0.07);
+}
+
+.ch-tarjeta-resumen span {
+  color: #647268;
+  font-size: 13px;
+}
+
+.ch-tarjeta-resumen strong {
+  color: #174d35;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+/* Mensajes */
+.ch-mensaje {
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.ch-error {
+  border-color: #f0c9c2;
+  color: #8f2e24;
+  background: #fff5f3;
+}
+
+.ch-exito {
+  border-color: #b9dec5;
+  color: #216b43;
+  background: #eff8f1;
+}
+
+/* Formulario y campos */
+.ch-formulario {
+  gap: 22px;
+  padding: 24px;
+  border-color: #dce5dc;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(23, 77, 53, 0.045);
+}
+
+.ch-formulario-encabezado {
+  padding-bottom: 18px;
+  border-bottom-color: #e7ede7;
+}
+
+.ch-cerrar {
+  width: 36px;
+  height: 36px;
+  border-color: #dce5dc;
+  border-radius: 8px;
+  color: #526157;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ch-cerrar:hover:not(:disabled) {
+  border-color: #c6d9c9;
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.ch-campos {
+  gap: 20px;
+}
+
+.ch-campos label {
+  gap: 8px;
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ch-campos input,
+.ch-busqueda {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-color: #d5e0d7;
+  border-radius: 8px;
+  color: #24352a;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.ch-campos input::placeholder,
+.ch-busqueda::placeholder {
+  color: #89968c;
+}
+
+.ch-campos input:hover:not(:disabled),
+.ch-busqueda:hover {
+  border-color: #afc5b4;
+}
+
+.ch-campos input:focus,
+.ch-busqueda:focus {
+  border-color: #38845b;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(56, 132, 91, 0.14);
+}
+
+.ch-campos input:disabled {
+  border-color: #e2e8e2;
+  color: #78857b;
+  background: #f3f6f2;
+}
+
+.ch-campos small,
+.ch-unidad > span,
+.ch-unidad small {
+  color: #647268;
+  font-size: 12px;
+}
+
+.ch-unidad {
+  min-height: 70px;
+  padding: 14px 16px;
+  border-color: #d4e5d6;
+  border-radius: 9px;
+  background: #eaf3e9;
+}
+
+.ch-unidad strong {
+  color: #174d35;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.ch-acciones {
+  gap: 10px;
+  padding-top: 18px;
+  border-top-color: #e7ede7;
+}
+
+/* Cabecera y búsqueda */
+.ch-tabla-cabecera {
+  gap: 18px;
+  padding: 22px 24px;
+}
+
+.ch-cabecera-acciones {
+  gap: 10px;
+}
+
+.ch-busqueda {
+  max-width: 320px;
+}
+
+/* Tabla */
+.ch-tabla-contenedor {
+  border-color: #dce5dc;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(23, 77, 53, 0.035);
+}
+
+.ch-tabla {
+  font-size: 13px;
+}
+
+.ch-tabla thead {
+  background: #f1f5f0;
+}
+
+.ch-tabla th {
+  padding: 14px 18px;
+  color: #526157;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.45px;
+}
+
+.ch-tabla td {
+  padding: 15px 18px;
+  border-top-color: #e9eee8;
+  color: #526157;
+  font-size: 13px;
+}
+
+.ch-tabla tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.ch-tabla tbody tr:hover {
+  background: #f7faf6;
+}
+
+.ch-tabla td strong {
+  color: #24352a;
+  font-weight: 600;
+}
+
+.ch-boton-tabla {
+  min-height: 32px;
+  padding: 6px 11px;
+  border-color: #d5e0d7;
+  border-radius: 7px;
+  color: #174d35;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ch-boton-tabla:hover:not(:disabled) {
+  border-color: #b8cebd;
+  color: #174d35;
+  background: #eaf3e9;
+}
+
+.ch-estado {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ch-estado.activo {
+  color: #216b43;
+  background: #e5f3e8;
+}
+
+.ch-estado.inactivo {
+  color: #34443a;
+  background: #e5ebe5;
+}
+
+.ch-celda-vacia {
+  padding: 34px 18px !important;
+  color: #647268 !important;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .ch-formulario {
+    padding: 18px;
+  }
+
+  .ch-tabla-cabecera {
+    padding: 18px;
+  }
+
+  .ch-tabla th,
+  .ch-tabla td {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-contenedor *,
+  .ch-contenedor *::before,
+  .ch-contenedor *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   AGROTES · TABLA MODERNA DE REFERENCIA
+   Catálogo de Herbicidas
+   ========================================================= */
+
+/* Contenedor de la tabla */
+.ch-tabla-contenedor {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid #dce7dd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow:
+    0 4px 14px rgba(23, 77, 53, 0.06),
+    0 1px 3px rgba(23, 77, 53, 0.04);
+}
+
+/* Tabla */
+.ch-tabla {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 13px;
+}
+
+/* Encabezado verde */
+.ch-tabla thead th {
+  padding: 16px 18px;
+  border: none;
+  border-bottom: 3px solid #38845b;
+  background: #174d35;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Esquinas superiores */
+.ch-tabla thead th:first-child {
+  border-top-left-radius: 13px;
+}
+
+.ch-tabla thead th:last-child {
+  border-top-right-radius: 13px;
+}
+
+/* Celdas */
+.ch-tabla tbody td {
+  padding: 15px 18px;
+  border: none;
+  border-bottom: 1px solid #e9efe9;
+  background: #ffffff;
+  color: #45574b;
+  font-size: 13px;
+  line-height: 1.5;
+  vertical-align: middle;
+  transition: background-color 0.18s ease;
+}
+
+/* Filas alternadas */
+.ch-tabla tbody tr:nth-child(even) td {
+  background: #f7faf7;
+}
+
+.ch-tabla tbody tr:nth-child(odd) td {
+  background: #ffffff;
+}
+
+/* Resaltado al pasar el cursor */
+.ch-tabla tbody tr:hover td {
+  background: #edf5ee;
+}
+
+/* Última fila */
+.ch-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Nombre del herbicida */
+.ch-tabla td strong {
+  color: #174d35;
+  font-weight: 700;
+}
+
+/* Código del producto */
+.ch-tabla td:first-child {
+  color: #647268;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dosis: lectura clara de los números */
+.ch-tabla td:nth-child(3) strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Columna de acciones */
+.ch-columna-acciones {
+  min-width: 170px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Botones alineados */
+.ch-acciones-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* Botones de la tabla */
+.ch-boton-tabla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #d3e2d6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #205b3b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+/* Interacción de botones */
+.ch-boton-tabla:hover:not(:disabled) {
+  border-color: #8fbea0;
+  background: #edf6ef;
+  box-shadow: 0 2px 6px rgba(23, 77, 53, 0.08);
+  transform: translateY(-1px);
+}
+
+.ch-boton-tabla:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.ch-boton-tabla:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Estado activo */
+.ch-estado.activo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid #cce7d2;
+  border-radius: 7px;
+  background: #eaf6ed;
+  color: #216b43;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+/* Estado inactivo */
+.ch-estado.inactivo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid #dce3dc;
+  border-radius: 7px;
+  background: #f0f3f0;
+  color: #647268;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+/* Mensaje de tabla vacía o cargando */
+.ch-tabla td.ch-celda-vacia {
+  padding: 32px 20px !important;
+  background: #ffffff !important;
+  color: #6b7b70;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Accesibilidad */
+.ch-boton-tabla:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.3);
+  outline-offset: 2px;
+}
+
+/* Diseño para móviles */
+@media (max-width: 700px) {
+  .ch-tabla {
+    min-width: 760px;
+  }
+
+  .ch-tabla thead th {
+    padding: 13px 14px;
+    font-size: 10px;
+  }
+
+  .ch-tabla tbody td {
+    padding: 13px 14px;
+    font-size: 12px;
+  }
+
+  .ch-acciones-tabla {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Reducir animaciones si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+  .ch-tabla tbody td,
+  .ch-boton-tabla {
+    transition: none;
+  }
+
+  .ch-boton-tabla:hover:not(:disabled) {
+    transform: none;
+  }
+}
+/* =========================================================
+   AGROTES · TARJETAS DE ESTADÍSTICAS — CATÁLOGO HERBICIDAS
+   ========================================================= */
+
+.ch-contenedor .ch-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0 28px;
+  align-items: stretch;
+}
+
+.ch-contenedor .ch-tarjeta-resumen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 21px 20px 18px;
+  overflow: hidden;
+  border: 1px solid #dce7dd;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #f8fbf8 100%);
+  box-shadow:
+    0 4px 14px rgba(23, 77, 53, 0.055),
+    0 1px 3px rgba(23, 77, 53, 0.035);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Franja superior */
+.ch-contenedor .ch-tarjeta-resumen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #38845b;
+}
+
+.ch-contenedor .ch-tarjeta-resumen:nth-child(2)::before {
+  background: #4388c7;
+}
+
+.ch-contenedor .ch-tarjeta-resumen:nth-child(3)::before {
+  background: #8170c9;
+}
+
+/* Interacción */
+.ch-contenedor .ch-tarjeta-resumen:hover {
+  transform: translateY(-3px);
+  border-color: #c5d9c8;
+  box-shadow:
+    0 10px 24px rgba(23, 77, 53, 0.09),
+    0 3px 7px rgba(23, 77, 53, 0.04);
+}
+
+/* Etiquetas */
+.ch-contenedor .ch-tarjeta-resumen > span {
+  display: block;
+  color: #647268;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.15px;
+  opacity: 1;
+}
+
+/* Valores */
+.ch-contenedor .ch-tarjeta-resumen > strong {
+  display: block;
+  margin-top: auto;
+  color: #174d35;
+  font-size: clamp(30px, 2.5vw, 38px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Adaptación a pantallas medianas */
+@media (max-width: 1000px) {
+  .ch-contenedor .ch-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Adaptación a móviles */
+@media (max-width: 560px) {
+  .ch-contenedor .ch-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 22px;
+  }
+
+  .ch-contenedor .ch-tarjeta-resumen {
+    min-height: 112px;
+    padding: 17px 14px 15px;
+    gap: 13px;
+    border-radius: 12px;
+  }
+
+  .ch-contenedor .ch-tarjeta-resumen > span {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .ch-contenedor .ch-tarjeta-resumen > strong {
+    font-size: 29px;
+    letter-spacing: -0.7px;
+  }
+}
+
+/* Accesibilidad: respetar preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .ch-contenedor .ch-tarjeta-resumen {
+    transition: none;
+  }
+
+  .ch-contenedor .ch-tarjeta-resumen:hover {
+    transform: none;
+  }
+}

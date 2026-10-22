@@ -10,6 +10,37 @@
 //
 // ============================================================
 
+// ============================================================
+// BUSCAR PRODUCTOS PARA TRAZABILIDAD
+// ============================================================
+//
+// Utiliza el endpoint ERP existente porque la tabla Producto
+// que alimenta la trazabilidad es la misma fuente de datos.
+// La búsqueda por código/nombre se hace en el frontend para
+// mostrar sugerencias sin alterar la consulta de trazabilidad.
+//
+// ============================================================
+
+export async function obtenerProductosParaTrazabilidad() {
+  const respuesta = await fetch("/api/erp/productos");
+
+  let datos;
+
+  try {
+    datos = await respuesta.json();
+  } catch {
+    throw new Error(
+      "El servidor devolvió una respuesta que no pudo ser interpretada.",
+    );
+  }
+
+  if (!respuesta.ok || !datos.ok) {
+    throw new Error(datos.mensaje || "No fue posible obtener los productos.");
+  }
+
+  return Array.isArray(datos.datos) ? datos.datos : [];
+}
+
 export async function obtenerTrazabilidadProducto({
   codigoProducto,
   anio,

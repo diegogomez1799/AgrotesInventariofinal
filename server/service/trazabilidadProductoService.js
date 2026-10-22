@@ -175,10 +175,83 @@ function convertirFecha(fecha) {
 // OBTENER PRODUCTO
 // ============================================================
 
+// ============================================================
+// OBTENER PRODUCTO POR CÓDIGO O NOMBRE
+// ============================================================
+
+// ============================================================
+// BUSCAR PRODUCTOS PARA TRAZABILIDAD
+// ============================================================
+//
+// Busca coincidencias por código o nombre.
+//
+// Esta función solamente busca productos.
+// NO consulta la trazabilidad.
+//
+// ============================================================
+
+export async function buscarProductosTrazabilidad(busqueda) {
+  const termino = String(busqueda ?? "").trim();
+
+  if (!termino) {
+    return [];
+  }
+
+  const productos = await prisma.producto.findMany({
+    where: {
+      OR: [
+        {
+          codigo: {
+            contains: termino,
+            mode: "insensitive",
+          },
+        },
+        {
+          nombre: {
+            contains: termino,
+            mode: "insensitive",
+          },
+        },
+      ],
+    },
+
+    select: {
+      id: true,
+      codigo: true,
+      nombre: true,
+      unidadMedida: true,
+      activo: true,
+    },
+
+    orderBy: {
+      nombre: "asc",
+    },
+
+    take: 10,
+  });
+
+  return productos;
+}
+
+// ============================================================
+// OBTENER PRODUCTO
+// ============================================================
+//
+// Una vez que el usuario selecciona una coincidencia,
+// la trazabilidad trabaja con el código exacto.
+//
+// ============================================================
+
 async function obtenerProducto(codigoProducto) {
+  const codigo = String(codigoProducto ?? "").trim();
+
+  if (!codigo) {
+    throw new Error("El código del producto es obligatorio.");
+  }
+
   const producto = await prisma.producto.findUnique({
     where: {
-      codigo: codigoProducto,
+      codigo,
     },
 
     select: {
@@ -191,7 +264,7 @@ async function obtenerProducto(codigoProducto) {
   });
 
   if (!producto) {
-    throw new Error(`No se encontró el producto con código ${codigoProducto}.`);
+    throw new Error(`No se encontró el producto con código "${codigo}".`);
   }
 
   return producto;

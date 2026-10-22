@@ -1,0 +1,1125 @@
+.fl-contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: var(--texto, #20312a);
+}
+
+.fl-encabezado,
+.fl-formulario-titulo,
+.fl-acciones,
+.fl-filtro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fl-encabezado h2,
+.fl-formulario h3 {
+  margin: 5px 0;
+}
+
+.fl-encabezado p,
+.fl-formulario-titulo p {
+  margin: 6px 0 0;
+  color: #718078;
+  font-size: 14px;
+}
+
+.fl-etiqueta {
+  color: #38845b;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.fl-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fl-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.fl-boton-principal {
+  background: #174d35;
+  color: white;
+}
+
+.fl-boton-principal:hover:not(:disabled) {
+  background: #123d2a;
+}
+
+.fl-boton-secundario {
+  background: white;
+  color: #39483f;
+  border-color: #d9e2dc;
+}
+
+.fl-pestanas {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #e1e8e3;
+}
+
+.fl-pestanas button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 17px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #68786f;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fl-pestanas button.activo {
+  border-bottom-color: #38845b;
+  color: #174d35;
+  font-weight: 800;
+}
+
+.fl-pestanas button span {
+  display: inline-grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 20px;
+  background: #eaf3e9;
+  font-size: 12px;
+}
+
+.fl-mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.fl-error {
+  border: 1px solid #f0c7c7;
+  background: #fff3f1;
+  color: #9a3030;
+}
+
+.fl-exito {
+  border: 1px solid #c5e6d0;
+  background: #edf7ef;
+  color: #174d35;
+}
+
+.fl-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border: 1px solid #dfe8e1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgb(22 48 31 / 4%);
+}
+
+.fl-cerrar {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e0e6e1;
+  border-radius: 8px;
+  background: white;
+  color: #536258;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.fl-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fl-campos label,
+.fl-filtro label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #435349;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fl-campos input,
+.fl-campos select,
+.fl-filtro select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #d8e2db;
+  border-radius: 8px;
+  background: #fff;
+  color: #23372a;
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.fl-campos input:focus,
+.fl-campos select:focus,
+.fl-filtro select:focus {
+  outline: 2px solid rgb(39 128 78 / 20%);
+  border-color: #38845b;
+}
+
+.fl-campo-completo {
+  grid-column: 1 / -1;
+}
+
+.fl-acciones {
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid #edf1ed;
+}
+
+.fl-tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid #e1e8e3;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.fl-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.fl-tabla thead {
+  background: #f5f8f5;
+}
+
+.fl-tabla th {
+  padding: 14px 17px;
+  color: #68786f;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fl-tabla td {
+  padding: 16px 17px;
+  border-top: 1px solid #edf1ed;
+  color: #45564a;
+  font-size: 13px;
+}
+
+.fl-tabla tbody tr:hover {
+  background: #fafcf9;
+}
+
+.fl-tabla td strong {
+  color: #25392c;
+}
+
+.fl-columna-accion {
+  width: 100px;
+  text-align: right;
+}
+
+.fl-boton-tabla {
+  padding: 7px 12px;
+  border: 1px solid #cfe3d4;
+  border-radius: 7px;
+  background: #f2faf4;
+  color: #174d35;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fl-boton-tabla:hover {
+  background: #e4f4e8;
+}
+
+.fl-vacio {
+  padding: 28px 18px;
+  color: #748178;
+  text-align: center;
+  font-size: 13px;
+}
+
+.fl-filtro {
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.fl-filtro label {
+  width: min(100%, 360px);
+}
+
+.fl-resumen-finca {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 15px;
+  border-left: 3px solid #38845b;
+  border-radius: 4px;
+  background: #f2f8f3;
+}
+
+.fl-resumen-finca span,
+.fl-resumen-finca small {
+  color: #6d7c71;
+  font-size: 12px;
+}
+
+.fl-resumen-finca strong {
+  color: #265e3c;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .fl-encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fl-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fl-campo-completo {
+    grid-column: auto;
+  }
+
+  .fl-formulario {
+    padding: 16px;
+  }
+
+  .fl-filtro {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fl-filtro label {
+    width: 100%;
+  }
+
+  .fl-tabla th,
+  .fl-tabla td {
+    padding: 12px;
+  }
+}
+.fl-superficie-disponible {
+  color: #174d35;
+}
+
+.fl-superficie-bloqueada {
+  color: #a83232;
+}
+
+.fl-progreso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.fl-progreso-barra {
+  width: 80px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e7eee9;
+}
+
+.fl-progreso-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #38845b;
+  transition: width 0.2s ease;
+}
+
+.fl-progreso small {
+  min-width: 42px;
+  color: #68786f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fl-estado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.fl-estado-disponible {
+  border: 1px solid #c5e6d0;
+  background: #edf7ef;
+  color: #174d35;
+}
+
+.fl-estado-bloqueado {
+  border: 1px solid #f0c7c7;
+  background: #fff3f1;
+  color: #9a3030;
+}
+.fl-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 30, 24, 0.45);
+}
+
+.fl-modal {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.fl-modal textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 120px;
+}
+
+.fl-acciones-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fl-boton-ampliacion {
+  border-color: #c79b38;
+  color: #805d13;
+  background: #fff9e9;
+}
+
+.fl-boton-ampliacion:hover {
+  background: #fff2c9;
+}
+.fl-encabezado-sin-titulo {
+  justify-content: flex-end;
+}
+
+/* =========================================================
+   AGROTES · HERBICIDAS — HOMOGENEIZACIÓN VISUAL
+   Alcance: únicamente el componente Fincas y Lotes.
+========================================================= */
+.fl-contenedor {
+  gap: 24px;
+  color: #24352a;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+}
+
+.fl-contenedor h2,
+.fl-contenedor h3 {
+  color: #24352a;
+  letter-spacing: -0.02em;
+}
+
+.fl-encabezado p,
+.fl-formulario-titulo p {
+  color: #647268;
+  line-height: 1.55;
+}
+
+.fl-etiqueta {
+  color: #38845b;
+  letter-spacing: 0.09em;
+}
+
+.fl-boton,
+.fl-boton-tabla,
+.fl-pestanas button,
+.fl-cerrar {
+  font-family: inherit;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fl-boton {
+  min-height: 40px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fl-boton-principal {
+  background: #174d35;
+  border-color: #174d35;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(23, 77, 53, 0.12);
+}
+
+.fl-boton-principal:hover:not(:disabled) {
+  background: #123d2a;
+  border-color: #123d2a;
+  box-shadow: 0 4px 10px rgba(23, 77, 53, 0.18);
+  transform: translateY(-1px);
+}
+
+.fl-boton-secundario {
+  background: #ffffff;
+  border-color: #dce5dc;
+  color: #34443a;
+}
+
+.fl-boton-secundario:hover:not(:disabled) {
+  background: #f0f5f0;
+  border-color: #b8ccbc;
+}
+
+.fl-boton:focus-visible,
+.fl-boton-tabla:focus-visible,
+.fl-pestanas button:focus-visible,
+.fl-cerrar:focus-visible,
+.fl-contenedor input:focus-visible,
+.fl-contenedor select:focus-visible,
+.fl-contenedor textarea:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.28);
+  outline-offset: 2px;
+}
+
+.fl-pestanas {
+  gap: 4px;
+  border-bottom-color: #dce5dc;
+}
+
+.fl-pestanas button {
+  min-height: 44px;
+  padding: 12px 16px;
+  border-bottom-width: 3px;
+  color: #647268;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fl-pestanas button:hover {
+  background: #f0f5f0;
+  color: #174d35;
+}
+
+.fl-pestanas button.activo {
+  border-bottom-color: #38845b;
+  color: #174d35;
+  font-weight: 700;
+}
+
+.fl-mensaje {
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fl-error {
+  border-color: #f0c9c5;
+  background: #fff3f1;
+  color: #9f2d24;
+}
+
+.fl-exito {
+  border-color: #c8e3d0;
+  background: #edf7ef;
+  color: #216b43;
+}
+
+.fl-formulario,
+.fl-resumen-finca {
+  border: 1px solid #e0e7df;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(23, 77, 53, 0.045);
+}
+
+.fl-formulario {
+  padding: 22px;
+}
+
+.fl-formulario-titulo {
+  margin-bottom: 18px;
+}
+
+.fl-campos label,
+.fl-filtro label {
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fl-campos input,
+.fl-campos select,
+.fl-campos textarea,
+.fl-filtro select,
+.fl-modal textarea {
+  min-height: 40px;
+  border: 1px solid #d4ded4;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #24352a;
+  font-family: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.fl-campos input:focus,
+.fl-campos select:focus,
+.fl-campos textarea:focus,
+.fl-filtro select:focus,
+.fl-modal textarea:focus {
+  border-color: #38845b;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(56, 132, 91, 0.12);
+}
+
+.fl-acciones {
+  gap: 10px;
+}
+
+.fl-tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid #e0e7df;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(23, 77, 53, 0.035);
+}
+
+.fl-tabla {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.fl-tabla thead {
+  background: #eaf3e9;
+}
+
+.fl-tabla th {
+  background: #eaf3e9;
+  color: #244c35;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.fl-tabla td {
+  border-bottom-color: #e8ede7;
+  color: #34443a;
+  line-height: 1.45;
+}
+
+.fl-tabla tbody tr:hover {
+  background: #f7faf6;
+}
+
+.fl-boton-tabla {
+  min-height: 32px;
+  padding: 7px 10px;
+  border: 1px solid #dce5dc;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #34443a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fl-boton-tabla:hover {
+  border-color: #b8ccbc;
+  background: #f0f5f0;
+  color: #174d35;
+  transform: translateY(-1px);
+}
+
+.fl-boton-ampliacion {
+  border-color: #e8d39a;
+  background: #fff8e7;
+  color: #765717;
+}
+
+.fl-boton-ampliacion:hover {
+  border-color: #d6a83e;
+  background: #fdf0c8;
+  color: #5c430f;
+}
+
+.fl-vacio {
+  color: #647268;
+  font-size: 13px;
+}
+
+.fl-resumen-finca {
+  padding: 18px;
+}
+
+.fl-resumen-finca strong {
+  color: #174d35;
+}
+
+.fl-progreso {
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7eee7;
+}
+
+.fl-progreso-barra span {
+  border-radius: 999px;
+  background: #38845b;
+  transition: width 0.25s ease;
+}
+
+.fl-estado {
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.fl-estado-disponible {
+  border-color: #c8e3d0;
+  background: #edf7ef;
+  color: #216b43;
+}
+
+.fl-estado-bloqueado {
+  border-color: #f0c9c5;
+  background: #fff3f1;
+  color: #9f2d24;
+}
+
+.fl-modal-fondo {
+  padding: 20px;
+  background: rgba(22, 40, 29, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.fl-modal {
+  border: 1px solid #e0e7df;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 60px rgba(18, 61, 42, 0.22);
+}
+
+.fl-modal textarea {
+  padding: 11px 12px;
+  line-height: 1.5;
+}
+
+.fl-cerrar {
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .fl-contenedor {
+    gap: 18px;
+    font-size: 13px;
+  }
+
+  .fl-encabezado,
+  .fl-formulario-titulo,
+  .fl-filtro {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .fl-formulario {
+    padding: 16px;
+  }
+
+  .fl-pestanas {
+    overflow-x: auto;
+  }
+
+  .fl-pestanas button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .fl-acciones {
+    flex-wrap: wrap;
+  }
+
+  .fl-modal {
+    padding: 18px;
+  }
+}
+
+/* Normalización visual alineada con GestionSuperficie.css */
+.fl-contenedor {
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.fl-boton,
+.fl-boton-tabla,
+.fl-pestanas button,
+.fl-cerrar {
+  font-family: inherit;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fl-boton:focus-visible,
+.fl-boton-tabla:focus-visible,
+.fl-pestanas button:focus-visible,
+.fl-cerrar:focus-visible,
+.fl-contenedor input:focus-visible,
+.fl-contenedor select:focus-visible,
+.fl-contenedor textarea:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.28);
+  outline-offset: 2px;
+}
+
+.fl-boton-tabla {
+  min-height: 34px;
+  border-radius: 8px;
+}
+
+.fl-contenedor input:disabled,
+.fl-contenedor select:disabled,
+.fl-contenedor textarea:disabled,
+.fl-contenedor button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-boton,
+  .fl-boton-tabla,
+  .fl-pestanas button,
+  .fl-progreso-barra span {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   AGROTES · TABLAS MODERNAS — ESTILO DE REFERENCIA
+   Aplicación: Fincas y Lotes
+========================================================= */
+
+/* Contenedor exterior */
+.fl-tabla-contenedor {
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid #dce7dd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow:
+    0 4px 14px rgba(23, 77, 53, 0.06),
+    0 1px 3px rgba(23, 77, 53, 0.04);
+}
+
+/* Estructura */
+.fl-tabla {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 13px;
+}
+
+/* Encabezado */
+.fl-tabla thead {
+  background: #174d35;
+}
+
+.fl-tabla thead th {
+  padding: 16px 18px;
+  background: #174d35;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 3px solid #38845b;
+}
+
+/* Esquinas superiores */
+.fl-tabla thead th:first-child {
+  border-top-left-radius: 13px;
+}
+
+.fl-tabla thead th:last-child {
+  border-top-right-radius: 13px;
+}
+
+/* Celdas */
+.fl-tabla tbody td {
+  padding: 15px 18px;
+  color: #45574b;
+  font-size: 13px;
+  line-height: 1.5;
+  vertical-align: middle;
+  border-bottom: 1px solid #e9efe9;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+/* Filas alternadas */
+.fl-tabla tbody tr:nth-child(even) {
+  background: #f7faf7;
+}
+
+.fl-tabla tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+/* Interacción al pasar el cursor */
+.fl-tabla tbody tr:hover td {
+  background: #edf5ee;
+}
+
+/* Última fila sin borde inferior */
+.fl-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Nombres de fincas y lotes */
+.fl-tabla td strong {
+  color: #174d35;
+  font-weight: 700;
+}
+
+/* Acciones alineadas */
+.fl-columna-accion {
+  min-width: 100px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fl-acciones-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* Botones de las tablas */
+.fl-boton-tabla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #d3e2d6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #205b3b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.fl-boton-tabla:hover:not(:disabled) {
+  border-color: #8fbea0;
+  background: #edf6ef;
+  box-shadow: 0 2px 6px rgba(23, 77, 53, 0.08);
+  transform: translateY(-1px);
+}
+
+.fl-boton-tabla:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Solicitar ampliación */
+.fl-boton-tabla.fl-boton-ampliacion {
+  border-color: #ead49b;
+  background: #fff8e8;
+  color: #805d13;
+}
+
+.fl-boton-tabla.fl-boton-ampliacion:hover:not(:disabled) {
+  border-color: #d6b45d;
+  background: #fff0c9;
+}
+
+/* Barra de progreso */
+.fl-progreso {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 125px;
+  overflow: visible;
+  background: transparent;
+}
+
+.fl-progreso-barra {
+  width: 78px;
+  height: 8px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5eee6;
+  box-shadow: inset 0 1px 2px rgba(23, 77, 53, 0.06);
+}
+
+.fl-progreso-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #39875b, #68b77b);
+  transition: width 0.3s ease;
+}
+
+.fl-progreso small {
+  min-width: 38px;
+  color: #53675a;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Etiquetas de estado */
+.fl-estado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+.fl-estado-disponible {
+  border-color: #cce7d2;
+  background: #eaf6ed;
+  color: #216b43;
+}
+
+.fl-estado-bloqueado {
+  border-color: #f0ceca;
+  background: #fff0ee;
+  color: #a3322c;
+}
+
+/* Superficie disponible o bloqueada */
+.fl-superficie-disponible {
+  color: #217447;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-superficie-bloqueada {
+  color: #b3342e;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mensaje cuando no hay registros */
+.fl-vacio {
+  padding: 32px 20px;
+  color: #6b7b70;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Accesibilidad */
+.fl-boton-tabla:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.3);
+  outline-offset: 2px;
+}
+
+/* Adaptación para móviles */
+@media (max-width: 700px) {
+  .fl-tabla {
+    min-width: 760px;
+  }
+
+  .fl-tabla thead th {
+    padding: 13px 14px;
+    font-size: 10px;
+  }
+
+  .fl-tabla tbody td {
+    padding: 13px 14px;
+    font-size: 12px;
+  }
+
+  .fl-acciones-tabla {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Respeto a la preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .fl-tabla tbody td,
+  .fl-boton-tabla,
+  .fl-progreso-barra span {
+    transition: none;
+  }
+
+  .fl-boton-tabla:hover:not(:disabled) {
+    transform: none;
+  }
+}

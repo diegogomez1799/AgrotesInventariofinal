@@ -1,220 +1,95 @@
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import {
-  useNavigate,
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-import {
-  AUTH_CONFIG,
-} from "../../../config/authConfig";
+import { AUTH_CONFIG } from "../../../config/authConfig";
 
 import "./Login.css";
 
 import logoAgrotes from "../../../assets/images/logo-agrotes.png";
+
 function Login() {
+  const navigate = useNavigate();
 
-  const navigate =
-    useNavigate();
+  const [usuario, setUsuario] = useState("");
 
+  const [contrasena, setContrasena] = useState("");
 
-  const [
-    usuario,
-    setUsuario,
-  ] = useState("");
+  const [error, setError] = useState("");
 
-
-  const [
-    contrasena,
-    setContrasena,
-  ] = useState("");
-
-
-  const [
-    error,
-    setError,
-  ] = useState("");
-
-
-  function manejarLogin(
-    e,
-  ) {
-
+  function manejarLogin(e) {
     e.preventDefault();
 
-
-    if (
-
-      usuario ===
-      AUTH_CONFIG.usuario
-
-      &&
-
-      contrasena ===
-      AUTH_CONFIG.contrasena
-
-    ) {
-
-
-      localStorage.setItem(
-        "sesionActiva",
-        "true",
-      );
-
-
-      localStorage.setItem(
-        "versionSesion",
-        AUTH_CONFIG.version,
-      );
-
-
-      navigate(
-        "/",
-      );
-
-
-      return;
-
-    }
-
-
-    setError(
-      "Usuario o contraseña incorrectos.",
+    const usuarioEncontrado = AUTH_CONFIG.usuarios.find(
+      (usuarioConfig) =>
+        usuarioConfig.usuario === usuario &&
+        usuarioConfig.contrasena === contrasena,
     );
 
+    if (usuarioEncontrado) {
+      localStorage.setItem("sesionActiva", "true");
+
+      localStorage.setItem("versionSesion", AUTH_CONFIG.version);
+
+      localStorage.setItem("usuarioSesion", usuarioEncontrado.usuario);
+
+      localStorage.setItem("rolSesion", usuarioEncontrado.rol);
+
+      navigate("/");
+
+      return;
+    }
+
+    setError("Usuario o contraseña incorrectos.");
   }
 
-
   return (
-
     <main className="login">
-
       <div className="login-card">
+        <img
+          src={logoAgrotes}
+          alt="Logo Agrotes S.A.S."
+          className="login-logo"
+        />
 
-  <img
-    src={logoAgrotes}
-    alt="Logo Agrotes S.A.S."
-    className="login-logo"
-  />
-
-
-
-  <form
-    onSubmit={
-      manejarLogin
-    }
-  >
-
-
+        <form onSubmit={manejarLogin}>
           <div className="login-field">
-
-
-            <label>
-              Usuario
-            </label>
-
+            <label>Usuario</label>
 
             <input
-
               type="text"
-
-              value={
-                usuario
-              }
-
+              value={usuario}
               onChange={(e) => {
+                setUsuario(e.target.value);
 
-                setUsuario(
-                  e.target.value,
-                );
-
-                setError(
-                  "",
-                );
-
+                setError("");
               }}
-
               required
-
             />
-
-
           </div>
-
 
           <div className="login-field">
-
-
-            <label>
-              Contraseña
-            </label>
-
+            <label>Contraseña</label>
 
             <input
-
               type="password"
-
-              value={
-                contrasena
-              }
-
+              value={contrasena}
               onChange={(e) => {
+                setContrasena(e.target.value);
 
-                setContrasena(
-                  e.target.value,
-                );
-
-                setError(
-                  "",
-                );
-
+                setError("");
               }}
-
               required
-
             />
-
-
           </div>
 
+          {error && <p className="login-error">{error}</p>}
 
-          {
-            error && (
-
-              <p
-                className="login-error"
-              >
-
-                {
-                  error
-                }
-
-              </p>
-
-            )
-          }
-
-
-          <button
-            type="submit"
-          >
-
-            Iniciar sesión
-
-          </button>
-
-
+          <button type="submit">Iniciar sesión</button>
         </form>
-
-
       </div>
-
     </main>
-
   );
-
 }
-
 
 export default Login;

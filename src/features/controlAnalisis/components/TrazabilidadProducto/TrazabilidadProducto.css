@@ -170,6 +170,84 @@
 }
 
 /* ============================================================
+   SUGERENCIAS DE PRODUCTO
+   ============================================================ */
+
+.trazabilidad-producto__search-field {
+  position: relative;
+}
+
+.trazabilidad-producto__suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+}
+
+.trazabilidad-producto__suggestion {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  width: 100%;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.trazabilidad-producto__suggestion:last-child {
+  border-bottom: 0;
+}
+
+.trazabilidad-producto__suggestion:hover {
+  background: #f8fafc;
+}
+
+.trazabilidad-producto__suggestion-code {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trazabilidad-producto__suggestion-name {
+  overflow: hidden;
+  font-size: 12px;
+  color: #475569;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trazabilidad-producto__suggestions-empty {
+  padding: 14px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.trazabilidad-producto__selected {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #64748b;
+}
+
+.trazabilidad-producto__selected strong {
+  color: #0f172a;
+}
+
+/* ============================================================
    ERROR / LOADING
    ============================================================ */
 

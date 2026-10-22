@@ -604,10 +604,8 @@ export async function obtenerComparacionErpValorizado({ anio, mes, bodegaId }) {
 
   const productosValorizado = [...productosAnalisis]
     .sort((a, b) => b.valorValorizado - a.valorValorizado)
-    .slice(0, 10)
     .map((producto, indice) => ({
       posicion: indice + 1,
-
       ...producto,
     }));
 

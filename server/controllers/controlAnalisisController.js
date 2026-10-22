@@ -11,7 +11,10 @@ import {
   obtenerDashboardGeneral,
 } from "../service/controlAnalisisService.js";
 
-import { obtenerTrazabilidadProducto } from "../service/trazabilidadProductoService.js";
+import {
+  buscarProductosTrazabilidad,
+  obtenerTrazabilidadProducto,
+} from "../service/trazabilidadProductoService.js";
 
 // ============================================================
 // CONVERTIR DATOS PARA JSON
@@ -303,6 +306,47 @@ export async function consultarDashboardGeneral(req, res, next) {
 // &limite=50
 //
 // ============================================================
+
+// ============================================================
+// BUSCAR PRODUCTOS PARA TRAZABILIDAD
+// ============================================================
+//
+// GET /api/control-analisis/buscar-productos-trazabilidad
+//
+// Busca por código o nombre.
+//
+// ============================================================
+
+export async function buscarProductosParaTrazabilidad(req, res, next) {
+  try {
+    const { busqueda } = req.query;
+
+    const termino = String(busqueda ?? "").trim();
+
+    if (!termino) {
+      return res.json({
+        ok: true,
+        datos: [],
+      });
+    }
+
+    if (termino.length < 2) {
+      return res.json({
+        ok: true,
+        datos: [],
+      });
+    }
+
+    const productos = await buscarProductosTrazabilidad(termino);
+
+    return res.json({
+      ok: true,
+      datos: productos,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function consultarTrazabilidadProducto(req, res, next) {
   try {

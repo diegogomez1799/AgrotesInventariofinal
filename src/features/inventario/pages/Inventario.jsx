@@ -1,10 +1,6 @@
 import Layout from "../../../components/Layout/Layout";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useRef, useState } from "react";
 
 import useInventario from "../hooks/useInventario";
 
@@ -19,9 +15,7 @@ import { useToast } from "../../../context/ToastContext";
 
 import { exportarInventarioPDF } from "../services/pdfService";
 
-import {
-  exportarInventarioExcel,
-} from "../utils/exportarExcel";
+import { exportarInventarioExcel } from "../utils/exportarExcel";
 
 import ValorizacionWarehouse from "../../valorizaciones/components/ValorizacionWarehouse/ValorizacionWarehouse";
 
@@ -37,111 +31,66 @@ import {
 import HoraInicioModal from "../components/HoraInicioModal/HoraInicioModal";
 
 import FirmasMultiples from "../components/FirmasMultiples/FirmasMultiples";
+
 import "./Inventario.css";
 
 function Inventario() {
-const {
-  productos,
-  productosInventariados,
-  cargarProductos,
-  guardarInventario,
-  reiniciarInventario,
-  buscarProducto,
-  importarArchivoInventario,
-  cargarInventarioTemporal,
-} = useInventario();
-
-
   const {
-    mostrarToast,
-  } = useToast();
+    productos,
+    productosInventariados,
+    cargarProductos,
+    guardarInventario,
+    reiniciarInventario,
+    buscarProducto,
+    importarArchivoInventario,
+    cargarInventarioTemporal,
+  } = useInventario();
 
+  const { mostrarToast } = useToast();
 
-  const inputInventario =
-    useRef(null);
-    const importandoInventario = useRef(false);
-   const [firmasGuardadas, setFirmasGuardadas] = useState(null);
-const [mostrarFirmas, setMostrarFirmas] = useState(false);
+  const inputInventario = useRef(null);
+  const importandoInventario = useRef(false);
 
-  const [
-    busqueda,
-    setBusqueda,
-  ] = useState("");
+  /*
+  =========================================
+  FIRMAS
+  =========================================
 
+  Estas firmas pertenecen EXCLUSIVAMENTE
+  a la sesión de inventario actual.
+  */
 
-  const [
-    modalAbierto,
-    setModalAbierto,
-  ] = useState(false);
+  const [firmasGuardadas, setFirmasGuardadas] = useState(null);
+  const [mostrarFirmas, setMostrarFirmas] = useState(false);
 
+  const [busqueda, setBusqueda] = useState("");
 
-  const [
-    productoSeleccionado,
-    setProductoSeleccionado,
-  ] = useState(null);
+  const [modalAbierto, setModalAbierto] = useState(false);
 
+  const [productoSeleccionado, setProductoSeleccionado] = useState(null);
 
-  const [
-    confirmarReinicio,
-    setConfirmarReinicio,
-  ] = useState(false);
+  const [confirmarReinicio, setConfirmarReinicio] = useState(false);
 
+  const [scannerAbierto, setScannerAbierto] = useState(false);
 
-  const [
-    scannerAbierto,
-    setScannerAbierto,
-  ] = useState(false);
+  const [volverAlScanner, setVolverAlScanner] = useState(false);
 
+  const [mostrarSoloInventariados, setMostrarSoloInventariados] =
+    useState(false);
 
-  const [
-    volverAlScanner,
-    setVolverAlScanner,
-  ] = useState(false);
+  const [horaInicio, setHoraInicio] = useState(null);
 
+  const [almacen, setAlmacen] = useState("");
 
-  const [
-    mostrarSoloInventariados,
-    setMostrarSoloInventariados,
-  ] = useState(false);
+  const [almacenConfirmado, setAlmacenConfirmado] = useState(false);
 
+  const [modalHoraInicio, setModalHoraInicio] = useState(false);
 
- const [horaInicio, setHoraInicio] = useState(null);
+  const [sesionInventario, setSesionInventario] = useState(null);
 
-  const [
-  almacen,
-  setAlmacen,
-] = useState("");
+  const [almacenPendiente, setAlmacenPendiente] = useState(null);
 
-const [
-  almacenConfirmado,
-  setAlmacenConfirmado,
-] = useState(false);
-const [
-  modalHoraInicio,
-  setModalHoraInicio,
-] = useState(false);
-
-useEffect(() => {
-  console.log(
-    "modalHoraInicio:",
-    modalHoraInicio,
-  );
-}, [modalHoraInicio]);
-const [
-  sesionInventario,
-  setSesionInventario,
-] = useState(null);
-
-const [
-  almacenPendiente,
-  setAlmacenPendiente,
-] = useState(null);
-
-const [
-  confirmarCambioAlmacen,
-  setConfirmarCambioAlmacen,
-] = useState(false);
-
+  const [confirmarCambioAlmacen, setConfirmarCambioAlmacen] = useState(false);
 
   /*
   =========================================
@@ -149,12 +98,9 @@ const [
   =========================================
   */
 
-  function manejarBusqueda(
-    valor,
-  ) {
+  function manejarBusqueda(valor) {
     setBusqueda(valor);
   }
-
 
   /*
   =========================================
@@ -166,37 +112,22 @@ const [
     setScannerAbierto(true);
   }
 
-
-  async function manejarCodigoEscaneado(
-    codigo,
-  ) {
-
-    const producto =
-      await buscarProducto(codigo);
-
+  async function manejarCodigoEscaneado(codigo) {
+    const producto = await buscarProducto(codigo);
 
     if (!producto) {
-
-      mostrarToast(
-        "Producto no encontrado.",
-        "error",
-      );
-
+      mostrarToast("Producto no encontrado.", "error");
       return;
     }
-
 
     setScannerAbierto(false);
 
     setVolverAlScanner(true);
 
-    setProductoSeleccionado(
-      producto,
-    );
+    setProductoSeleccionado(producto);
 
     setModalAbierto(true);
   }
-
 
   /*
   =========================================
@@ -204,19 +135,13 @@ const [
   =========================================
   */
 
-  function abrirCantidad(
-    producto,
-  ) {
-
+  function abrirCantidad(producto) {
     setVolverAlScanner(false);
 
-    setProductoSeleccionado(
-      producto,
-    );
+    setProductoSeleccionado(producto);
 
     setModalAbierto(true);
   }
-
 
   /*
   =========================================
@@ -228,61 +153,45 @@ const [
     setConfirmarReinicio(true);
   }
 
+  async function confirmarReinicioInventario() {
+    await reiniciarInventario();
 
-async function confirmarReinicioInventario() {
+    await eliminarSesion(almacen);
 
-  await reiniciarInventario();
+    localStorage.removeItem("almacenActivo");
 
-  await eliminarSesion(
-    almacen,
-  );
+    localStorage.removeItem("sesionInventarioId");
 
-  localStorage.removeItem(
-    "almacenActivo",
-  );
+    localStorage.removeItem("sesionInventarioAlmacen");
 
-  localStorage.removeItem(
-    "sesionInventarioId",
-  );
+    localStorage.removeItem("almacenInventarioExcel");
 
-  localStorage.removeItem(
-    "sesionInventarioAlmacen",
-  );
+    setSesionInventario(null);
 
-  localStorage.removeItem(
-    "almacenInventarioExcel",
-  );
+    setHoraInicio(null);
 
-  setSesionInventario(
-    null,
-  );
+    setAlmacenConfirmado(false);
 
-  setAlmacenConfirmado(
-    false,
-  );
+    setAlmacen("");
 
-  setAlmacen(
-    "",
-  );
+    /*
+    =========================================
+    LIMPIAR FIRMAS
+    =========================================
 
-  setFirmasGuardadas(
-    null,
-  );
+    Al reiniciar completamente el inventario
+    también desaparecen las firmas de la
+    sesión anterior.
+    */
 
-  setMostrarFirmas(
-    false,
-  );
+    setFirmasGuardadas(null);
 
-  setConfirmarReinicio(
-    false,
-  );
+    setMostrarFirmas(false);
 
-  mostrarToast(
-    "Inventario reiniciado correctamente.",
-    "success",
-  );
-}
+    setConfirmarReinicio(false);
 
+    mostrarToast("Inventario reiniciado correctamente.", "success");
+  }
 
   /*
   =========================================
@@ -291,62 +200,63 @@ async function confirmarReinicioInventario() {
   */
 
   async function exportarPDF() {
-  if (!almacen) {
-    mostrarToast(
-      "Debe seleccionar una finca antes de exportar el inventario.",
-      "error",
+    if (!almacen) {
+      mostrarToast(
+        "Debe seleccionar una finca antes de exportar el inventario.",
+        "error",
+      );
+
+      return;
+    }
+
+    if (!firmasGuardadas) {
+      mostrarToast(
+        "Debe agregar y completar todas las firmas antes de exportar.",
+        "warning",
+      );
+
+      return;
+    }
+
+    if (!sesionInventario) {
+      mostrarToast("No hay una sesión de inventario activa.", "error");
+
+      return;
+    }
+
+    const ahora = new Date();
+
+    const horaFinal = `${String(ahora.getHours()).padStart(2, "0")}:${String(
+      ahora.getMinutes(),
+    ).padStart(2, "0")}`;
+
+    await actualizarHoraFinal(almacen, horaFinal);
+
+    await exportarInventarioPDF(
+      productos,
+      almacen,
+      firmasGuardadas,
+      sesionInventario.horaInicio,
+      horaFinal,
     );
 
-    return;
+    mostrarToast("Inventario exportado y guardado correctamente.", "success");
+
+    /*
+    =========================================
+    LIMPIAR FIRMAS DESPUÉS DEL PDF
+    =========================================
+
+    Esto sigue siendo intencional:
+    una vez generado el PDF, las firmas
+    utilizadas para ese PDF no deben quedar
+    disponibles para reutilizarse.
+    */
+
+    setFirmasGuardadas(null);
+
+    setMostrarFirmas(false);
   }
-
-  if (!firmasGuardadas) {
-    mostrarToast(
-      "Debe agregar y completar todas las firmas antes de exportar.",
-      "warning",
-    );
-
-    return;
-  }
-
-  if (!sesionInventario) {
-    mostrarToast(
-      "No hay una sesión de inventario activa.",
-      "error",
-    );
-
-    return;
-  }
-
-const ahora = new Date();
-
-const horaFinal =
-  `${String(
-    ahora.getHours(),
-  ).padStart(2, "0")}:${String(
-    ahora.getMinutes(),
-  ).padStart(2, "0")}`;
-
-await actualizarHoraFinal(
-  almacen,
-  horaFinal,
-);
-
-  await exportarInventarioPDF(
-    productos,
-    almacen,
-    firmasGuardadas,
-    sesionInventario.horaInicio,
-    horaFinal,
-  );
-
-  mostrarToast(
-    "Inventario exportado y guardado correctamente.",
-    "success",
-  );
-
-  setFirmasGuardadas(null);
-}
 
   /*
   =========================================
@@ -355,9 +265,7 @@ await actualizarHoraFinal(
   */
 
   function manejarExportacionExcel() {
-
     if (!almacen) {
-
       mostrarToast(
         "Debe seleccionar una finca antes de exportar el preinventario.",
         "error",
@@ -366,19 +274,10 @@ await actualizarHoraFinal(
       return;
     }
 
+    exportarInventarioExcel(productos, almacen);
 
-    exportarInventarioExcel(
-      productos,
-      almacen,
-    );
-
-
-    mostrarToast(
-      "Preinventario exportado correctamente.",
-      "success",
-    );
+    mostrarToast("Preinventario exportado correctamente.", "success");
   }
-
 
   /*
   =========================================
@@ -386,201 +285,154 @@ await actualizarHoraFinal(
   =========================================
   */
 
-async function manejarImportacionExcel(evento) {
-  if (importandoInventario.current) {
-    return;
-  }
+  async function manejarImportacionExcel(evento) {
+    if (importandoInventario.current) {
+      return;
+    }
 
-  const archivo =
-    evento.target.files[0];
+    const archivo = evento.target.files[0];
 
-  if (!archivo) {
-    return;
-  }
+    if (!archivo) {
+      return;
+    }
 
-  importandoInventario.current = true;
+    importandoInventario.current = true;
 
-  try {
-    /*
-     * =========================================
-     * IDENTIFICAR FINCA DESDE EL NOMBRE DEL EXCEL
-     * =========================================
-     *
-     * Formato obligatorio:
-     *
-     * Preinventario-GAIRA-2026-08-21.xlsx
-     *
-     * Preinventario-VENECIA-2026-08-21.xlsx
-     *
-     * Preinventario-BUENA VISTA-2026-08-21.xlsx
-     */
+    try {
+      /*
+      =========================================
+      IDENTIFICAR FINCA DESDE EL NOMBRE DEL EXCEL
+      =========================================
 
-    const nombreArchivo =
-      archivo.name
+      Formato obligatorio:
+
+      Preinventario-GAIRA-2026-08-21.xlsx
+      Preinventario-VENECIA-2026-08-21.xlsx
+      Preinventario-BUENA VISTA-2026-08-21.xlsx
+      */
+
+      const nombreArchivo = archivo.name
         .normalize("NFD")
-        .replace(
-          /[\u0300-\u036f]/g,
-          "",
-        )
+        .replace(/[\u0300-\u036f]/g, "")
         .trim();
 
-    const nombreArchivoMayuscula =
-      nombreArchivo.toUpperCase();
+      const nombreArchivoMayuscula = nombreArchivo.toUpperCase();
 
-     const patron =
-  /^PREINVENTARIO-(.+)-(\d{4}-\d{2}-\d{2})(?: \(\d+\))?\.XLSX$/i;
+      const patron =
+        /^PREINVENTARIO-(.+)-(\d{4}-\d{2}-\d{2})(?: \(\d+\))?\.XLSX$/i;
 
-    const coincidencia =
-      nombreArchivoMayuscula.match(
-        patron,
-      );
+      const coincidencia = nombreArchivoMayuscula.match(patron);
 
-    if (!coincidencia) {
+      if (!coincidencia) {
+        mostrarToast(
+          `El archivo "${archivo.name}" no tiene un nombre válido. Debe tener el formato Preinventario-FINCA-AAAA-MM-DD.xlsx.`,
+          "error",
+        );
+
+        return;
+      }
+
+      /*
+      =========================================
+      OBTENER NOMBRE DE LA FINCA
+      =========================================
+      */
+
+      const nombreAlmacenArchivo = coincidencia[1].trim();
+
+      /*
+      =========================================
+      BUSCAR LA FINCA EXACTA
+      =========================================
+      */
+
+      const almacenDetectado = ALMACENES.find((almacenNombre) => {
+        const almacenNormalizado = almacenNombre
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim()
+          .toUpperCase();
+
+        return almacenNormalizado === nombreAlmacenArchivo;
+      });
+
+      /*
+      =========================================
+      FINCA NO EXISTENTE
+      =========================================
+      */
+
+      if (!almacenDetectado) {
+        mostrarToast(
+          `La finca "${nombreAlmacenArchivo}" indicada en el archivo no existe en la lista de fincas.`,
+          "error",
+        );
+
+        return;
+      }
+
+      /*
+      =========================================
+      IMPORTAR CONTENIDO DEL EXCEL
+      =========================================
+      */
+
+      const resultado = await importarArchivoInventario(archivo);
+
+      if (!resultado.ok) {
+        mostrarToast(resultado.mensaje, "error");
+
+        return;
+      }
+
+      /*
+      =========================================
+      EL EXCEL PASA A SER LA FUENTE DE VERDAD
+      PARA LA FINCA
+      =========================================
+      */
+
+      localStorage.setItem("almacenInventarioExcel", almacenDetectado);
+
+      localStorage.setItem("sesionInventarioAlmacen", almacenDetectado);
+
+      localStorage.setItem("almacenActivo", almacenDetectado);
+
+      /*
+      =========================================
+      ACTUALIZAR WAREHOUSE VISUAL
+      =========================================
+      */
+
+      setAlmacen(almacenDetectado);
+
+      setAlmacenPendiente(null);
+
+      /*
+      =========================================
+      IMPORTANTE:
+      EL EXCEL NUEVO NO HEREDA FIRMAS
+      =========================================
+
+      Si se importa un Excel correspondiente
+      a otra finca, las firmas anteriores
+      tampoco deben continuar.
+      */
+
+      setFirmasGuardadas(null);
+
+      setMostrarFirmas(false);
+
       mostrarToast(
-        `El archivo "${archivo.name}" no tiene un nombre válido. Debe tener el formato Preinventario-FINCA-AAAA-MM-DD.xlsx.`,
-        "error",
+        `Inventario de ${almacenDetectado} cargado correctamente.`,
+        "success",
       );
+    } finally {
+      importandoInventario.current = false;
 
-      return;
+      evento.target.value = "";
     }
-
-    /*
-     * =========================================
-     * OBTENER NOMBRE DE LA FINCA
-     * =========================================
-     */
-
-    const nombreAlmacenArchivo =
-      coincidencia[1]
-        .trim();
-
-    /*
-     * =========================================
-     * BUSCAR LA FINCA EXACTA
-     * =========================================
-     */
-
-    const almacenDetectado =
-      ALMACENES.find(
-        (almacenNombre) => {
-          const almacenNormalizado =
-            almacenNombre
-              .normalize("NFD")
-              .replace(
-                /[\u0300-\u036f]/g,
-                "",
-              )
-              .trim()
-              .toUpperCase();
-
-          return (
-            almacenNormalizado ===
-            nombreAlmacenArchivo
-          );
-        },
-      );
-
-    /*
-     * =========================================
-     * FINCA NO EXISTENTE
-     * =========================================
-     */
-
-    if (!almacenDetectado) {
-      mostrarToast(
-        `La finca "${nombreAlmacenArchivo}" indicada en el archivo no existe en la lista de fincas.`,
-        "error",
-      );
-
-      return;
-    }
-
-    /*
-     * =========================================
-     * IMPORTAR EL CONTENIDO DEL EXCEL
-     * =========================================
-     */
-
-    const resultado =
-      await importarArchivoInventario(
-        archivo,
-      );
-
-    if (!resultado.ok) {
-      mostrarToast(
-        resultado.mensaje,
-        "error",
-      );
-
-      return;
-    }
-
-    /*
-     * =========================================
-     * EL EXCEL PASA A SER LA FUENTE DE VERDAD
-     * PARA LA FINCA
-     * =========================================
-     *
-     * Guardamos la finca detectada en tres lugares:
-     *
-     * 1. almacenInventarioExcel
-     *    -> finca que realmente pertenece al Excel
-     *
-     * 2. sesionInventarioAlmacen
-     *    -> finca que debe utilizar Valorizaciones
-     *
-     * 3. almacenActivo
-     *    -> finca activa del módulo Inventario
-     */
-
-    localStorage.setItem(
-      "almacenInventarioExcel",
-      almacenDetectado,
-    );
-
-    localStorage.setItem(
-      "sesionInventarioAlmacen",
-      almacenDetectado,
-    );
-
-    localStorage.setItem(
-      "almacenActivo",
-      almacenDetectado,
-    );
-
-    /*
-     * =========================================
-     * ACTUALIZAR EL WAREHOUSE VISUAL DE INVENTARIO
-     * =========================================
-     */
-
-    setAlmacen(
-      almacenDetectado,
-    );
-
-    setAlmacenPendiente(
-      null,
-    );
-
-    /*
-     * =========================================
-     * MENSAJE DE CONFIRMACIÓN
-     * =========================================
-     */
-
-    mostrarToast(
-      `Inventario de ${almacenDetectado} cargado correctamente.`,
-      "success",
-    );
-
-  } finally {
-    importandoInventario.current =
-      false;
-
-    evento.target.value = "";
   }
-}
-
 
   /*
   =========================================
@@ -588,878 +440,585 @@ async function manejarImportacionExcel(evento) {
   =========================================
   */
 
-async function guardarCantidadInventario(
-  id,
-  cantidadEncontrada,
-  obsoletos,
-  observacion,
-) {
-  const volver = volverAlScanner;
-
-  await guardarInventario(
+  async function guardarCantidadInventario(
     id,
     cantidadEncontrada,
     obsoletos,
     observacion,
-  );
-
-  setModalAbierto(false);
-
-  setProductoSeleccionado(null);
-
-  setVolverAlScanner(false);
-
-  mostrarToast(
-    "Información registrada correctamente.",
-    "success",
-  );
-
-  if (volver) {
-    setTimeout(() => {
-      setScannerAbierto(true);
-    }, 600);
-  }
-}
- async function guardarCantidadRapida(
-  id,
-  cantidad,
-) {
-  const producto = productos.find(
-    (p) => p.id === id,
-  );
-
-  if (!producto) return;
-
-  await guardarInventario(
-    id,
-    cantidad,
-    0,
-    producto.observacion ?? "",
-  );
-}
-
- async function continuarInventario(
-  almacenSeleccionado = almacen,
-) {
-
-  console.log(
-    "==================================",
-  );
-
-  console.log(
-    "continuarInventario()",
-  );
-
-  console.log(
-    "almacen (state):",
-    almacen,
-  );
-
-  console.log(
-    "almacenSeleccionado:",
-    almacenSeleccionado,
-  );
-
-  const sesion =
-    await obtenerSesionActiva(
-      almacenSeleccionado,
-    );
-
-  console.log(
-    "sesion encontrada:",
-    sesion,
-  );
-
-  if (sesion) {
-
-    setAlmacen(
-      almacenSeleccionado,
-    );
-
-    localStorage.setItem(
-      "almacenActivo",
-      almacenSeleccionado,
-    );
-
-    localStorage.setItem(
-      "sesionInventarioId",
-      sesion.id,
-    );
-
-    localStorage.setItem(
-      "sesionInventarioAlmacen",
-      almacenSeleccionado,
-    );
-
-    console.log(
-      "Cargando inventario temporal de sesión:",
-      sesion.id,
-    );
-
-    await cargarInventarioTemporal(
-      sesion.id,
-    );
-
-    setSesionInventario(
-      sesion,
-    );
-
-    setHoraInicio(
-      sesion.horaInicio,
-    );
-
-    setAlmacenConfirmado(
-      true,
-    );
-
-    return;
-  }
-
-  console.log(
-    "❌ NO EXISTE SESIÓN, ABRIENDO MODAL",
-  );
-
-  setModalHoraInicio(
-    true,
-  );
-}
-
-function cambiarAlmacen(
-  nuevoAlmacen,
-) {
-
-  if (!almacenConfirmado) {
-
-    setAlmacen(
-      nuevoAlmacen,
-    );
-
-    /*
-     * Todavía no hay Excel asociado.
-     * Por eso no modificamos
-     * almacenInventarioExcel aquí.
-     */
-
-    return;
-  }
-
-  if (
-    nuevoAlmacen ===
-    almacen
   ) {
-    return;
+    const volver = volverAlScanner;
+
+    await guardarInventario(id, cantidadEncontrada, obsoletos, observacion);
+
+    setModalAbierto(false);
+
+    setProductoSeleccionado(null);
+
+    setVolverAlScanner(false);
+
+    mostrarToast("Información registrada correctamente.", "success");
+
+    if (volver) {
+      setTimeout(() => {
+        setScannerAbierto(true);
+      }, 600);
+    }
   }
 
-  setAlmacenPendiente(
-    nuevoAlmacen,
-  );
+  async function guardarCantidadRapida(id, cantidad) {
+    const producto = productos.find((p) => p.id === id);
 
-  setConfirmarCambioAlmacen(
-    true,
-  );
-}
+    if (!producto) {
+      return;
+    }
 
-async function confirmarCambioDeAlmacen() {
-
-  setConfirmarCambioAlmacen(
-    false,
-  );
-
-  const nuevoAlmacen =
-    almacenPendiente;
-
-  if (!nuevoAlmacen) {
-    return;
+    await guardarInventario(id, cantidad, 0, producto.observacion ?? "");
   }
 
   /*
-   * =========================================
-   * LIMPIAR LA FINCA DEL EXCEL ANTERIOR
-   * =========================================
-   *
-   * Esto evita que Valorizaciones pueda
-   * recuperar una finca vieja.
-   */
+  =========================================
+  CONTINUAR INVENTARIO
+  =========================================
+  */
 
-  localStorage.removeItem(
-    "almacenInventarioExcel",
-  );
+  async function continuarInventario(almacenSeleccionado = almacen) {
+    console.log("==================================");
 
-  localStorage.removeItem(
-    "almacenActivo",
-  );
+    console.log("continuarInventario()");
 
-  localStorage.removeItem(
-    "sesionInventarioId",
-  );
+    console.log("almacen (state):", almacen);
 
-  localStorage.removeItem(
-    "sesionInventarioAlmacen",
-  );
+    console.log("almacenSeleccionado:", almacenSeleccionado);
 
-  setSesionInventario(
-    null,
-  );
+    const sesion = await obtenerSesionActiva(almacenSeleccionado);
 
-  setHoraInicio(
-    null,
-  );
+    console.log("sesion encontrada:", sesion);
 
-  setAlmacen(
-    nuevoAlmacen,
-  );
+    if (sesion) {
+      setAlmacen(almacenSeleccionado);
 
-  await cargarProductos();
+      localStorage.setItem("almacenActivo", almacenSeleccionado);
 
-  await continuarInventario(
-    nuevoAlmacen,
-  );
-}
+      localStorage.setItem("sesionInventarioId", sesion.id);
 
-const ultimoProducto =
-  productosInventariados.length > 0
-    ? productosInventariados[0]
-    : null;
+      localStorage.setItem("sesionInventarioAlmacen", almacenSeleccionado);
 
-  const productosFiltrados =
-    productos
+      console.log("Cargando inventario temporal de sesión:", sesion.id);
 
-      .filter(
-        (producto) => {
+      await cargarInventarioTemporal(sesion.id);
 
-          const texto =
-            busqueda.toLowerCase();
+      setSesionInventario(sesion);
 
+      setHoraInicio(sesion.horaInicio);
 
-          return (
+      setAlmacenConfirmado(true);
 
-            String(
-              producto.codigo,
-            )
-              .toLowerCase()
-              .includes(texto)
+      return;
+    }
 
-            ||
+    console.log("❌ NO EXISTE SESIÓN, ABRIENDO MODAL");
 
-            String(
-              producto.nombre,
-            )
-              .toLowerCase()
-              .includes(texto)
+    setModalHoraInicio(true);
+  }
 
-          );
-        },
-      )
+  /*
+  =========================================
+  CAMBIAR ALMACÉN
+  =========================================
+  */
 
+  function cambiarAlmacen(nuevoAlmacen) {
+    if (!almacenConfirmado) {
+      setAlmacen(nuevoAlmacen);
 
-      .filter(
-        (producto) => {
+      /*
+      Todavía no hay Excel asociado.
+      Por eso no modificamos
+      almacenInventarioExcel aquí.
+      */
 
-          if (
-            !mostrarSoloInventariados
-          ) {
+      return;
+    }
 
-            return true;
-          }
+    if (nuevoAlmacen === almacen) {
+      return;
+    }
 
+    setAlmacenPendiente(nuevoAlmacen);
 
-          return (
-            producto.ultimoInventariadoAt
-          );
-        },
-      )
+    setConfirmarCambioAlmacen(true);
+  }
 
+  /*
+  =========================================
+  CONFIRMAR CAMBIO DE ALMACÉN
+  =========================================
+  */
 
-      .sort(
-        (a, b) => {
+  async function confirmarCambioDeAlmacen() {
+    setConfirmarCambioAlmacen(false);
 
-          if (
-            !mostrarSoloInventariados
-          ) {
+    const nuevoAlmacen = almacenPendiente;
 
-            return 0;
-          }
+    if (!nuevoAlmacen) {
+      return;
+    }
 
+    /*
+    =========================================
+    LIMPIAR CONTEXTO DE LA FINCA ANTERIOR
+    =========================================
+    */
 
-          return (
+    localStorage.removeItem("almacenInventarioExcel");
 
-            new Date(
-              b.ultimoInventariadoAt,
-            )
+    localStorage.removeItem("almacenActivo");
 
-            -
+    localStorage.removeItem("sesionInventarioId");
 
-            new Date(
-              a.ultimoInventariadoAt,
-            )
+    localStorage.removeItem("sesionInventarioAlmacen");
 
-          );
-        },
+    /*
+    =========================================
+    LIMPIAR SESIÓN EN MEMORIA
+    =========================================
+    */
+
+    setSesionInventario(null);
+
+    setHoraInicio(null);
+
+    /*
+    =========================================
+    LIMPIAR FIRMAS DE LA FINCA ANTERIOR
+    =========================================
+
+    Esto es fundamental.
+
+    Las firmas de GAIRA jamás deben pasar
+    a TAIWAN.
+    */
+
+    setFirmasGuardadas(null);
+
+    setMostrarFirmas(false);
+
+    /*
+    =========================================
+    CAMBIAR FINCA
+    =========================================
+    */
+
+    setAlmacen(nuevoAlmacen);
+
+    setAlmacenPendiente(null);
+
+    await cargarProductos();
+
+    await continuarInventario(nuevoAlmacen);
+  }
+
+  /*
+  =========================================
+  PRODUCTOS FILTRADOS
+  =========================================
+  */
+
+  const ultimoProducto =
+    productosInventariados.length > 0 ? productosInventariados[0] : null;
+
+  const productosFiltrados = productos
+    .filter((producto) => {
+      const texto = busqueda.toLowerCase();
+
+      return (
+        String(producto.codigo).toLowerCase().includes(texto) ||
+        String(producto.nombre).toLowerCase().includes(texto)
       );
+    })
+    .filter((producto) => {
+      if (!mostrarSoloInventariados) {
+        return true;
+      }
 
-      console.log("RENDER", {
-  almacen,
-  almacenConfirmado,
-  modalHoraInicio,
-});
+      return producto.ultimoInventariadoAt;
+    })
+    .sort((a, b) => {
+      if (!mostrarSoloInventariados) {
+        return 0;
+      }
 
-      if (!almacenConfirmado) {
-  return (
-    
-    <Layout>
-      <section className="inventario">
+      return (
+        new Date(b.ultimoInventariadoAt) - new Date(a.ultimoInventariadoAt)
+      );
+    });
 
-        <div className="inventario-header">
-          <h2>Inventario</h2>
+  /*
+  =========================================
+  PANTALLA INICIAL
+  =========================================
+  */
 
-          <p>
-            Seleccione la finca para iniciar el inventario.
-          </p>
-        </div>
+  if (!almacenConfirmado) {
+    return (
+      <Layout>
+        <section className="inventario">
+          <div className="inventario-header">
+            <h2>Inventario</h2>
 
-        <ValorizacionWarehouse
-          almacen={almacen}
-          onCambiarAlmacen={setAlmacen}
-          almacenes={ALMACENES}
-        />
+            <p>Seleccione la finca para iniciar el inventario.</p>
+          </div>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "30px",
-          }}
-        >
-          <button
-  className="btn-exportar"
-  disabled={!almacen}
-  onClick={() => continuarInventario()}
->
-  Continuar
-</button>
-        </div>
+          <ValorizacionWarehouse
+            almacen={almacen}
+            onCambiarAlmacen={setAlmacen}
+            almacenes={ALMACENES}
+          />
 
-        
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginTop: "30px",
+            }}
+          >
+            <button
+              className="btn-exportar"
+              disabled={!almacen}
+              onClick={() => continuarInventario()}
+            >
+              Continuar
+            </button>
+          </div>
+        </section>
 
-      </section>
-    {modalHoraInicio && (
-        <HoraInicioModal
-          abierto={true}
-          cerrar={() =>
-            setModalHoraInicio(false)
-            
-          }
-          almacen={almacen}
-          confirmar={(hora) =>
-            confirmarHoraInicio(
-              hora,
-              almacen,
-            )
-          }
-        />
-      )}
-
-    </Layout>
-  );
-}
-
-
-async function confirmarHoraInicio(
-  horaInicio,
-  almacenSeleccionado,
-) {
-
-  setAlmacen(
-    almacenSeleccionado,
-  );
-
-  const idSesion =
-    await crearSesion(
-      almacenSeleccionado,
-      horaInicio,
+        {modalHoraInicio && (
+          <HoraInicioModal
+            abierto={true}
+            cerrar={() => setModalHoraInicio(false)}
+            almacen={almacen}
+            confirmar={(hora) => confirmarHoraInicio(hora, almacen)}
+          />
+        )}
+      </Layout>
     );
+  }
 
-  localStorage.setItem(
-    "almacenActivo",
-    almacenSeleccionado,
-  );
+  /*
+  =========================================
+  CREAR NUEVA SESIÓN
+  =========================================
+  */
 
-  localStorage.setItem(
-    "sesionInventarioId",
-    idSesion,
-  );
+  async function confirmarHoraInicio(horaInicioNuevo, almacenSeleccionado) {
+    setAlmacen(almacenSeleccionado);
 
-  localStorage.setItem(
-    "sesionInventarioAlmacen",
-    almacenSeleccionado,
-  );
+    const idSesion = await crearSesion(almacenSeleccionado, horaInicioNuevo);
 
-  await cargarInventarioTemporal(
-    idSesion,
-  );
+    localStorage.setItem("almacenActivo", almacenSeleccionado);
 
-  setHoraInicio(
-    horaInicio,
-  );
+    localStorage.setItem("sesionInventarioId", idSesion);
 
-  setSesionInventario({
-    id:
-      idSesion,
+    localStorage.setItem("sesionInventarioAlmacen", almacenSeleccionado);
 
-    almacen:
-      almacenSeleccionado,
+    await cargarInventarioTemporal(idSesion);
 
-    horaInicio,
+    setHoraInicio(horaInicioNuevo);
 
-    activa:
-      true,
-  });
+    setSesionInventario({
+      id: idSesion,
 
-  setAlmacen(
-    almacenSeleccionado,
-  );
+      almacen: almacenSeleccionado,
 
-  setAlmacenPendiente(
-    null,
-  );
+      horaInicio: horaInicioNuevo,
 
-  setModalHoraInicio(
-    false,
-  );
+      activa: true,
+    });
 
-  setAlmacenConfirmado(
-    true,
-  );
-}
+    setAlmacen(almacenSeleccionado);
+
+    setAlmacenPendiente(null);
+
+    /*
+    =========================================
+    NUEVA SESIÓN = NUEVAS FIRMAS
+    =========================================
+    */
+
+    setFirmasGuardadas(null);
+
+    setMostrarFirmas(false);
+
+    setModalHoraInicio(false);
+
+    setAlmacenConfirmado(true);
+  }
+
   return (
-
     <Layout>
-
       <section className="inventario">
-
-
         {/* =========================
             HEADER
         ========================= */}
 
         <div className="inventario-header">
-
-          <h2>
-            Inventario
-          </h2>
-
+          <h2>Inventario</h2>
 
           <p>
-            Registre las cantidades encontradas
-            mediante escaneo QR o búsqueda manual.
+            Registre las cantidades encontradas mediante escaneo QR o búsqueda
+            manual.
           </p>
-
         </div>
-
 
         {/* =========================
             ÚLTIMO PRODUCTO
         ========================= */}
 
         {ultimoProducto && (
-
           <div className="ultimo-inventariado">
-
-
-            <div className="ultimo-inventariado-icono">
-              ✓
-            </div>
-
+            <div className="ultimo-inventariado-icono">✓</div>
 
             <div className="ultimo-inventariado-info">
-
-
-              <span>
-                Último producto inventariado
-              </span>
-
+              <span>Último producto inventariado</span>
 
               <strong>
-
                 {ultimoProducto.codigo}
 
                 {" - "}
 
                 {ultimoProducto.nombre}
-
               </strong>
-
-
             </div>
-
-
           </div>
         )}
-
 
         {/* =========================
             SELECCIÓN DE FINCA
         ========================= */}
 
         <ValorizacionWarehouse
-  almacen={almacen}
-  onCambiarAlmacen={cambiarAlmacen}
-  almacenes={ALMACENES}
-/>
-
+          almacen={almacen}
+          onCambiarAlmacen={cambiarAlmacen}
+          almacenes={ALMACENES}
+        />
 
         {/* =========================
             INPUT IMPORTAR EXCEL
         ========================= */}
 
         <input
-
-          ref={
-            inputInventario
-          }
-
+          ref={inputInventario}
           type="file"
-
           accept=".xlsx,.xls"
-
           style={{
             display: "none",
           }}
-
-          onChange={
-            manejarImportacionExcel
-          }
-
+          onChange={manejarImportacionExcel}
         />
-
 
         {/* =========================
             ACCIONES
         ========================= */}
 
         <InventarioActions
-
-          onEscanear={
-            abrirScanner
-          }
-
-
-          onExportarPDF={
-            exportarPDF
-          }
-
-
-          onExportarExcel={
-            manejarExportacionExcel
-          }
-
-
-          onImportarExcel={() =>
-
-            inputInventario
-              .current
-              ?.click()
-
-          }
-
-
-          onReiniciar={
-            abrirConfirmacionReinicio
-          }
-
+          onEscanear={abrirScanner}
+          onExportarPDF={exportarPDF}
+          onExportarExcel={manejarExportacionExcel}
+          onImportarExcel={() => inputInventario.current?.click()}
+          onReiniciar={abrirConfirmacionReinicio}
         />
+
+        {/* =========================
+            BOTÓN FIRMAS
+        ========================= */}
+
         <button
-  className="btn-firmas"
-  onClick={() =>
-    setMostrarFirmas((actual) => !actual)
-  }
-  style={{
-    padding: "10px 20px",
-    margin: "10px 0",
-    background: mostrarFirmas
-      ? "#6c757d"
-      : "#17a2b8",
-    color: "white",
-    border: "none",
-    borderRadius: "4px",
-    cursor: "pointer",
-    fontSize: "14px",
-  }}
->
-  {mostrarFirmas
-    ? "Ocultar Firmas"
-    : "Agregar Firmas Digitales"}
+          className="btn-firmas"
+          onClick={() => setMostrarFirmas((actual) => !actual)}
+          style={{
+            padding: "10px 20px",
+            margin: "10px 0",
+            background: mostrarFirmas ? "#6c757d" : "#17a2b8",
+            color: "white",
+            border: "none",
+            borderRadius: "4px",
+            cursor: "pointer",
+            fontSize: "14px",
+          }}
+        >
+          {mostrarFirmas ? "Ocultar Firmas" : "Agregar Firmas Digitales"}
 
-  {firmasGuardadas && " ✅"}
-</button>
+          {firmasGuardadas && " ✅"}
+        </button>
 
-<div
-  style={{
-    display: mostrarFirmas
-      ? "block"
-      : "none",
-  }}
->
-  <FirmasMultiples
-    onFirmasListas={(firmas) => {
-      setFirmasGuardadas(firmas);
+        {/* =========================
+            FIRMAS
+        ========================= */}
 
-      mostrarToast(
-        "Firmas completadas correctamente",
-        "success",
-      );
-    }}
-  />
-</div>
+        <div
+          style={{
+            display: mostrarFirmas ? "block" : "none",
+          }}
+        >
+          <FirmasMultiples
+            /*
+            =====================================
+            MUY IMPORTANTE
+
+            Cada sesión tiene su propia instancia
+            de FirmasMultiples.
+
+            Si cambia:
+
+            GAIRA -> TAIWAN
+
+            cambia el ID de sesión y React
+            desmonta completamente el componente
+            anterior y crea uno nuevo.
+
+            Por lo tanto las firmas de GAIRA
+            NO pueden quedar en TAIWAN.
+            =====================================
+            */
+
+            key={sesionInventario?.id ?? almacen}
+            sesionId={sesionInventario?.id ?? null}
+            onFirmasListas={(firmas) => {
+              setFirmasGuardadas(firmas);
+
+              mostrarToast("Firmas completadas correctamente", "success");
+            }}
+          />
+        </div>
+
         {/* =========================
             FILTRO
         ========================= */}
 
         <div className="filtro-inventario">
-
-
           <button
-
-            className={
-
-              mostrarSoloInventariados
-
-                ? "filtro-activo"
-
-                : ""
-
-            }
-
-
+            className={mostrarSoloInventariados ? "filtro-activo" : ""}
             onClick={() =>
-
-              setMostrarSoloInventariados(
-
-                !mostrarSoloInventariados,
-
-              )
-
+              setMostrarSoloInventariados(!mostrarSoloInventariados)
             }
-
           >
-
-
             {mostrarSoloInventariados
-
               ? "Ver todos los productos"
-
               : "Ver inventariados"}
-
-
           </button>
-
-
         </div>
-
 
         {/* =========================
             INFORMACIÓN
         ========================= */}
 
         <div className="inventario-info">
-
-
           <p>
-
-            Mostrando:
-
-
-            {" "}
-
-
-            <strong>
-
-              {
-                productosFiltrados.length
-              }
-
-            </strong>
-
-
-            {" "}
-
-            productos
-
-
+            Mostrando: <strong>{productosFiltrados.length}</strong> productos
           </p>
-
-
         </div>
-
 
         {/* =========================
             BÚSQUEDA
         ========================= */}
 
         <div className="toolbar-search">
-
-
           <input
-
             type="text"
-
             placeholder="Buscar por código o nombre..."
-
-            value={
-              busqueda
-            }
-
-            onChange={(e) =>
-
-              manejarBusqueda(
-                e.target.value,
-              )
-
-            }
-
+            value={busqueda}
+            onChange={(e) => manejarBusqueda(e.target.value)}
           />
-
-
         </div>
-
 
         {/* =========================
             TABLA
         ========================= */}
 
         <InventarioTable
-  productos={productosFiltrados}
-  guardarCantidad={guardarCantidadRapida}
-  abrirCantidad={abrirCantidad}
-/>
-
+          productos={productosFiltrados}
+          guardarCantidad={guardarCantidadRapida}
+          abrirCantidad={abrirCantidad}
+        />
 
         {/* =========================
             MODAL
         ========================= */}
 
         <EditCantidadModal
-  abierto={modalAbierto}
-  cerrar={() => {
-    setModalAbierto(false);
-    setProductoSeleccionado(null);
-    setVolverAlScanner(false);
-  }}
-  producto={productoSeleccionado}
-  guardarInventario={guardarCantidadInventario}
-/>
+          abierto={modalAbierto}
+          cerrar={() => {
+            setModalAbierto(false);
 
+            setProductoSeleccionado(null);
+
+            setVolverAlScanner(false);
+          }}
+          producto={productoSeleccionado}
+          guardarInventario={guardarCantidadInventario}
+        />
 
         {/* =========================
             SCANNER
         ========================= */}
 
         <Scanner
-
-          abierto={
-            scannerAbierto
-          }
-
-
-          cerrar={() =>
-
-            setScannerAbierto(false)
-
-          }
-
-
-          onScan={
-            manejarCodigoEscaneado
-          }
-
+          abierto={scannerAbierto}
+          cerrar={() => setScannerAbierto(false)}
+          onScan={manejarCodigoEscaneado}
         />
 
-
         {/* =========================
-            CONFIRMACIÓN
+            CONFIRMACIÓN REINICIO
         ========================= */}
 
         <ConfirmDialog
-
-          abierto={
-            confirmarReinicio
-          }
-
-
+          abierto={confirmarReinicio}
           titulo="Reiniciar inventario"
-
-
           mensaje="¿Está seguro de poner todas las cantidades en 0? Esta acción no se puede deshacer."
-
-
           textoBoton="Reiniciar"
-
-
-          cerrar={() =>
-
-            setConfirmarReinicio(false)
-
-          }
-
-
-          confirmar={
-            confirmarReinicioInventario
-          }
-
+          cerrar={() => setConfirmarReinicio(false)}
+          confirmar={confirmarReinicioInventario}
         />
 
+        {/* =========================
+            CONFIRMACIÓN CAMBIO ALMACÉN
+        ========================= */}
+
         <ConfirmDialog
+          abierto={confirmarCambioAlmacen}
+          titulo="Cambiar de almacen"
+          mensaje={`Va a salir del inventario de "${almacen}" y abrir el inventario de "${almacenPendiente}". ¿Desea continuar?`}
+          textoBoton="Continuar"
+          cerrar={() => {
+            setConfirmarCambioAlmacen(false);
 
-  abierto={
-    confirmarCambioAlmacen
-  }
-
-  titulo="Cambiar de almacen"
-
-  mensaje={`Va a salir del inventario de "${almacen}" y abrir el inventario de "${almacenPendiente}". ¿Desea continuar?`}
-
-  textoBoton="Continuar"
-
-  cerrar={() => {
-
-  setConfirmarCambioAlmacen(false);
-
-  setAlmacenPendiente(null);
-
-  }}
-
-  confirmar={
-    confirmarCambioDeAlmacen
-  }
-
-/>
-
-
+            setAlmacenPendiente(null);
+          }}
+          confirmar={confirmarCambioDeAlmacen}
+        />
       </section>
+
+      {/* =========================
+          MODAL HORA INICIO
+      ========================= */}
 
       {modalHoraInicio && (
         <HoraInicioModal
-  abierto={modalHoraInicio}
-  cerrar={() => {
-    setModalHoraInicio(false);
-    setAlmacenPendiente(null);
-  }}
-  almacen={almacenPendiente ?? almacen}
-  confirmar={(hora) =>
-    confirmarHoraInicio(
-      hora,
-      almacenPendiente ?? almacen,
-    )
-  }
-/>
+          abierto={modalHoraInicio}
+          cerrar={() => {
+            setModalHoraInicio(false);
+
+            setAlmacenPendiente(null);
+          }}
+          almacen={almacenPendiente ?? almacen}
+          confirmar={(hora) =>
+            confirmarHoraInicio(hora, almacenPendiente ?? almacen)
+          }
+        />
       )}
-
-      
-
     </Layout>
-
   );
 }
-
 
 export default Inventario;

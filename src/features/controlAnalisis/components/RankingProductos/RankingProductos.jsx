@@ -1,11 +1,4 @@
-// ============================================================
-// RankingProductos.jsx
-// ============================================================
-//
-// TOP PRODUCTOS POR VALOR VALORIZADO
-//
-// ============================================================
-
+import { useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import "./RankingProductos.css";
@@ -14,7 +7,7 @@ import "./RankingProductos.css";
 // CONFIGURACIÓN
 // ============================================================
 
-const MAX_PRODUCTOS_GRAFICA = 7;
+const PRODUCTOS_POR_PAGINA = 10;
 
 const COLORES_GRAFICA = [
   "#2e7d32",
@@ -24,11 +17,14 @@ const COLORES_GRAFICA = [
   "#ffb300",
   "#8d6e63",
   "#29b6f6",
+  "#7e57c2",
+  "#ec407a",
+  "#26a69a",
   "#b0bec5",
 ];
 
 // ============================================================
-// FORMATEAR MONEDA
+// FORMATEADORES
 // ============================================================
 
 function formatearMoneda(valor) {
@@ -39,17 +35,9 @@ function formatearMoneda(valor) {
   }).format(Number(valor || 0));
 }
 
-// ============================================================
-// FORMATEAR PORCENTAJE
-// ============================================================
-
 function formatearPorcentaje(valor) {
   return `${Number(valor || 0).toFixed(1)}%`;
 }
-
-// ============================================================
-// FORMATEAR CANTIDAD
-// ============================================================
 
 function formatearCantidad(valor) {
   return new Intl.NumberFormat("es-CO", {
@@ -84,75 +72,49 @@ function TooltipProductos({ active, payload }) {
 
       <div className="ranking-productos__tooltip-row">
         <span>Valor</span>
-
         <strong>{formatearMoneda(item.valor)}</strong>
       </div>
 
       <div className="ranking-productos__tooltip-row">
         <span>Participación</span>
-
         <strong>{formatearPorcentaje(item.porcentaje)}</strong>
       </div>
 
-      {!item.esOtros &&
-        item.cantidad !== null &&
-        item.cantidad !== undefined && (
-          <div className="ranking-productos__tooltip-row">
-            <span>Cantidad</span>
+      {!item.esOtros && item.cantidad != null && (
+        <div className="ranking-productos__tooltip-row">
+          <span>Cantidad</span>
+          <strong>{formatearCantidad(item.cantidad)}</strong>
+        </div>
+      )}
 
-            <strong>{formatearCantidad(item.cantidad)}</strong>
-          </div>
-        )}
-
-      {!item.esOtros &&
-        item.numeroBodegas !== null &&
-        item.numeroBodegas !== undefined && (
-          <div className="ranking-productos__tooltip-row">
-            <span>Bodegas</span>
-
-            <strong>{item.numeroBodegas}</strong>
-          </div>
-        )}
+      {!item.esOtros && item.numeroBodegas != null && (
+        <div className="ranking-productos__tooltip-row">
+          <span>Bodegas</span>
+          <strong>{item.numeroBodegas}</strong>
+        </div>
+      )}
     </div>
   );
 }
 
 // ============================================================
-// COMPONENTE
+// COMPONENTE PRINCIPAL
 // ============================================================
 
 export default function RankingProductos({
   datos = [],
   valorTotalInventario = null,
 }) {
-  // ==========================================================
-  // ESTADO VACÍO
-  // ==========================================================
-
-  if (!Array.isArray(datos) || datos.length === 0) {
-    return (
-      <article className="ranking-productos">
-        <div className="ranking-productos__empty">
-          <span className="ranking-productos__empty-icon">—</span>
-
-          <h3>Sin productos disponibles</h3>
-
-          <p>No hay información de productos para el período seleccionado.</p>
-        </div>
-      </article>
-    );
-  }
+  const [paginaActual, setPaginaActual] = useState(1);
 
   // ==========================================================
-  // NORMALIZAR DATOS
+  // NORMALIZAR Y ORDENAR DATOS
   // ==========================================================
 
-  const datosNormalizados = datos
+  const datosNormalizados = (Array.isArray(datos) ? datos : [])
     .map((item, index) => ({
       nombre: item.nombre || "Producto sin nombre",
-
       codigo: item.codigo || "—",
-
       valor: Number(item.valorValorizado || 0),
 
       cantidad:
@@ -168,17 +130,35 @@ export default function RankingProductos({
 
       indiceOriginal: index,
     }))
-    .filter((item) => item.valor > 0)
+    .filter((item) => Number.isFinite(item.valor) && item.valor > 0)
     .sort((a, b) => b.valor - a.valor);
 
   // ==========================================================
-  // TOTAL REAL DEL INVENTARIO
+  // PAGINACIÓN
   // ==========================================================
-  //
-  // El total oficial viene del resumen del período.
-  //
-  // Si no llega, usamos como respaldo la suma de los datos.
-  //
+
+  const totalProductos = datosNormalizados.length;
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(totalProductos / PRODUCTOS_POR_PAGINA),
+  );
+
+  // Evita quedar en una página inexistente si cambian los datos.
+  const pagina = Math.min(paginaActual, totalPaginas);
+
+  const indiceInicial = (pagina - 1) * PRODUCTOS_POR_PAGINA;
+
+  const indiceFinal = Math.min(
+    indiceInicial + PRODUCTOS_POR_PAGINA,
+    totalProductos,
+  );
+
+  // Los 10 productos que corresponden a la página actual.
+  const productosPagina = datosNormalizados.slice(indiceInicial, indiceFinal);
+
+  // ==========================================================
+  // TOTAL OFICIAL DEL INVENTARIO
   // ==========================================================
 
   const sumaDatos = datosNormalizados.reduce(
@@ -194,27 +174,21 @@ export default function RankingProductos({
       : sumaDatos;
 
   // ==========================================================
-  // PRINCIPALES
+  // PRODUCTOS DE LA PÁGINA ACTUAL
   // ==========================================================
 
-  const principales = datosNormalizados
-    .slice(0, MAX_PRODUCTOS_GRAFICA)
-    .map((item) => ({
-      ...item,
-
-      porcentaje:
-        totalInventario === 0 ? 0 : (item.valor / totalInventario) * 100,
-    }));
+  const principales = productosPagina.map((item) => ({
+    ...item,
+    porcentaje:
+      totalInventario === 0 ? 0 : (item.valor / totalInventario) * 100,
+  }));
 
   // ==========================================================
-  // VALOR DE OTROS
+  // OTROS PRODUCTOS PARA EL GRÁFICO
   // ==========================================================
-  //
-  // Se calcula contra el TOTAL REAL del inventario.
-  //
-  // De esta manera el donut siempre representa el 100%.
-  //
-  // ==========================================================
+
+  // El gráfico muestra los productos de la página actual.
+  // "Otros productos" representa el valor restante del inventario.
 
   const valorPrincipales = principales.reduce(
     (total, item) => total + item.valor,
@@ -225,10 +199,6 @@ export default function RankingProductos({
 
   const porcentajeOtros =
     totalInventario === 0 ? 0 : (valorOtros / totalInventario) * 100;
-
-  // ==========================================================
-  // DATOS DE LA GRÁFICA
-  // ==========================================================
 
   const datosGrafica = [...principales];
 
@@ -245,14 +215,30 @@ export default function RankingProductos({
   }
 
   // ==========================================================
+  // ESTADO VACÍO
+  // ==========================================================
+
+  if (totalProductos === 0) {
+    return (
+      <article className="ranking-productos">
+        <div className="ranking-productos__empty">
+          <span className="ranking-productos__empty-icon">—</span>
+
+          <h3>Sin productos disponibles</h3>
+
+          <p>No hay información de productos para el período seleccionado.</p>
+        </div>
+      </article>
+    );
+  }
+
+  // ==========================================================
   // RENDER
   // ==========================================================
 
   return (
     <article className="ranking-productos">
-      {/* ====================================================
-          HEADER
-      ==================================================== */}
+      {/* HEADER */}
 
       <header className="ranking-productos__header">
         <div>
@@ -266,18 +252,14 @@ export default function RankingProductos({
         </div>
 
         <span className="ranking-productos__badge">
-          TOP {Math.min(MAX_PRODUCTOS_GRAFICA, datosNormalizados.length)}
+          TOP {PRODUCTOS_POR_PAGINA}
         </span>
       </header>
 
-      {/* ====================================================
-          BODY
-      ==================================================== */}
+      {/* CUERPO */}
 
       <div className="ranking-productos__body">
-        {/* ==================================================
-            VISUAL
-        ================================================== */}
+        {/* GRÁFICO */}
 
         <div className="ranking-productos__visual">
           <div className="ranking-productos__chart">
@@ -310,10 +292,7 @@ export default function RankingProductos({
 
                 <Tooltip
                   content={<TooltipProductos />}
-                  position={{
-                    x: 8,
-                    y: 8,
-                  }}
+                  position={{ x: 8, y: 8 }}
                   wrapperStyle={{
                     zIndex: 10,
                     pointerEvents: "none",
@@ -322,20 +301,15 @@ export default function RankingProductos({
               </PieChart>
             </ResponsiveContainer>
 
-            {/* ==============================================
-                CENTRO DEL DONUT
-            ============================================== */}
+            {/* TOTAL DEL INVENTARIO */}
 
             <div className="ranking-productos__center">
               <span>Inventario total</span>
-
               <strong>{formatearMoneda(totalInventario)}</strong>
             </div>
           </div>
 
-          {/* ==================================================
-              LEYENDA
-          ================================================== */}
+          {/* LEYENDA */}
 
           <div className="ranking-productos__legend">
             {datosGrafica.map((item, index) => (
@@ -363,14 +337,11 @@ export default function RankingProductos({
           </div>
         </div>
 
-        {/* ==================================================
-            TOP PRODUCTOS
-        ================================================== */}
+        {/* LISTADO DEL RANKING */}
 
         <div className="ranking-productos__summary">
           <div className="ranking-productos__summary-header">
             <span>TOP PRODUCTOS</span>
-
             <strong>{principales.length}</strong>
           </div>
 
@@ -381,7 +352,7 @@ export default function RankingProductos({
                 key={`${item.codigo}-${item.indiceOriginal}`}
               >
                 <div className="ranking-productos__summary-rank">
-                  {String(index + 1).padStart(2, "0")}
+                  {String(indiceInicial + index + 1).padStart(2, "0")}
                 </div>
 
                 <div className="ranking-productos__summary-main">
@@ -422,6 +393,46 @@ export default function RankingProductos({
                 </strong>
               </div>
             )}
+          </div>
+
+          {/* PAGINACIÓN */}
+
+          <div className="ranking-productos__pagination">
+            <span className="ranking-productos__pagination-info">
+              {indiceInicial + 1}–{indiceFinal} de {totalProductos}
+            </span>
+
+            <div className="ranking-productos__pagination-controls">
+              <button
+                type="button"
+                className="ranking-productos__page-button"
+                onClick={() =>
+                  setPaginaActual((actual) => Math.max(1, actual - 1))
+                }
+                disabled={pagina <= 1}
+                aria-label="Página anterior"
+              >
+                ← Anterior
+              </button>
+
+              <span className="ranking-productos__page-number">
+                {pagina} / {totalPaginas}
+              </span>
+
+              <button
+                type="button"
+                className="ranking-productos__page-button"
+                onClick={() =>
+                  setPaginaActual((actual) =>
+                    Math.min(totalPaginas, actual + 1),
+                  )
+                }
+                disabled={pagina >= totalPaginas}
+                aria-label="Página siguiente"
+              >
+                Siguiente →
+              </button>
+            </div>
           </div>
         </div>
       </div>

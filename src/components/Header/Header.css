@@ -14,7 +14,6 @@
   z-index: 10;
 }
 
-
 /* =========================================
    CONTENEDOR
 ========================================= */
@@ -36,7 +35,6 @@
 
   justify-content: center;
 }
-
 
 /* =========================================
    LOGO
@@ -82,7 +80,6 @@
   z-index: 20;
 }
 
-
 /* =========================================
    TITULO CENTRAL
 ========================================= */
@@ -101,17 +98,35 @@
   text-align: center;
 }
 
-
 /* =========================================
-   CELULAR
+   VERSION
 ========================================= */
+
+.header-version {
+  position: absolute;
+
+  right: 24px;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  color: var(--primary);
+
+  font-size: 14px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.8px;
+
+  white-space: nowrap;
+}
 
 /* =========================================
    CELULAR
 ========================================= */
 
 @media (max-width: 600px) {
-
   .header {
     height: 85px;
   }
@@ -122,12 +137,27 @@
 
   .header-logo {
     width: 120px;
+
     height: 90px;
   }
 
   .header-title {
     font-size: 22px;
+
     letter-spacing: 1px;
   }
 
+  .header-version {
+    right: 10px;
+
+    top: auto;
+
+    bottom: 6px;
+
+    transform: none;
+
+    font-size: 9px;
+
+    letter-spacing: 0.4px;
+  }
 }

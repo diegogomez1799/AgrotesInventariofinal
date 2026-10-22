@@ -17,7 +17,6 @@ function InventarioActions({
 }) {
   return (
     <div className="inventario-actions">
-
       <button
         className="inventario-action btn-escanear"
         onClick={onEscanear}
@@ -29,16 +28,6 @@ function InventarioActions({
       </button>
 
       <button
-        className="inventario-action btn-exportar-pdf"
-        onClick={onExportarPDF}
-        title="Exportar inventario en PDF"
-        aria-label="Exportar inventario en PDF"
-      >
-        <FileText size={20} />
-        <span>PDF</span>
-      </button>
-
-      <button
         className="inventario-action btn-exportar-excel"
         onClick={onExportarExcel}
         title="Exportar inventario en Excel"
@@ -46,6 +35,16 @@ function InventarioActions({
       >
         <FileSpreadsheet size={20} />
         <span>Excel</span>
+      </button>
+
+      <button
+        className="inventario-action btn-exportar-pdf"
+        onClick={onExportarPDF}
+        title="Exportar inventario en PDF"
+        aria-label="Exportar inventario en PDF"
+      >
+        <FileText size={20} />
+        <span>PDF</span>
       </button>
 
       <button
@@ -67,7 +66,6 @@ function InventarioActions({
         <RotateCcw size={20} />
         <span>Reiniciar</span>
       </button>
-
     </div>
   );
 }

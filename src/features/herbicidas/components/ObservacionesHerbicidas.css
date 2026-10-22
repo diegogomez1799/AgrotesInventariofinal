@@ -1,0 +1,407 @@
+/* =========================================================
+   AGROTES · HERBICIDAS
+   Observaciones — identidad visual verde natural
+   Estilos limitados a este componente.
+========================================================= */
+
+.obs-herbicidas {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  color: #24352a;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.obs-herbicidas-form,
+.obs-herbicidas-lista {
+  min-width: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dce5dc;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgb(23 77 53 / 4%);
+}
+
+.obs-herbicidas-seccion-titulo {
+  margin: 0 0 22px;
+}
+
+.obs-herbicidas-seccion-titulo h3,
+.obs-herbicidas-lista-header h3 {
+  margin: 0 0 6px;
+  color: #174d35;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.obs-herbicidas-seccion-titulo p,
+.obs-herbicidas-lista-header p {
+  margin: 0;
+  color: #647268;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.obs-herbicidas-campo {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.obs-herbicidas-campo label {
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.obs-herbicidas-campo input,
+.obs-herbicidas-campo select,
+.obs-herbicidas-campo textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  color: #24352a;
+  background: #ffffff;
+  border: 1px solid #d5e0d6;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.obs-herbicidas-campo input,
+.obs-herbicidas-campo select {
+  min-height: 42px;
+}
+
+.obs-herbicidas-campo textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.obs-herbicidas-campo input::placeholder,
+.obs-herbicidas-campo textarea::placeholder {
+  color: #89968c;
+  opacity: 1;
+}
+
+.obs-herbicidas-campo input:hover:not(:disabled),
+.obs-herbicidas-campo select:hover:not(:disabled),
+.obs-herbicidas-campo textarea:hover:not(:disabled) {
+  border-color: #a9c2ae;
+}
+
+.obs-herbicidas-campo input:focus-visible,
+.obs-herbicidas-campo select:focus-visible,
+.obs-herbicidas-campo textarea:focus-visible {
+  outline: none;
+  border-color: #38845b;
+  box-shadow: 0 0 0 3px rgb(56 132 91 / 16%);
+}
+
+.obs-herbicidas-campo input:disabled,
+.obs-herbicidas-campo select:disabled,
+.obs-herbicidas-campo textarea:disabled {
+  color: #7b887e;
+  background: #f2f5f1;
+  cursor: not-allowed;
+}
+
+.obs-herbicidas-campo small {
+  color: #647268;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.obs-herbicidas-caracteres {
+  color: #647268;
+  font-size: 12px;
+  text-align: right;
+}
+
+.obs-herbicidas-acciones {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.obs-herbicidas-guardar {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  box-sizing: border-box;
+  color: #ffffff;
+  background: #174d35;
+  border: 1px solid #174d35;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(23 77 53 / 10%);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.obs-herbicidas-guardar:hover:not(:disabled) {
+  background: #123b29;
+  border-color: #123b29;
+  box-shadow: 0 3px 8px rgb(23 77 53 / 16%);
+}
+
+.obs-herbicidas-guardar:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.obs-herbicidas-guardar:focus-visible {
+  outline: 3px solid rgb(56 132 91 / 28%);
+  outline-offset: 2px;
+}
+
+.obs-herbicidas-guardar:disabled {
+  opacity: 0.58;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.obs-herbicidas-mensaje {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.obs-herbicidas-mensaje.error {
+  color: #8f2924;
+  background: #fff2f0;
+  border: 1px solid #f0ccc8;
+}
+
+.obs-herbicidas-mensaje.exito {
+  color: #205d3a;
+  background: #edf6ee;
+  border: 1px solid #cbe3cf;
+}
+
+.obs-herbicidas-lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.obs-herbicidas-contador {
+  display: grid;
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 9px;
+  box-sizing: border-box;
+  place-items: center;
+  color: #174d35;
+  background: #eaf3e9;
+  border: 1px solid #d5e7d7;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.obs-herbicidas-vacio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 112px;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  color: #647268;
+  background: #f7f9f6;
+  border: 1px dashed #cedccf;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.obs-herbicidas-vacio:has(strong) {
+  flex-direction: column;
+  gap: 7px;
+}
+
+.obs-herbicidas-vacio strong {
+  color: #34443a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.obs-herbicidas-vacio p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.obs-herbicidas-spinner {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 2px solid #dce9de;
+  border-top-color: #38845b;
+  border-radius: 50%;
+  animation: obs-herbicidas-girar 0.7s linear infinite;
+}
+
+@keyframes obs-herbicidas-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.obs-herbicidas-registros {
+  display: grid;
+  gap: 12px;
+}
+
+.obs-herbicidas-registro {
+  min-width: 0;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #dce5dc;
+  border-radius: 10px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.obs-herbicidas-registro:hover {
+  border-color: #c5d8c8;
+  box-shadow: 0 3px 10px rgb(23 77 53 / 5%);
+}
+
+.obs-herbicidas-registro-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.obs-herbicidas-registro-finca {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.obs-herbicidas-punto {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  background: #38845b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #eaf3e9;
+}
+
+.obs-herbicidas-registro-finca strong {
+  color: #174d35;
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.obs-herbicidas-registro-top time {
+  flex: 0 0 auto;
+  color: #647268;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.obs-herbicidas-contenido {
+  margin: 14px 0;
+  color: #34443a;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.obs-herbicidas-autor {
+  padding-top: 12px;
+  color: #647268;
+  border-top: 1px solid #e8eee8;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.obs-herbicidas-autor strong {
+  color: #34443a;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .obs-herbicidas {
+    gap: 14px;
+  }
+
+  .obs-herbicidas-form,
+  .obs-herbicidas-lista {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .obs-herbicidas-lista-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .obs-herbicidas-registro {
+    padding: 14px;
+  }
+
+  .obs-herbicidas-registro-top {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .obs-herbicidas-registro-top time {
+    text-align: left;
+  }
+
+  .obs-herbicidas-guardar {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs-herbicidas *,
+  .obs-herbicidas *::before,
+  .obs-herbicidas *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

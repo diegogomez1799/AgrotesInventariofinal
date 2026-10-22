@@ -1,0 +1,208 @@
+/* AGROTES · HERBICIDAS — Inicio de sesión
+   Estilos limitados a .login-herbicidas; no afectan la PWA ni otros módulos. */
+
+.login-herbicidas {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(56, 132, 91, 0.13), transparent 34%),
+    radial-gradient(
+      circle at 8% 92%,
+      rgba(214, 168, 62, 0.09),
+      transparent 28%
+    ),
+    #f7f8f5;
+  color: #24352a;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.login-herbicidas *,
+.login-herbicidas *::before,
+.login-herbicidas *::after {
+  box-sizing: border-box;
+}
+
+.login-herbicidas-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  background: #fff;
+  border: 1px solid #dce5dc;
+  border-radius: 18px;
+  box-shadow: 0 14px 38px rgba(23, 77, 53, 0.1);
+}
+
+.login-herbicidas-icono {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+  border: 1px solid #d8e9db;
+  border-radius: 16px;
+  background: #eaf3e9;
+  font-size: 30px;
+}
+
+.login-herbicidas-etiqueta {
+  margin: 0 0 8px;
+  color: #38845b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  line-height: 1.5;
+}
+
+.login-herbicidas-card h1 {
+  margin: 0;
+  color: #174d35;
+  font-size: clamp(27px, 4vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.login-herbicidas-descripcion {
+  margin: 12px 0 26px;
+  color: #647268;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.login-herbicidas-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-herbicidas-card label {
+  margin: 0 0 7px;
+  color: #34443a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.login-herbicidas-card input {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 18px;
+  padding: 11px 13px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #24352a;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.login-herbicidas-card input::placeholder {
+  color: #8a968d;
+  opacity: 1;
+}
+
+.login-herbicidas-card input:hover:not(:disabled) {
+  border-color: #a8c5af;
+}
+
+.login-herbicidas-card input:focus-visible {
+  border-color: #38845b;
+  box-shadow: 0 0 0 3px rgba(56, 132, 91, 0.16);
+}
+
+.login-herbicidas-card input:disabled {
+  background: #f3f6f2;
+  color: #647268;
+  cursor: not-allowed;
+}
+
+.login-herbicidas-card button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 11px 16px;
+  border: 1px solid #174d35;
+  border-radius: 8px;
+  background: #174d35;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(23, 77, 53, 0.12);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.login-herbicidas-card button:hover:not(:disabled) {
+  border-color: #103d29;
+  background: #103d29;
+  box-shadow: 0 4px 10px rgba(23, 77, 53, 0.18);
+}
+
+.login-herbicidas-card button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(23, 77, 53, 0.14);
+}
+
+.login-herbicidas-card button:focus-visible {
+  outline: 3px solid rgba(56, 132, 91, 0.28);
+  outline-offset: 3px;
+}
+
+.login-herbicidas-card button:disabled {
+  opacity: 0.68;
+  cursor: wait;
+  box-shadow: none;
+}
+
+.login-herbicidas-error {
+  margin: 0 0 16px;
+  padding: 11px 12px;
+  border: 1px solid #f0c7c3;
+  border-radius: 8px;
+  background: #fff3f1;
+  color: #9f241b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-herbicidas-pie {
+  margin: 22px 0 0;
+  color: #7b887e;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .login-herbicidas {
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .login-herbicidas-card {
+    padding: 28px 22px;
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-herbicidas-card input,
+  .login-herbicidas-card button {
+    transition: none;
+  }
+}
