@@ -1723,6 +1723,7 @@ function TablaMovimientos({
               <th>Fecha</th>
               <th>Movimiento</th>
               <th>Herbicida</th>
+              <th>Aplicación</th>
               <th>Finca</th>
               <th>Lote</th>
               <th>Cantidad</th>
@@ -1730,13 +1731,23 @@ function TablaMovimientos({
               <th>Operativo</th>
               <th>Registrado por</th>
               <th>Observación</th>
-              {esSuperadmin && <th>Acciones</th>}
             </tr>
           </thead>
 
           <tbody>
             {datos.map((movimiento) => (
-              <tr key={movimiento.id}>
+              <tr
+                key={movimiento.id}
+                onClick={
+                  esSuperadmin ? () => onRectificar?.(movimiento) : undefined
+                }
+                style={{
+                  cursor: esSuperadmin ? "pointer" : "default",
+                }}
+                title={
+                  esSuperadmin ? "Consultar y rectificar movimiento" : undefined
+                }
+              >
                 <td>{formatearFecha(movimiento.fechaMovimiento)}</td>
 
                 <td>
@@ -1750,6 +1761,14 @@ function TablaMovimientos({
                 </td>
 
                 <td>{movimiento.herbicida?.nombre || "—"}</td>
+
+                <td>
+                  {movimiento.aplicacionId
+                    ? movimiento.rolEnAplicacion === "PRINCIPAL"
+                      ? "Principal"
+                      : "Complementario"
+                    : "Individual"}
+                </td>
 
                 <td>{movimiento.finca?.nombre || "—"}</td>
 
@@ -1776,18 +1795,6 @@ function TablaMovimientos({
                 </td>
 
                 <td>{movimiento.observacion || "—"}</td>
-
-                {esSuperadmin && (
-                  <td>
-                    <button
-                      type="button"
-                      className="rectificacion-boton-tabla"
-                      onClick={() => onRectificar?.(movimiento)}
-                    >
-                      Rectificar
-                    </button>
-                  </td>
-                )}
               </tr>
             ))}
           </tbody>

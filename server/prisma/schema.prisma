@@ -283,6 +283,13 @@ enum TipoMovimientoHerbicida {
   AJUSTE
 }
 
+enum RolMovimientoAplicacionHerbicida {
+  PRINCIPAL
+  COMPLEMENTARIO
+
+  @@map("rol_movimiento_aplicacion_herbicida")
+}
+
 enum TipoIrregularidadHerbicida {
   SUPERFICIE
   CONSUMO
@@ -328,6 +335,7 @@ model UsuarioHerbicida {
   fincasAsignadas FincaHerbicida[] @relation("FincasAsignadasAdministrador")
 
   movimientosRegistrados    MovimientoHerbicida[]              @relation("MovimientoRegistradoPor")
+  aplicacionesRegistradas   AplicacionHerbicida[]              @relation("AplicacionRegistradaPor")
   irregularidadesRevisadas  IrregularidadHerbicida[]           @relation("IrregularidadRevisadaPor")
   solicitudesRealizadas     SolicitudAmpliacionLoteHerbicida[] @relation("SolicitudRealizadaPor")
   solicitudesRevisadas      SolicitudAmpliacionLoteHerbicida[] @relation("SolicitudRevisadaPor")
@@ -362,6 +370,7 @@ model FincaHerbicida {
 
   lotes         LoteHerbicida[]
   movimientos   MovimientoHerbicida[]
+  aplicaciones  AplicacionHerbicida[]
   observaciones ObservacionHerbicida[]
 
   @@index([activo], map: "idx_fincas_herbicidas_activo")
@@ -406,6 +415,7 @@ model LoteHerbicida {
   movimientos MovimientoHerbicida[]
 
   solicitudesAmpliacion SolicitudAmpliacionLoteHerbicida[]
+  aplicaciones          AplicacionHerbicida[]
 
   historialCiclos HistorialCicloLoteHerbicida[]
 
@@ -454,9 +464,12 @@ model MovimientoHerbicida {
 
   tipoMovimiento TipoMovimientoHerbicida @map("tipo_movimiento")
 
-  herbicidaId BigInt  @map("herbicida_id")
-  fincaId     BigInt? @map("finca_id")
-  loteId      BigInt? @map("lote_id")
+  herbicidaId  BigInt  @map("herbicida_id")
+  fincaId      BigInt? @map("finca_id")
+  loteId       BigInt? @map("lote_id")
+  aplicacionId BigInt? @map("aplicacion_id")
+
+  rolEnAplicacion RolMovimientoAplicacionHerbicida? @map("rol_en_aplicacion")
 
   nombreOperativo String? @map("nombre_operativo") @db.VarChar(255)
 
@@ -479,10 +492,11 @@ model MovimientoHerbicida {
   fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
   fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
 
-  herbicida     Herbicida        @relation(fields: [herbicidaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  finca         FincaHerbicida?  @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  lote          LoteHerbicida?   @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  registradoPor UsuarioHerbicida @relation("MovimientoRegistradoPor", fields: [registradoPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  herbicida     Herbicida            @relation(fields: [herbicidaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  finca         FincaHerbicida?      @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  lote          LoteHerbicida?       @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  registradoPor UsuarioHerbicida     @relation("MovimientoRegistradoPor", fields: [registradoPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  aplicacion    AplicacionHerbicida? @relation(fields: [aplicacionId], references: [id], onUpdate: Cascade, onDelete: Restrict)
 
   irregularidades IrregularidadHerbicida[]
   observaciones   ObservacionHerbicida[]
@@ -496,7 +510,54 @@ model MovimientoHerbicida {
   @@index([registradoPorId], map: "idx_movimientos_herbicidas_usuario")
   @@index([tipoMovimiento], map: "idx_movimientos_herbicidas_tipo")
   @@index([fechaMovimiento], map: "idx_movimientos_herbicidas_fecha")
+  @@index([aplicacionId], map: "idx_movimientos_herbicidas_aplicacion")
+  @@index([aplicacionId, rolEnAplicacion], map: "idx_movimientos_herbicidas_aplicacion_rol")
   @@map("movimientos_herbicidas")
+}
+
+// ============================================================
+// APLICACIONES DE HERBICIDAS
+// ============================================================
+
+model AplicacionHerbicida {
+  id BigInt @id @default(autoincrement())
+
+  fincaId BigInt @map("finca_id")
+  loteId  BigInt @map("lote_id")
+
+  // Operario responsable de la aplicación.
+  nombreOperativo String @map("nombre_operativo") @db.VarChar(255)
+
+  // Usuario que registró la aplicación.
+  registradoPorId BigInt @map("registrado_por_id")
+
+  // Superficie que se trató en esta aplicación.
+  hectareasRegistradas Decimal @map("hectareas_registradas") @db.Decimal(18, 4)
+
+  // Área neta del lote al momento del registro.
+  areaNetaLote Decimal @map("area_neta_lote") @db.Decimal(18, 4)
+
+  fechaAplicacion DateTime @map("fecha_aplicacion") @db.Timestamptz(6)
+
+  observacion String? @db.Text
+
+  fechaCreacion DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+
+  // Relaciones principales.
+  finca FincaHerbicida @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  lote LoteHerbicida @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  registradoPor UsuarioHerbicida @relation("AplicacionRegistradaPor", fields: [registradoPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+
+  // Todos los movimientos que pertenecen a esta aplicación.
+  movimientos MovimientoHerbicida[]
+
+  @@index([fincaId], map: "idx_aplicaciones_herbicidas_finca")
+  @@index([loteId], map: "idx_aplicaciones_herbicidas_lote")
+  @@index([registradoPorId], map: "idx_aplicaciones_herbicidas_usuario")
+  @@index([fechaAplicacion], map: "idx_aplicaciones_herbicidas_fecha")
+  @@map("aplicaciones_herbicidas")
 }
 
 // ============================================================
@@ -649,8 +710,8 @@ model HistorialCicloLoteHerbicida {
 
   // Nuevo ciclo
   fechaInicioNuevo DateTime? @map("fecha_inicio_nuevo") @db.Timestamptz(6)
-fechaFinNuevo    DateTime? @map("fecha_fin_nuevo") @db.Timestamptz(6)
-semanasNuevo     Int?      @map("semanas_nuevo")
+  fechaFinNuevo    DateTime? @map("fecha_fin_nuevo") @db.Timestamptz(6)
+  semanasNuevo     Int?      @map("semanas_nuevo")
 
   // Motivo del cambio
   motivo String @db.VarChar(500)

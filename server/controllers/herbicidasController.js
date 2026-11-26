@@ -169,6 +169,26 @@ export async function crearMovimiento(req, res) {
   );
 }
 
+export async function crearAplicacionHerbicidas(req, res) {
+  console.log("[HERBICIDAS] POST /aplicaciones:", {
+    fincaId: req.body?.fincaId,
+    loteId: req.body?.loteId,
+    herbicidaPrincipal: req.body?.herbicidaPrincipal?.herbicidaId,
+    complementarios: req.body?.herbicidasComplementarios?.length ?? 0,
+  });
+
+  return responder(
+    res,
+    () =>
+      movimientosService.registrarAplicacionHerbicidas(
+        req.body,
+        req.usuarioHerbicida.id,
+        req.usuarioHerbicida,
+      ),
+    201,
+  );
+}
+
 export async function editarMovimiento(req, res) {
   if (req.usuarioHerbicida?.rol !== "SUPERADMIN") {
     return res.status(403).json({
@@ -179,6 +199,24 @@ export async function editarMovimiento(req, res) {
 
   return responder(res, () =>
     movimientosService.editarMovimiento(
+      req.params.id,
+      req.body,
+      req.usuarioHerbicida.id,
+      req.usuarioHerbicida,
+    ),
+  );
+}
+
+export async function editarAplicacionHerbicidas(req, res) {
+  if (req.usuarioHerbicida?.rol !== "SUPERADMIN") {
+    return res.status(403).json({
+      ok: false,
+      mensaje: "Solo SUPERADMIN puede rectificar aplicaciones.",
+    });
+  }
+
+  return responder(res, () =>
+    movimientosService.editarAplicacionHerbicidas(
       req.params.id,
       req.body,
       req.usuarioHerbicida.id,

@@ -226,6 +226,17 @@ async function obtenerResumenSuperficieLoteTx(
         fechaMovimiento: {
           gte: fechaInicioCiclo,
         },
+        OR: [
+          // Movimientos históricos anteriores a las aplicaciones.
+          {
+            aplicacionId: null,
+          },
+
+          // Aplicaciones nuevas: solamente cuenta el movimiento principal.
+          {
+            rolEnAplicacion: "PRINCIPAL",
+          },
+        ],
       },
       _sum: {
         hectareasRegistradas: true,
@@ -255,10 +266,7 @@ async function obtenerResumenSuperficieLoteTx(
 
   // 3. Determinar las hectáreas aplicadas en el ciclo actual.
   const hectareasAplicadas = fechaInicioCiclo
-    ? Decimal.max(
-        new Decimal(0),
-        hectareasAplicadasHistoricas.minus(hectareasAmpliadas),
-      )
+    ? hectareasAplicadasHistoricas
     : new Decimal(0);
 
   // 4. Calcular la capacidad total del lote.
@@ -325,6 +333,10 @@ export async function listarMovimientos(filtros = {}, usuario) {
 
   if (filtros.herbicidaId) {
     where.herbicidaId = validarId(filtros.herbicidaId, "Herbicida");
+  }
+
+  if (filtros.aplicacionId) {
+    where.aplicacionId = validarId(filtros.aplicacionId, "Aplicación");
   }
 
   if (filtros.loteId) {
@@ -399,6 +411,8 @@ export async function listarMovimientos(filtros = {}, usuario) {
       take: limite,
       select: {
         id: true,
+        aplicacionId: true,
+        rolEnAplicacion: true,
         tipoMovimiento: true,
         nombreOperativo: true,
         cantidad: true,
@@ -995,6 +1009,474 @@ export async function registrarMovimiento(datos, usuarioId, usuario) {
     })),
   };
 }
+
+// ------------------------------------------------------------
+// REGISTRAR APLICACIÓN CON VARIOS HERBICIDAS
+// ------------------------------------------------------------
+
+export async function registrarAplicacionHerbicidas(datos, usuarioId, usuario) {
+  const sesion = validarUsuario(usuario);
+  const registradoPorId = validarId(usuarioId, "Usuario que registra");
+
+  // ----------------------------------------------------------
+  // 1. VALIDAR PERMISOS
+  // ----------------------------------------------------------
+
+  if (sesion.rol === "ADMINISTRADOR") {
+    throw crearError(
+      "El rol ADMINISTRADOR no puede registrar aplicaciones.",
+      403,
+    );
+  }
+
+  if (!["SUPERADMIN", "ALMACENISTA"].includes(sesion.rol)) {
+    throw crearError("No tienes permisos para registrar aplicaciones.", 403);
+  }
+
+  // ----------------------------------------------------------
+  // 2. VALIDAR DATOS GENERALES DE LA APLICACIÓN
+  // ----------------------------------------------------------
+
+  const fincaIdSolicitada = validarId(datos.fincaId, "Finca");
+  const loteId = validarId(datos.loteId, "Lote");
+
+  let fincaId = fincaIdSolicitada;
+
+  if (sesion.rol === "ALMACENISTA") {
+    validarFincaSolicitada(datos.fincaId, sesion.fincaId);
+    fincaId = sesion.fincaId;
+  }
+
+  const nombreOperativo =
+    typeof datos.nombreOperativo === "string"
+      ? datos.nombreOperativo.trim()
+      : "";
+
+  if (!nombreOperativo) {
+    throw crearError("El nombre del operativo es obligatorio.");
+  }
+
+  if (nombreOperativo.length > 255) {
+    throw crearError(
+      "El nombre del operativo no puede superar 255 caracteres.",
+    );
+  }
+
+  const hectareas = validarDecimal(
+    datos.hectareasRegistradas,
+    "Las hectáreas registradas",
+    { minimo: 0.0001 },
+  );
+
+  const fechaMovimiento = validarFecha(datos.fechaMovimiento);
+
+  const observacion =
+    typeof datos.observacion === "string"
+      ? datos.observacion.trim() || null
+      : null;
+
+  // ----------------------------------------------------------
+  // 3. VALIDAR HERBICIDA PRINCIPAL Y COMPLEMENTARIOS
+  // ----------------------------------------------------------
+
+  if (
+    !datos.herbicidaPrincipal ||
+    typeof datos.herbicidaPrincipal !== "object"
+  ) {
+    throw crearError("Debes seleccionar un herbicida principal.");
+  }
+
+  const complementarios = datos.herbicidasComplementarios ?? [];
+
+  if (!Array.isArray(complementarios)) {
+    throw crearError(
+      "Los herbicidas complementarios deben enviarse como una lista.",
+    );
+  }
+
+  const productosRecibidos = [
+    {
+      ...datos.herbicidaPrincipal,
+      rol: "PRINCIPAL",
+    },
+    ...complementarios.map((producto) => ({
+      ...producto,
+      rol: "COMPLEMENTARIO",
+    })),
+  ];
+
+  if (productosRecibidos.length === 0) {
+    throw crearError("La aplicación debe contener al menos un herbicida.");
+  }
+
+  const productosValidados = productosRecibidos.map((producto) => {
+    const herbicidaId = validarId(producto.herbicidaId, "Herbicida");
+
+    const cantidad = validarDecimal(
+      producto.cantidad,
+      `La cantidad del herbicida ${herbicidaId}`,
+      { minimo: 0 },
+    );
+
+    if (cantidad.lte(0)) {
+      throw crearError(
+        `La cantidad del herbicida ${herbicidaId} debe ser mayor que cero.`,
+      );
+    }
+
+    return {
+      herbicidaId,
+      cantidad,
+      rol: producto.rol,
+    };
+  });
+
+  // No permitimos repetir el mismo herbicida dentro de una aplicación.
+  const idsHerbicidas = productosValidados.map((p) => p.herbicidaId.toString());
+
+  if (new Set(idsHerbicidas).size !== idsHerbicidas.length) {
+    throw crearError(
+      "No puedes agregar el mismo herbicida más de una vez en una aplicación.",
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 4. TRANSACCIÓN COMPLETA
+  // ----------------------------------------------------------
+
+  const resultado = await prisma.$transaction(
+    async (tx) => {
+      // 4.1. Verificar finca.
+      const finca = await tx.fincaHerbicida.findFirst({
+        where: {
+          id: fincaId,
+          activo: true,
+        },
+      });
+
+      if (!finca) {
+        throw crearError("La finca no existe o está inactiva.", 404);
+      }
+
+      // 4.2. Verificar lote.
+      const lote = await tx.loteHerbicida.findFirst({
+        where: {
+          id: loteId,
+          fincaId,
+          activo: true,
+        },
+      });
+
+      if (!lote) {
+        throw crearError(
+          "El lote no existe, está inactivo o no pertenece a la finca seleccionada.",
+          404,
+        );
+      }
+
+      const areaNetaLote = new Decimal(lote.areaNeta.toString());
+
+      // 4.3. Iniciar el ciclo si todavía no existe.
+      // 4.3. Iniciar el ciclo si todavía no existe.
+      // La función ya devuelve el lote con la fecha del ciclo actualizado.
+      const resultadoCiclo = await iniciarCicloSiNecesarioTx(
+        tx,
+        loteId,
+        fechaMovimiento,
+        registradoPorId,
+      );
+
+      const fechaInicioCiclo = resultadoCiclo.lote.fechaInicioCiclo;
+
+      if (!fechaInicioCiclo) {
+        throw crearError(
+          "No fue posible obtener la fecha de inicio del ciclo.",
+          500,
+        );
+      }
+
+      // Volvemos a consultar el lote para obtener el ciclo actualizado.
+      const loteActualizado = await tx.loteHerbicida.findUnique({
+        where: {
+          id: loteId,
+        },
+        select: {
+          id: true,
+          fechaInicioCiclo: true,
+        },
+      });
+
+      if (!loteActualizado) {
+        throw crearError("No fue posible consultar el ciclo del lote.", 404);
+      }
+
+      // 4.4. Validar la superficie una sola vez por aplicación.
+      const resumenSuperficie = await obtenerResumenSuperficieLoteTx(
+        tx,
+        loteId,
+        areaNetaLote,
+        fechaInicioCiclo,
+      );
+
+      if (hectareas.gt(resumenSuperficie.hectareasDisponibles)) {
+        throw crearError(
+          `No hay suficiente superficie disponible en el lote "${lote.nombre}". ` +
+            `Área del lote: ${resumenSuperficie.areaNeta.toFixed(4)} ha. ` +
+            `Hectáreas aplicadas: ${resumenSuperficie.hectareasAplicadas.toFixed(4)} ha. ` +
+            `Hectáreas ampliadas: ${resumenSuperficie.hectareasAmpliadas.toFixed(4)} ha. ` +
+            `Hectáreas disponibles: ${resumenSuperficie.hectareasDisponibles.toFixed(4)} ha.`,
+          409,
+        );
+      }
+
+      // --------------------------------------------------------
+      // 5. VALIDAR TODOS LOS HERBICIDAS Y SUS EXISTENCIAS
+      // --------------------------------------------------------
+
+      const productosPreparados = [];
+
+      for (const producto of productosValidados) {
+        const herbicida = await tx.herbicida.findFirst({
+          where: {
+            id: producto.herbicidaId,
+            activo: true,
+          },
+        });
+
+        if (!herbicida) {
+          throw crearError(
+            `El herbicida con ID ${producto.herbicidaId} no existe o está inactivo.`,
+            404,
+          );
+        }
+
+        // Se conserva el criterio de stock actual:
+        // SUPERADMIN consulta stock global y ALMACENISTA el de su finca.
+        const fincaParaStock =
+          sesion.rol === "SUPERADMIN" ? null : sesion.fincaId;
+
+        const stockAntes = await obtenerStockTx(
+          tx,
+          producto.herbicidaId,
+          fincaParaStock,
+        );
+
+        if (stockAntes.lt(producto.cantidad)) {
+          throw crearError(
+            `Existencias insuficientes para ${herbicida.nombre}. ` +
+              `Stock disponible: ${stockAntes.toFixed(6)} CC. ` +
+              `Cantidad solicitada: ${producto.cantidad.toFixed(6)} CC.`,
+            409,
+          );
+        }
+
+        const dosisRecomendada = new Decimal(
+          herbicida.ccPorHectarea.toString(),
+        );
+
+        const cantidadRecomendada = hectareas.times(dosisRecomendada);
+
+        const cantidadExceso = Decimal.max(
+          new Decimal(0),
+          producto.cantidad.minus(cantidadRecomendada),
+        );
+
+        productosPreparados.push({
+          ...producto,
+          herbicida,
+          stockAntes,
+          stockFinal: stockAntes.minus(producto.cantidad),
+          dosisRecomendada,
+          cantidadRecomendada,
+          cantidadExceso,
+        });
+      }
+
+      // --------------------------------------------------------
+      // 6. CREAR EL REGISTRO PRINCIPAL DE LA APLICACIÓN
+      // --------------------------------------------------------
+
+      const aplicacion = await tx.aplicacionHerbicida.create({
+        data: {
+          fincaId,
+          loteId,
+          nombreOperativo,
+          registradoPorId,
+          hectareasRegistradas: hectareas.toString(),
+          areaNetaLote: areaNetaLote.toString(),
+          fechaAplicacion: fechaMovimiento,
+          observacion,
+        },
+      });
+
+      // --------------------------------------------------------
+      // 7. CREAR UN MOVIMIENTO POR CADA HERBICIDA
+      // --------------------------------------------------------
+
+      const movimientosCreados = [];
+
+      for (const producto of productosPreparados) {
+        const movimiento = await tx.movimientoHerbicida.create({
+          data: {
+            tipoMovimiento: "SALIDA",
+
+            herbicidaId: producto.herbicidaId,
+            fincaId,
+            loteId,
+
+            aplicacionId: aplicacion.id,
+            rolEnAplicacion: producto.rol,
+
+            nombreOperativo,
+            registradoPorId,
+
+            cantidad: producto.cantidad.toString(),
+
+            // Todos conservan la superficie de la aplicación
+            // para consulta y trazabilidad.
+            // El cálculo de capacidad solo contará PRINCIPAL.
+            hectareasRegistradas: hectareas.toString(),
+            areaNetaLote: areaNetaLote.toString(),
+
+            dosisRecomendada: producto.dosisRecomendada.toString(),
+            cantidadRecomendada: producto.cantidadRecomendada.toString(),
+            cantidadUtilizada: producto.cantidad.toString(),
+            cantidadExceso: producto.cantidadExceso.toString(),
+
+            observacion,
+            fechaMovimiento,
+          },
+          include: {
+            herbicida: {
+              select: {
+                id: true,
+                nombre: true,
+                codigo: true,
+                unidadMedida: true,
+              },
+            },
+            finca: {
+              select: {
+                id: true,
+                nombre: true,
+              },
+            },
+            lote: {
+              select: {
+                id: true,
+                nombre: true,
+                areaNeta: true,
+              },
+            },
+            registradoPor: {
+              select: {
+                id: true,
+                nombre: true,
+                usuario: true,
+              },
+            },
+          },
+        });
+
+        // ------------------------------------------------------
+        // 8. DETECTAR IRREGULARIDADES INDIVIDUALES
+        // ------------------------------------------------------
+
+        const irregularidades = [];
+
+        // La superficie se evalúa exclusivamente en el principal.
+        if (producto.rol === "PRINCIPAL" && hectareas.gt(areaNetaLote)) {
+          irregularidades.push({
+            tipo: "SUPERFICIE",
+            valorReferencia: areaNetaLote,
+            valorRegistrado: hectareas,
+            diferencia: hectareas.minus(areaNetaLote),
+            descripcion:
+              `Se registraron ${hectareas.toString()} ha, ` +
+              `pero el área neta del lote es ${areaNetaLote.toString()} ha.`,
+          });
+        }
+
+        // El consumo se evalúa independientemente para cada herbicida.
+        if (producto.cantidad.gt(producto.cantidadRecomendada)) {
+          irregularidades.push({
+            tipo: "CONSUMO",
+            valorReferencia: producto.cantidadRecomendada,
+            valorRegistrado: producto.cantidad,
+            diferencia: producto.cantidad.minus(producto.cantidadRecomendada),
+            descripcion:
+              "Consumo superior a la dosis recomendada. " +
+              `Recomendado: ${producto.cantidadRecomendada.toFixed(6)} CC; ` +
+              `utilizado: ${producto.cantidad.toFixed(6)} CC.`,
+          });
+        }
+
+        // ------------------------------------------------------
+        // 9. GUARDAR IRREGULARIDADES Y NOTIFICACIONES
+        // ------------------------------------------------------
+
+        const irregularidadesCreadas = [];
+
+        for (const irregularidad of irregularidades) {
+          const creada = await tx.irregularidadHerbicida.create({
+            data: {
+              movimientoId: movimiento.id,
+              tipo: irregularidad.tipo,
+              valorReferencia: irregularidad.valorReferencia.toString(),
+              valorRegistrado: irregularidad.valorRegistrado.toString(),
+              diferencia: irregularidad.diferencia.toString(),
+              descripcion: irregularidad.descripcion,
+            },
+          });
+
+          await tx.notificacionHerbicida.create({
+            data: {
+              irregularidadId: creada.id,
+              titulo:
+                irregularidad.tipo === "CONSUMO"
+                  ? "Consumo de herbicida superior al recomendado"
+                  : "Área aplicada superior al área neta del lote",
+              mensaje:
+                `${irregularidad.descripcion} ` +
+                `Herbicida: ${producto.herbicida.nombre}. ` +
+                `Finca: ${finca.nombre}. ` +
+                `Lote: ${lote.nombre}. ` +
+                `Operativo: ${nombreOperativo}. ` +
+                `Aplicación: ${aplicacion.id.toString()}.`,
+            },
+          });
+
+          irregularidadesCreadas.push({
+            tipo: irregularidad.tipo,
+            descripcion: irregularidad.descripcion,
+          });
+        }
+
+        movimientosCreados.push({
+          ...prepararRespuesta(movimiento, producto.stockFinal),
+          irregularidades: irregularidadesCreadas,
+        });
+      }
+
+      // --------------------------------------------------------
+      // 10. DEVOLVER APLICACIÓN Y MOVIMIENTOS
+      // --------------------------------------------------------
+
+      return {
+        aplicacion,
+        movimientos: movimientosCreados,
+      };
+    },
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      maxWait: 10000,
+      timeout: 30000,
+    },
+  );
+
+  return resultado;
+}
+
 // ------------------------------------------------------------
 // RECTIFICAR MOVIMIENTO (SOLO SUPERADMIN)
 // ------------------------------------------------------------
@@ -1035,6 +1517,13 @@ export async function editarMovimiento(
 
         if (!anterior) {
           throw crearError("El movimiento no existe.", 404);
+        }
+
+        if (anterior.aplicacionId) {
+          throw crearError(
+            "Este movimiento pertenece a una aplicación múltiple. Debe rectificarse desde la aplicación completa.",
+            409,
+          );
         }
 
         const tipoMovimiento = String(
@@ -1408,4 +1897,642 @@ export async function editarMovimiento(
       ...prepararRespuesta(resultado.movimiento, resultado.stockFinal),
       irregularidades: resultado.irregularidades,
     }));
+}
+// ------------------------------------------------------------
+// RECTIFICAR APLICACIÓN COMPLETA (SOLO SUPERADMIN)
+// ------------------------------------------------------------
+
+export async function editarAplicacionHerbicidas(
+  aplicacionId,
+  datos,
+  usuarioId,
+  usuario,
+) {
+  if (usuario?.rol !== "SUPERADMIN") {
+    throw crearError("Solo SUPERADMIN puede rectificar aplicaciones.", 403);
+  }
+
+  const id = validarId(aplicacionId, "Aplicación");
+  const responsableId = validarId(usuarioId, "Usuario");
+  const motivo = String(datos.motivo ?? "").trim();
+
+  if (!motivo) {
+    throw crearError("El motivo de rectificación es obligatorio.");
+  }
+
+  if (motivo.length > 2000) {
+    throw crearError("El motivo no puede superar 2000 caracteres.");
+  }
+
+  const complementarios = datos.herbicidasComplementarios ?? [];
+
+  if (!Array.isArray(complementarios)) {
+    throw crearError("Los herbicidas complementarios deben ser una lista.");
+  }
+
+  if (
+    !datos.herbicidaPrincipal ||
+    typeof datos.herbicidaPrincipal !== "object"
+  ) {
+    throw crearError("Debes seleccionar un herbicida principal.");
+  }
+
+  const productosRecibidos = [
+    { ...datos.herbicidaPrincipal, rol: "PRINCIPAL" },
+    ...complementarios.map((producto) => ({
+      ...producto,
+      rol: "COMPLEMENTARIO",
+    })),
+  ];
+
+  const productos = productosRecibidos.map((producto) => {
+    const herbicidaId = validarId(producto.herbicidaId, "Herbicida");
+    const cantidad = validarDecimal(
+      producto.cantidad,
+      "La cantidad del herbicida",
+      { minimo: 0.000001 },
+    );
+
+    return {
+      herbicidaId,
+      cantidad,
+      rol: producto.rol,
+    };
+  });
+
+  const idsProductos = productos.map((p) => p.herbicidaId.toString());
+
+  if (new Set(idsProductos).size !== idsProductos.length) {
+    throw crearError("No puedes repetir un mismo herbicida en la aplicación.");
+  }
+
+  return prisma.$transaction(
+    async (tx) => {
+      // 1. Consultar la aplicación y todos sus movimientos originales.
+      const aplicacion = await tx.aplicacionHerbicida.findUnique({
+        where: { id },
+        include: {
+          movimientos: {
+            orderBy: { id: "asc" },
+          },
+        },
+      });
+
+      if (!aplicacion) {
+        throw crearError("La aplicación no existe.", 404);
+      }
+
+      // 2. Validar y recuperar los datos generales.
+      const fincaId = validarId(
+        datos.fincaId ?? aplicacion.fincaId.toString(),
+        "Finca",
+      );
+
+      const loteId = validarId(
+        datos.loteId ?? aplicacion.loteId.toString(),
+        "Lote",
+      );
+
+      const nombreOperativo = String(
+        datos.nombreOperativo ?? aplicacion.nombreOperativo,
+      ).trim();
+
+      if (!nombreOperativo || nombreOperativo.length > 255) {
+        throw crearError(
+          "El nombre del operativo es obligatorio y no puede superar 255 caracteres.",
+        );
+      }
+
+      const hectareas = validarDecimal(
+        datos.hectareasRegistradas ??
+          aplicacion.hectareasRegistradas.toString(),
+        "Las hectáreas registradas",
+        { minimo: 0.0001 },
+      );
+
+      const fechaMovimiento = validarFecha(
+        datos.fechaMovimiento ?? aplicacion.fechaAplicacion,
+      );
+
+      const observacion =
+        datos.observacion === undefined
+          ? aplicacion.observacion
+          : String(datos.observacion ?? "").trim() || null;
+
+      const finca = await tx.fincaHerbicida.findFirst({
+        where: { id: fincaId, activo: true },
+      });
+
+      if (!finca) {
+        throw crearError("La finca no existe o está inactiva.", 404);
+      }
+
+      const lote = await tx.loteHerbicida.findFirst({
+        where: {
+          id: loteId,
+          fincaId,
+          activo: true,
+        },
+      });
+
+      if (!lote) {
+        throw crearError(
+          "El lote no existe, está inactivo o no pertenece a la finca.",
+          404,
+        );
+      }
+
+      const areaNetaLote = new Decimal(lote.areaNeta.toString());
+
+      // 3. Verificar que todos los herbicidas existan y estén activos.
+      const herbicidas = new Map();
+
+      for (const producto of productos) {
+        const herbicida = await tx.herbicida.findFirst({
+          where: {
+            id: producto.herbicidaId,
+            activo: true,
+          },
+        });
+
+        if (!herbicida) {
+          throw crearError(
+            `El herbicida con ID ${producto.herbicidaId} no existe o está inactivo.`,
+            404,
+          );
+        }
+
+        herbicidas.set(producto.herbicidaId.toString(), herbicida);
+      }
+
+      // 4. Iniciar el ciclo del lote si todavía no existe.
+      await iniciarCicloSiNecesarioTx(
+        tx,
+        loteId,
+        fechaMovimiento,
+        responsableId,
+      );
+
+      const loteCiclo = await tx.loteHerbicida.findUnique({
+        where: { id: loteId },
+        select: { fechaInicioCiclo: true },
+      });
+
+      if (!loteCiclo) {
+        throw crearError("No fue posible consultar el ciclo del lote.", 404);
+      }
+
+      // 5. Validar superficie excluyendo la aplicación que se rectifica.
+      const otrasSuperficies = await tx.movimientoHerbicida.aggregate({
+        where: {
+          loteId,
+          tipoMovimiento: "SALIDA",
+          fechaMovimiento: {
+            gte: loteCiclo.fechaInicioCiclo ?? new Date(0),
+          },
+          OR: [
+            { aplicacionId: null },
+            {
+              aplicacionId: { not: id },
+              rolEnAplicacion: "PRINCIPAL",
+            },
+          ],
+        },
+        _sum: {
+          hectareasRegistradas: true,
+        },
+      });
+
+      const ampliaciones = await tx.solicitudAmpliacionLoteHerbicida.aggregate({
+        where: {
+          loteId,
+          estado: "APROBADA",
+        },
+        _sum: {
+          hectareasAutorizadas: true,
+        },
+      });
+
+      const hectareasOcupadas = new Decimal(
+        otrasSuperficies._sum.hectareasRegistradas?.toString() ?? "0",
+      );
+
+      const hectareasAmpliadas = new Decimal(
+        ampliaciones._sum.hectareasAutorizadas?.toString() ?? "0",
+      );
+
+      const hectareasDisponibles = Decimal.max(
+        new Decimal(0),
+        areaNetaLote.plus(hectareasAmpliadas).minus(hectareasOcupadas),
+      );
+
+      if (hectareas.gt(hectareasDisponibles)) {
+        throw crearError(
+          `Superficie insuficiente. Disponibles: ${hectareasDisponibles.toFixed(4)} ha.`,
+          409,
+        );
+      }
+
+      // 6. Calcular el stock real excluyendo todos los movimientos
+      // de la aplicación original.
+      //
+      // Así se devuelve al stock el consumo anterior y se calcula
+      // cuánto quedaría con las nuevas cantidades.
+      const idsParaStock = [
+        ...new Set([
+          ...productos.map((p) => p.herbicidaId.toString()),
+          ...aplicacion.movimientos.map((m) => m.herbicidaId.toString()),
+        ]),
+      ].map((valor) => BigInt(valor));
+
+      const movimientosStock = await tx.movimientoHerbicida.findMany({
+        where: {
+          herbicidaId: { in: idsParaStock },
+        },
+        select: {
+          id: true,
+          herbicidaId: true,
+          tipoMovimiento: true,
+          cantidad: true,
+          aplicacionId: true,
+        },
+      });
+
+      const stockBasePorHerbicida = new Map();
+
+      for (const herbicidaId of idsParaStock) {
+        const movimientosBase = movimientosStock.filter(
+          (movimiento) =>
+            movimiento.herbicidaId === herbicidaId &&
+            movimiento.aplicacionId !== id,
+        );
+
+        stockBasePorHerbicida.set(
+          herbicidaId.toString(),
+          calcularStock(movimientosBase),
+        );
+      }
+
+      const productosPreparados = productos.map((producto) => {
+        const herbicida = herbicidas.get(producto.herbicidaId.toString());
+        const stockBase =
+          stockBasePorHerbicida.get(producto.herbicidaId.toString()) ??
+          new Decimal(0);
+
+        const stockFinal = stockBase.minus(producto.cantidad);
+
+        if (stockFinal.lt(0)) {
+          throw crearError(
+            `Existencias insuficientes para ${herbicida.nombre}. ` +
+              `Stock disponible: ${stockBase.toFixed(6)} CC. ` +
+              `Cantidad rectificada: ${producto.cantidad.toFixed(6)} CC.`,
+            409,
+          );
+        }
+
+        // 7. Recalcular dosis y consumo con los nuevos datos.
+        const dosisRecomendada = new Decimal(
+          herbicida.ccPorHectarea.toString(),
+        );
+
+        const cantidadRecomendada = hectareas.times(dosisRecomendada);
+
+        const cantidadExceso = Decimal.max(
+          new Decimal(0),
+          producto.cantidad.minus(cantidadRecomendada),
+        );
+
+        return {
+          ...producto,
+          herbicida,
+          stockFinal,
+          dosisRecomendada,
+          cantidadRecomendada,
+          cantidadExceso,
+        };
+      });
+
+      // 8. Actualizar los datos generales de la aplicación.
+      const aplicacionActualizada = await tx.aplicacionHerbicida.update({
+        where: { id },
+        data: {
+          fincaId,
+          loteId,
+          nombreOperativo,
+          hectareasRegistradas: hectareas.toString(),
+          areaNetaLote: areaNetaLote.toString(),
+          fechaAplicacion: fechaMovimiento,
+          observacion,
+        },
+      });
+
+      // 9. Asociar primero los movimientos existentes al mismo herbicida.
+      // Si hay reemplazos, reutilizar los movimientos restantes.
+      const movimientosDisponibles = [...aplicacion.movimientos];
+      const movimientosAsignados = new Map();
+      const movimientosUsados = new Set();
+
+      for (const producto of productosPreparados) {
+        const existente = movimientosDisponibles.find(
+          (movimiento) =>
+            !movimientosUsados.has(movimiento.id.toString()) &&
+            movimiento.herbicidaId === producto.herbicidaId,
+        );
+
+        if (existente) {
+          movimientosAsignados.set(producto, existente);
+          movimientosUsados.add(existente.id.toString());
+        }
+      }
+
+      for (const producto of productosPreparados) {
+        if (movimientosAsignados.has(producto)) continue;
+
+        const reutilizable = movimientosDisponibles.find(
+          (movimiento) => !movimientosUsados.has(movimiento.id.toString()),
+        );
+
+        if (reutilizable) {
+          movimientosAsignados.set(producto, reutilizable);
+          movimientosUsados.add(reutilizable.id.toString());
+        }
+      }
+
+      const movimientosResultado = [];
+
+      // 10. Actualizar o crear los movimientos definitivos.
+      for (const producto of productosPreparados) {
+        const anterior = movimientosAsignados.get(producto);
+
+        const valoresNuevos = {
+          tipoMovimiento: "SALIDA",
+          herbicidaId: producto.herbicidaId.toString(),
+          fincaId: fincaId.toString(),
+          loteId: loteId.toString(),
+          aplicacionId: id.toString(),
+          rolEnAplicacion: producto.rol,
+          cantidad: producto.cantidad.toString(),
+          hectareasRegistradas: hectareas.toString(),
+          areaNetaLote: areaNetaLote.toString(),
+          nombreOperativo,
+          observacion,
+          fechaMovimiento: fechaMovimiento.toISOString(),
+          dosisRecomendada: producto.dosisRecomendada.toString(),
+          cantidadRecomendada: producto.cantidadRecomendada.toString(),
+          cantidadUtilizada: producto.cantidad.toString(),
+          cantidadExceso: producto.cantidadExceso.toString(),
+        };
+
+        let movimiento;
+
+        if (anterior) {
+          const valoresAnteriores = {
+            tipoMovimiento: anterior.tipoMovimiento,
+            herbicidaId: anterior.herbicidaId.toString(),
+            fincaId: anterior.fincaId?.toString() ?? null,
+            loteId: anterior.loteId?.toString() ?? null,
+            aplicacionId: anterior.aplicacionId?.toString() ?? null,
+            rolEnAplicacion: anterior.rolEnAplicacion,
+            cantidad: anterior.cantidad.toString(),
+            hectareasRegistradas:
+              anterior.hectareasRegistradas?.toString() ?? null,
+            areaNetaLote: anterior.areaNetaLote?.toString() ?? null,
+            nombreOperativo: anterior.nombreOperativo,
+            observacion: anterior.observacion,
+            fechaMovimiento: anterior.fechaMovimiento.toISOString(),
+            dosisRecomendada: anterior.dosisRecomendada?.toString() ?? null,
+            cantidadRecomendada:
+              anterior.cantidadRecomendada?.toString() ?? null,
+            cantidadUtilizada: anterior.cantidadUtilizada?.toString() ?? null,
+            cantidadExceso: anterior.cantidadExceso?.toString() ?? null,
+          };
+
+          movimiento = await tx.movimientoHerbicida.update({
+            where: { id: anterior.id },
+            data: {
+              tipoMovimiento: "SALIDA",
+              herbicidaId: producto.herbicidaId,
+              fincaId,
+              loteId,
+              aplicacionId: id,
+              rolEnAplicacion: producto.rol,
+              nombreOperativo,
+              cantidad: producto.cantidad.toString(),
+              hectareasRegistradas: hectareas.toString(),
+              areaNetaLote: areaNetaLote.toString(),
+              dosisRecomendada: producto.dosisRecomendada.toString(),
+              cantidadRecomendada: producto.cantidadRecomendada.toString(),
+              cantidadUtilizada: producto.cantidad.toString(),
+              cantidadExceso: producto.cantidadExceso.toString(),
+              observacion,
+              fechaMovimiento,
+            },
+          });
+
+          await tx.rectificacionMovimientoHerbicida.create({
+            data: {
+              movimientoId: anterior.id,
+              usuarioId: responsableId,
+              valoresAnteriores,
+              valoresNuevos,
+              motivo,
+            },
+          });
+        } else {
+          movimiento = await tx.movimientoHerbicida.create({
+            data: {
+              tipoMovimiento: "SALIDA",
+              herbicidaId: producto.herbicidaId,
+              fincaId,
+              loteId,
+              aplicacionId: id,
+              rolEnAplicacion: producto.rol,
+              nombreOperativo,
+              registradoPorId: aplicacion.registradoPorId,
+              cantidad: producto.cantidad.toString(),
+              hectareasRegistradas: hectareas.toString(),
+              areaNetaLote: areaNetaLote.toString(),
+              dosisRecomendada: producto.dosisRecomendada.toString(),
+              cantidadRecomendada: producto.cantidadRecomendada.toString(),
+              cantidadUtilizada: producto.cantidad.toString(),
+              cantidadExceso: producto.cantidadExceso.toString(),
+              observacion,
+              fechaMovimiento,
+            },
+          });
+
+          await tx.rectificacionMovimientoHerbicida.create({
+            data: {
+              movimientoId: movimiento.id,
+              usuarioId: responsableId,
+              valoresAnteriores: {},
+              valoresNuevos,
+              motivo,
+            },
+          });
+        }
+
+        // 11. Sincronizar las irregularidades del movimiento actualizado.
+        await tx.notificacionHerbicida.deleteMany({
+          where: {
+            irregularidad: {
+              movimientoId: movimiento.id,
+            },
+          },
+        });
+
+        await tx.irregularidadHerbicida.deleteMany({
+          where: { movimientoId: movimiento.id },
+        });
+
+        const irregularidades = [];
+
+        if (producto.rol === "PRINCIPAL" && hectareas.gt(areaNetaLote)) {
+          irregularidades.push({
+            tipo: "SUPERFICIE",
+            valorReferencia: areaNetaLote,
+            valorRegistrado: hectareas,
+            diferencia: hectareas.minus(areaNetaLote),
+            descripcion:
+              `Se registraron ${hectareas.toString()} ha, ` +
+              `pero el área neta del lote es ${areaNetaLote.toString()} ha.`,
+          });
+        }
+
+        if (producto.cantidad.gt(producto.cantidadRecomendada)) {
+          irregularidades.push({
+            tipo: "CONSUMO",
+            valorReferencia: producto.cantidadRecomendada,
+            valorRegistrado: producto.cantidad,
+            diferencia: producto.cantidadExceso,
+            descripcion:
+              "Consumo superior a la dosis recomendada. " +
+              `Recomendado: ${producto.cantidadRecomendada.toFixed(6)} CC; ` +
+              `utilizado: ${producto.cantidad.toFixed(6)} CC.`,
+          });
+        }
+
+        for (const irregularidad of irregularidades) {
+          const creada = await tx.irregularidadHerbicida.create({
+            data: {
+              movimientoId: movimiento.id,
+              tipo: irregularidad.tipo,
+              valorReferencia: irregularidad.valorReferencia.toString(),
+              valorRegistrado: irregularidad.valorRegistrado.toString(),
+              diferencia: irregularidad.diferencia.toString(),
+              descripcion: irregularidad.descripcion,
+            },
+          });
+
+          await tx.notificacionHerbicida.create({
+            data: {
+              irregularidadId: creada.id,
+              titulo:
+                irregularidad.tipo === "CONSUMO"
+                  ? "Consumo de herbicida superior al recomendado"
+                  : "Área aplicada superior al área neta del lote",
+              mensaje:
+                `${irregularidad.descripcion} ` +
+                `Herbicida: ${producto.herbicida.nombre}. ` +
+                `Finca: ${finca.nombre}. ` +
+                `Lote: ${lote.nombre}. ` +
+                `Operativo: ${nombreOperativo}. ` +
+                `Aplicación: ${id.toString()}.`,
+            },
+          });
+        }
+
+        movimientosResultado.push({
+          ...prepararRespuesta(movimiento, producto.stockFinal),
+          irregularidades: irregularidades.map((item) => ({
+            tipo: item.tipo,
+            descripcion: item.descripcion,
+          })),
+        });
+      }
+
+      // 12. Los movimientos que ya no forman parte de la aplicación
+      // se conservan en el historial, pero dejan de afectar el stock.
+      // Se transforman en un registro neutro AJUSTE de cantidad cero.
+      const movimientosRetirados = movimientosDisponibles.filter(
+        (movimiento) => !movimientosUsados.has(movimiento.id.toString()),
+      );
+
+      for (const anterior of movimientosRetirados) {
+        const valoresAnteriores = {
+          tipoMovimiento: anterior.tipoMovimiento,
+          herbicidaId: anterior.herbicidaId.toString(),
+          fincaId: anterior.fincaId?.toString() ?? null,
+          loteId: anterior.loteId?.toString() ?? null,
+          aplicacionId: anterior.aplicacionId?.toString() ?? null,
+          rolEnAplicacion: anterior.rolEnAplicacion,
+          cantidad: anterior.cantidad.toString(),
+          hectareasRegistradas:
+            anterior.hectareasRegistradas?.toString() ?? null,
+          nombreOperativo: anterior.nombreOperativo,
+          observacion: anterior.observacion,
+          fechaMovimiento: anterior.fechaMovimiento.toISOString(),
+        };
+
+        await tx.notificacionHerbicida.deleteMany({
+          where: {
+            irregularidad: {
+              movimientoId: anterior.id,
+            },
+          },
+        });
+
+        await tx.irregularidadHerbicida.deleteMany({
+          where: { movimientoId: anterior.id },
+        });
+
+        await tx.movimientoHerbicida.update({
+          where: { id: anterior.id },
+          data: {
+            tipoMovimiento: "AJUSTE",
+            cantidad: "0",
+            aplicacionId: null,
+            rolEnAplicacion: null,
+            loteId: null,
+            nombreOperativo: null,
+            hectareasRegistradas: null,
+            areaNetaLote: null,
+            dosisRecomendada: null,
+            cantidadRecomendada: null,
+            cantidadUtilizada: null,
+            cantidadExceso: null,
+            observacion:
+              `Movimiento retirado de la aplicación ${id.toString()} mediante rectificación. ` +
+              `Motivo: ${motivo}`,
+          },
+        });
+
+        await tx.rectificacionMovimientoHerbicida.create({
+          data: {
+            movimientoId: anterior.id,
+            usuarioId: responsableId,
+            valoresAnteriores,
+            valoresNuevos: {
+              tipoMovimiento: "AJUSTE",
+              cantidad: "0",
+              aplicacionId: null,
+              retiradoDeAplicacion: id.toString(),
+            },
+            motivo,
+          },
+        });
+      }
+
+      return {
+        aplicacion: aplicacionActualizada,
+        movimientos: movimientosResultado,
+        mensaje: "Aplicación rectificada correctamente.",
+      };
+    },
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+      maxWait: 10000,
+      timeout: 30000,
+    },
+  );
 }

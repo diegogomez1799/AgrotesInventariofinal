@@ -79,6 +79,10 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
 
   const [cantidad, setCantidad] = useState("");
   const [fechaMovimiento, setFechaMovimiento] = useState(fechaLocalAhora());
+  const [herbicidasComplementarios, setHerbicidasComplementarios] = useState(
+    [],
+  );
+
   const [observacion, setObservacion] = useState("");
 
   const [nombreOperativo, setNombreOperativo] = useState("");
@@ -270,11 +274,45 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
   }, [fincaId, esSalida]);
 
   // =====================================================
+  // HERBICIDAS COMPLEMENTARIOS
+  // =====================================================
+
+  function agregarHerbicidaComplementario() {
+    setHerbicidasComplementarios((actuales) => [
+      ...actuales,
+      {
+        herbicidaId: "",
+        cantidad: "",
+      },
+    ]);
+  }
+
+  function actualizarHerbicidaComplementario(index, campo, valor) {
+    setHerbicidasComplementarios((actuales) =>
+      actuales.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              [campo]: valor,
+            }
+          : item,
+      ),
+    );
+  }
+
+  function eliminarHerbicidaComplementario(index) {
+    setHerbicidasComplementarios((actuales) =>
+      actuales.filter((_, i) => i !== index),
+    );
+  }
+
+  // =====================================================
   // CAMBIAR TIPO DE MOVIMIENTO
   // =====================================================
 
   function cambiarTipo(nuevoTipo) {
     setTipoMovimiento(nuevoTipo);
+    setHerbicidasComplementarios([]);
 
     setError("");
     setExito("");
@@ -466,6 +504,50 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
 
         return;
       }
+
+      // Validar herbicidas complementarios.
+      for (let i = 0; i < herbicidasComplementarios.length; i++) {
+        const complementario = herbicidasComplementarios[i];
+
+        if (!complementario.herbicidaId) {
+          setError(`Selecciona el herbicida complementario número ${i + 1}.`);
+          return;
+        }
+
+        // Evitar que el complementario sea igual al herbicida principal
+        if (String(complementario.herbicidaId) === String(herbicidaId)) {
+          setError(
+            `El herbicida complementario número ${i + 1} no puede ser igual al principal.`,
+          );
+          return;
+        }
+
+        // Evitar que se repita un herbicida complementario
+        const estaDuplicado = herbicidasComplementarios.some(
+          (otro, otroIndex) =>
+            otroIndex !== i &&
+            String(otro.herbicidaId) === String(complementario.herbicidaId),
+        );
+
+        if (estaDuplicado) {
+          setError(
+            `El herbicida complementario número ${i + 1} está repetido.`,
+          );
+          return;
+        }
+
+        // Validar cantidad
+        if (
+          complementario.cantidad === "" ||
+          !Number.isFinite(Number(complementario.cantidad)) ||
+          Number(complementario.cantidad) <= 0
+        ) {
+          setError(
+            `La cantidad del herbicida complementario número ${i + 1} debe ser mayor que cero.`,
+          );
+          return;
+        }
+      }
     }
 
     setGuardando(true);
@@ -479,36 +561,63 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
         );
       }
 
-      const datos = {
-        tipoMovimiento: esAlmacenista ? "SALIDA" : tipoMovimiento,
-        herbicidaId,
-        fincaId,
-        cantidad,
-        fechaMovimiento,
-        observacion: observacion.trim() || null,
-      };
+      let registroCreado;
+      let irregularidades = [];
 
       if (esSalida) {
-        datos.loteId = loteId;
-        datos.nombreOperativo = nombreOperativo.trim();
-        datos.hectareasRegistradas = hectareasRegistradas;
+        const datosAplicacion = {
+          fincaId,
+          loteId,
+          nombreOperativo: nombreOperativo.trim(),
+          hectareasRegistradas,
+          fechaMovimiento,
+          observacion: observacion.trim() || null,
+
+          herbicidaPrincipal: {
+            herbicidaId,
+            cantidad,
+          },
+
+          herbicidasComplementarios: herbicidasComplementarios.map((item) => ({
+            herbicidaId: item.herbicidaId,
+            cantidad: item.cantidad,
+          })),
+        };
+
+        const resultado = await peticion("/aplicaciones", token, {
+          method: "POST",
+          body: JSON.stringify(datosAplicacion),
+        });
+
+        registroCreado = resultado.datos ?? resultado;
+
+        irregularidades = (registroCreado.movimientos ?? []).flatMap(
+          (movimiento) => movimiento.irregularidades ?? [],
+        );
+
+        setExito("La aplicación de herbicidas se registró correctamente.");
+      } else {
+        const datosMovimiento = {
+          tipoMovimiento,
+          herbicidaId,
+          fincaId,
+          cantidad,
+          fechaMovimiento,
+          observacion: observacion.trim() || null,
+        };
+
+        const resultado = await peticion("/movimientos", token, {
+          method: "POST",
+          body: JSON.stringify(datosMovimiento),
+        });
+
+        registroCreado = resultado.datos ?? resultado;
+
+        irregularidades =
+          registroCreado.irregularidades ?? resultado.irregularidades ?? [];
+
+        setExito("La entrada se registró correctamente.");
       }
-
-      const resultado = await peticion("/movimientos", token, {
-        method: "POST",
-        body: JSON.stringify(datos),
-      });
-
-      const movimientoCreado = resultado.datos ?? resultado;
-
-      setExito(
-        (esAlmacenista ? "SALIDA" : tipoMovimiento) === "ENTRADA"
-          ? "La entrada se registró correctamente."
-          : "La salida se registró correctamente.",
-      );
-
-      const irregularidades =
-        movimientoCreado.irregularidades ?? resultado.irregularidades ?? [];
 
       setAdvertencias(Array.isArray(irregularidades) ? irregularidades : []);
 
@@ -520,10 +629,11 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
         setLoteId("");
         setNombreOperativo("");
         setHectareasRegistradas("");
+        setHerbicidasComplementarios([]);
       }
 
       if (onSuccess) {
-        await onSuccess(movimientoCreado);
+        await onSuccess(registroCreado);
       }
     } catch (errorGuardado) {
       setError(
@@ -664,6 +774,99 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
               <small>No hay herbicidas disponibles en el catálogo.</small>
             )}
           </div>
+          {/* HERBICIDAS COMPLEMENTARIOS */}
+          {esSalida && (
+            <div className="form-movimiento-campo campo-completo">
+              <div className="form-complementarios-header">
+                <div>
+                  <label>Herbicidas complementarios</label>
+                  <small>
+                    Agrega otros productos que se utilizarán en esta misma
+                    aplicación.
+                  </small>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={agregarHerbicidaComplementario}
+                  disabled={guardando}
+                >
+                  + Agregar herbicida
+                </button>
+              </div>
+
+              {herbicidasComplementarios.map((item, index) => (
+                <div className="form-complementario-item" key={index}>
+                  <div className="form-movimiento-campo">
+                    <label>Herbicida complementario *</label>
+
+                    <select
+                      value={item.herbicidaId}
+                      onChange={(event) =>
+                        actualizarHerbicidaComplementario(
+                          index,
+                          "herbicidaId",
+                          event.target.value,
+                        )
+                      }
+                      disabled={guardando}
+                    >
+                      <option value="">Selecciona un herbicida</option>
+
+                      {herbicidas
+                        .filter(
+                          (herbicida) =>
+                            String(herbicida.id) !== String(herbicidaId) &&
+                            !herbicidasComplementarios.some(
+                              (otro, otroIndex) =>
+                                otroIndex !== index &&
+                                String(otro.herbicidaId) ===
+                                  String(herbicida.id),
+                            ),
+                        )
+                        .map((herbicida) => (
+                          <option
+                            key={String(herbicida.id)}
+                            value={String(herbicida.id)}
+                          >
+                            {herbicida.nombre}
+                            {herbicida.codigo ? ` · ${herbicida.codigo}` : ""}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  <div className="form-movimiento-campo">
+                    <label>Cantidad a aplicar (CC) *</label>
+
+                    <input
+                      type="number"
+                      min="0.000001"
+                      step="any"
+                      value={item.cantidad}
+                      onChange={(event) =>
+                        actualizarHerbicidaComplementario(
+                          index,
+                          "cantidad",
+                          event.target.value,
+                        )
+                      }
+                      placeholder="Ej. 1500"
+                      disabled={guardando}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => eliminarHerbicidaComplementario(index)}
+                    disabled={guardando}
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* FINCA */}
           <div className="form-movimiento-campo">
@@ -777,9 +980,8 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
                     ) : (
                       <p>
                         La solicitud se habilita cuando el lote haya agotado el
-                        100% de su superficie. Aún quedan {formatearNumero(
-                          hectareasDisponibles,
-                        )} ha disponibles.
+                        100% de su superficie. Aún quedan{" "}
+                        {formatearNumero(hectareasDisponibles)} ha disponibles.
                       </p>
                     )}
                   </div>

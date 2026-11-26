@@ -25,6 +25,8 @@ import {
   obtenerOpcionesMovimientos,
   obtenerExistencias,
   crearMovimiento,
+  crearAplicacionHerbicidas,
+  editarAplicacionHerbicidas,
   obtenerNotificaciones,
   marcarNotificacionLeida,
   obtenerIrregularidades,
@@ -136,6 +138,14 @@ router.patch("/catalogo/:id", soloSuperadmin, editarHerbicida);
 // MOVIMIENTOS Y EXISTENCIAS
 router.get("/movimientos", obtenerMovimientos);
 
+// Registrar aplicaciones con varios herbicidas.
+// Solo SUPERADMIN y ALMACENISTA pueden registrar aplicaciones.
+router.post(
+  "/aplicaciones",
+  requireRolHerbicida("SUPERADMIN", "ALMACENISTA"),
+  crearAplicacionHerbicidas,
+);
+
 // Registrar movimientos.
 // ADMINISTRADOR no puede registrar movimientos.
 router.post(
@@ -147,6 +157,10 @@ router.post(
 // Editar movimientos existentes.
 // Exclusivo para SUPERADMIN.
 router.patch("/movimientos/:id", soloSuperadmin, editarMovimiento);
+
+// Rectificar una aplicación completa, incluidos sus herbicidas.
+// Rectificación completa de aplicaciones.
+router.patch("/aplicaciones/:id", soloSuperadmin, editarAplicacionHerbicidas);
 
 router.get("/movimientos/opciones", obtenerOpcionesMovimientos);
 router.get("/existencias", obtenerExistencias);
