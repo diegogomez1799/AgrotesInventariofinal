@@ -1316,6 +1316,8 @@ export async function registrarAplicacionHerbicidas(datos, usuarioId, usuario) {
       const movimientosCreados = [];
 
       for (const producto of productosPreparados) {
+        const hectareasDelMovimiento =
+          producto.rol === "PRINCIPAL" ? hectareas.toString() : "0";
         const movimiento = await tx.movimientoHerbicida.create({
           data: {
             tipoMovimiento: "SALIDA",
@@ -1332,10 +1334,9 @@ export async function registrarAplicacionHerbicidas(datos, usuarioId, usuario) {
 
             cantidad: producto.cantidad.toString(),
 
-            // Todos conservan la superficie de la aplicación
-            // para consulta y trazabilidad.
-            // El cálculo de capacidad solo contará PRINCIPAL.
-            hectareasRegistradas: hectareas.toString(),
+            // Solo el herbicida principal registra la superficie.
+            // Los complementarios guardan cero para no duplicar hectáreas.
+            hectareasRegistradas: hectareasDelMovimiento,
             areaNetaLote: areaNetaLote.toString(),
 
             dosisRecomendada: producto.dosisRecomendada.toString(),
@@ -2262,6 +2263,8 @@ export async function editarAplicacionHerbicidas(
 
       // 10. Actualizar o crear los movimientos definitivos.
       for (const producto of productosPreparados) {
+        const hectareasDelMovimiento =
+          producto.rol === "PRINCIPAL" ? hectareas.toString() : "0";
         const anterior = movimientosAsignados.get(producto);
 
         const valoresNuevos = {
@@ -2272,7 +2275,7 @@ export async function editarAplicacionHerbicidas(
           aplicacionId: id.toString(),
           rolEnAplicacion: producto.rol,
           cantidad: producto.cantidad.toString(),
-          hectareasRegistradas: hectareas.toString(),
+          hectareasRegistradas: hectareasDelMovimiento,
           areaNetaLote: areaNetaLote.toString(),
           nombreOperativo,
           observacion,
@@ -2318,7 +2321,7 @@ export async function editarAplicacionHerbicidas(
               rolEnAplicacion: producto.rol,
               nombreOperativo,
               cantidad: producto.cantidad.toString(),
-              hectareasRegistradas: hectareas.toString(),
+              hectareasRegistradas: hectareasDelMovimiento,
               areaNetaLote: areaNetaLote.toString(),
               dosisRecomendada: producto.dosisRecomendada.toString(),
               cantidadRecomendada: producto.cantidadRecomendada.toString(),
@@ -2350,7 +2353,7 @@ export async function editarAplicacionHerbicidas(
               nombreOperativo,
               registradoPorId: aplicacion.registradoPorId,
               cantidad: producto.cantidad.toString(),
-              hectareasRegistradas: hectareas.toString(),
+              hectareasRegistradas: hectareasDelMovimiento,
               areaNetaLote: areaNetaLote.toString(),
               dosisRecomendada: producto.dosisRecomendada.toString(),
               cantidadRecomendada: producto.cantidadRecomendada.toString(),

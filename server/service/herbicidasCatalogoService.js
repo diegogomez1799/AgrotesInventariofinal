@@ -275,6 +275,7 @@ export async function listarLotes(fincaIdSolicitada, usuario) {
             fechaMovimiento: {
               gte: lote.fechaInicioCiclo,
             },
+            OR: [{ aplicacionId: null }, { rolEnAplicacion: "PRINCIPAL" }],
           })),
         },
         _sum: {
@@ -397,10 +398,6 @@ export async function actualizarLote(id, datos) {
 
   if (datos.nombre !== undefined) {
     data.nombre = validarNombre(datos.nombre);
-  }
-
-  if (datos.areaNeta !== undefined) {
-    data.areaNeta = validarDecimal(datos.areaNeta, "El área neta");
   }
 
   if (datos.areaBruta !== undefined) {
