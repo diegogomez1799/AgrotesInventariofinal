@@ -1063,3 +1063,154 @@
     transition: none;
   }
 }
+
+/* =====================================================
+   HERBICIDAS COMPLEMENTARIOS
+   ===================================================== */
+
+.form-movimiento .form-complementarios-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  border: 1px solid #dce8dc;
+  border-radius: 12px;
+  background: #f5f8f3;
+}
+
+.form-movimiento .form-complementarios-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-movimiento .form-complementarios-header label {
+  color: #174d35;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.form-movimiento .form-complementarios-header small {
+  color: #718073;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.form-movimiento .form-complementarios-header button {
+  flex-shrink: 0;
+  min-height: 39px;
+  padding: 0 15px;
+  border: 1px solid #174d35;
+  border-radius: 8px;
+  color: #fff;
+  background: #174d35;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.form-movimiento .form-complementarios-header button:hover {
+  background: #246442;
+}
+
+.form-movimiento .form-complementarios-header button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Tarjeta individual de cada herbicida */
+
+.form-movimiento .form-complementario-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(160px, 0.8fr) auto;
+  align-items: end;
+  gap: 15px;
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid #e0e8df;
+  border-radius: 11px;
+  background: #fff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.form-movimiento .form-complementario-item:hover {
+  border-color: #b9d1bd;
+  box-shadow: 0 3px 12px rgb(23 77 53 / 5%);
+}
+
+/* Campos internos */
+
+.form-movimiento .form-complementario-item .form-movimiento-campo {
+  gap: 8px;
+}
+
+.form-movimiento .form-complementario-item label {
+  color: #34443a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.form-movimiento .form-complementario-item select,
+.form-movimiento .form-complementario-item input {
+  min-height: 43px;
+  border: 1px solid #dce5dc;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Botón eliminar */
+
+.form-movimiento .form-complementario-item > button {
+  min-height: 43px;
+  padding: 0 14px;
+  border: 1px solid #efd0cc;
+  border-radius: 8px;
+  color: #a33c32;
+  background: #fff7f5;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.form-movimiento .form-complementario-item > button:hover {
+  border-color: #d99a92;
+  background: #ffefec;
+}
+
+.form-movimiento .form-complementario-item > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 700px) {
+  .form-movimiento .form-complementarios-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .form-movimiento .form-complementarios-header button {
+    width: 100%;
+  }
+
+  .form-movimiento .form-complementario-item {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .form-movimiento .form-complementario-item > button {
+    width: 100%;
+  }
+}

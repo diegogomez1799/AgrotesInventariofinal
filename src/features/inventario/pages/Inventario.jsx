@@ -70,6 +70,7 @@ function Inventario() {
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
 
   const [confirmarReinicio, setConfirmarReinicio] = useState(false);
+  const [confirmarExportacionPDF, setConfirmarExportacionPDF] = useState(false);
 
   const [scannerAbierto, setScannerAbierto] = useState(false);
 
@@ -199,7 +200,7 @@ function Inventario() {
   =========================================
   */
 
-  async function exportarPDF() {
+  function exportarPDF() {
     if (!almacen) {
       mostrarToast(
         "Debe seleccionar una finca antes de exportar el inventario.",
@@ -224,6 +225,12 @@ function Inventario() {
       return;
     }
 
+    setConfirmarExportacionPDF(true);
+  }
+
+  async function confirmarExportacionInventarioPDF() {
+    setConfirmarExportacionPDF(false);
+
     const ahora = new Date();
 
     const horaFinal = `${String(ahora.getHours()).padStart(2, "0")}:${String(
@@ -240,24 +247,29 @@ function Inventario() {
       horaFinal,
     );
 
-    mostrarToast("Inventario exportado y guardado correctamente.", "success");
+    // Reiniciar cantidades y eliminar la sesión del inventario
+    await reiniciarInventario();
+    await eliminarSesion(almacen);
 
-    /*
-    =========================================
-    LIMPIAR FIRMAS DESPUÉS DEL PDF
-    =========================================
+    // Limpiar datos de la sesión
+    localStorage.removeItem("almacenActivo");
+    localStorage.removeItem("sesionInventarioId");
+    localStorage.removeItem("sesionInventarioAlmacen");
+    localStorage.removeItem("almacenInventarioExcel");
 
-    Esto sigue siendo intencional:
-    una vez generado el PDF, las firmas
-    utilizadas para ese PDF no deben quedar
-    disponibles para reutilizarse.
-    */
-
+    // Restablecer estados de React
+    setSesionInventario(null);
+    setHoraInicio(null);
+    setAlmacenConfirmado(false);
+    setAlmacen("");
     setFirmasGuardadas(null);
-
     setMostrarFirmas(false);
-  }
 
+    mostrarToast(
+      "PDF generado correctamente. Inventario reiniciado.",
+      "success",
+    );
+  }
   /*
   =========================================
   EXPORTAR EXCEL
@@ -979,6 +991,19 @@ function Inventario() {
           textoBoton="Reiniciar"
           cerrar={() => setConfirmarReinicio(false)}
           confirmar={confirmarReinicioInventario}
+        />
+
+        {/* =========================
+    CONFIRMACIÓN EXPORTAR PDF
+========================= */}
+
+        <ConfirmDialog
+          abierto={confirmarExportacionPDF}
+          titulo="¿Generar PDF y finalizar inventario?"
+          mensaje="Al generar el PDF, el inventario actual se cerrará automáticamente y se reiniciarán todas las cantidades, asegúrese de que toda la información esté correcta antes de continuar."
+          textoBoton="Generar PDF"
+          cerrar={() => setConfirmarExportacionPDF(false)}
+          confirmar={confirmarExportacionInventarioPDF}
         />
 
         {/* =========================
