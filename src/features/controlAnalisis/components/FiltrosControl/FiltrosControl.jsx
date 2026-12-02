@@ -1,14 +1,3 @@
-// ============================================================
-// FiltrosControl.jsx
-// ============================================================
-//
-// FILTROS PRINCIPALES DEL MÓDULO CONTROL Y ANÁLISIS
-//
-// Los cambios se notifican inmediatamente al padre.
-// No existe botón "Consultar".
-//
-// ============================================================
-
 import "./FiltrosControl.css";
 
 export default function FiltrosControl({
@@ -23,26 +12,17 @@ export default function FiltrosControl({
   onTrazabilidad,
   cargando,
 }) {
-  // ==========================================================
   // AÑOS DISPONIBLES
-  // ==========================================================
-
   const aniosDisponibles = [
     ...new Set(periodos.map((periodo) => String(periodo.anio))),
   ].sort((a, b) => Number(b) - Number(a));
 
-  // ==========================================================
   // MESES DEL AÑO SELECCIONADO
-  // ==========================================================
-
   const mesesDisponibles = periodos
     .filter((periodo) => String(periodo.anio) === String(anio))
     .sort((a, b) => b.mes - a.mes);
 
-  // ==========================================================
   // NOMBRE DEL MES
-  // ==========================================================
-
   function obtenerNombreMes(numeroMes) {
     return new Date(2000, Number(numeroMes) - 1, 1).toLocaleString("es-CO", {
       month: "long",
@@ -52,21 +32,40 @@ export default function FiltrosControl({
   return (
     <section className="filtros-control">
       <div className="filtros-control__header">
-        <div>
+        <div className="filtros-control__heading">
+          <span className="filtros-control__eyebrow">
+            CONFIGURACIÓN DEL ANÁLISIS
+          </span>
+
           <h2 className="filtros-control__title">Filtros de consulta</h2>
 
           <p className="filtros-control__description">
-            Modifica los filtros para actualizar automáticamente el análisis.
+            Selecciona los criterios para actualizar la información del
+            análisis.
           </p>
+        </div>
+
+        <div
+          className={`filtros-control__status ${
+            cargando
+              ? "filtros-control__status--loading"
+              : "filtros-control__status--success"
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="filtros-control__status-dot" />
+          <span>
+            {cargando ? "Actualizando datos..." : "Datos actualizados"}
+          </span>
         </div>
       </div>
 
-      <div className="filtros-control__grid">
-        {/* ==================================================
-            BODEGA
-        ================================================== */}
+      <div className="filtros-control__divider" />
 
-        <div className="filtros-control__field">
+      <div className="filtros-control__grid">
+        {/* BODEGA */}
+        <div className="filtros-control__field filtros-control__field--bodega">
           <label htmlFor="control-bodega" className="filtros-control__label">
             Bodega
           </label>
@@ -88,10 +87,7 @@ export default function FiltrosControl({
           </select>
         </div>
 
-        {/* ==================================================
-            AÑO
-        ================================================== */}
-
+        {/* AÑO */}
         <div className="filtros-control__field">
           <label htmlFor="control-anio" className="filtros-control__label">
             Año
@@ -114,10 +110,7 @@ export default function FiltrosControl({
           </select>
         </div>
 
-        {/* ==================================================
-            MES
-        ================================================== */}
-
+        {/* MES */}
         <div className="filtros-control__field">
           <label htmlFor="control-mes" className="filtros-control__label">
             Mes
@@ -143,12 +136,9 @@ export default function FiltrosControl({
           </select>
         </div>
 
-        {/* ==================================================
-            TRAZABILIDAD DE PRODUCTO
-        ================================================== */}
-
+        {/* TRAZABILIDAD */}
         <div className="filtros-control__action">
-          <label className="filtros-control__label">Consulta</label>
+          <label className="filtros-control__label">Consulta adicional</label>
 
           <button
             type="button"
@@ -164,15 +154,14 @@ export default function FiltrosControl({
             </span>
 
             <span>Trazabilidad de producto</span>
+
+            <span
+              className="filtros-control__trazabilidad-arrow"
+              aria-hidden="true"
+            >
+              →
+            </span>
           </button>
-        </div>
-
-        {/* ==================================================
-            ESTADO
-        ================================================== */}
-
-        <div className="filtros-control__status">
-          {cargando ? "Actualizando..." : "Datos actualizados"}
         </div>
       </div>
     </section>

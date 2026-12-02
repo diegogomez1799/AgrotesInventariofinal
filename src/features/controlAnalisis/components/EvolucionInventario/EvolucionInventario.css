@@ -1,150 +1,298 @@
 /* ============================================================
-   EVOLUCIÓN DEL INVENTARIO
-   ============================================================ */
+   EVOLUCIÓN DEL INVENTARIO · SISTEMA VISUAL AGROTES
+   Alineado con RankingProductos y RankingDiferencias
+============================================================ */
 
 .evolucion-inventario {
-  display: flex;
-  flex-direction: column;
+  --ei-green: #287a48;
+  --ei-green-dark: #193d2b;
+  --ei-green-soft: #cfe5d5;
+  --ei-earth: #a97842;
+  --ei-earth-soft: #ead9c2;
+  --ei-ink: #203329;
+  --ei-muted: #718176;
+  --ei-line: rgba(71, 105, 79, 0.16);
+
   width: 100%;
-  height: 100%;
-  min-height: 0;
-  padding: var(--spacing-lg);
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 430px;
+  padding: clamp(18px, 2vw, 26px);
+  background:
+    radial-gradient(ellipse at 5% 0%, rgba(207, 229, 213, 0.48), transparent 38%),
+    radial-gradient(ellipse at 100% 100%, rgba(234, 217, 194, 0.34), transparent 36%),
+    linear-gradient(125deg, #fffefa 0%, #f7faf6 58%, #fffaf3 100%);
+  border: 1px solid rgba(91, 125, 96, 0.2);
+  border-radius: 18px;
+  box-shadow:
+    0 14px 34px rgba(32, 65, 42, 0.09),
+    0 3px 9px rgba(32, 65, 42, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   box-sizing: border-box;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ============================================================
-   CABECERA
-   ============================================================ */
+.evolucion-inventario * {
+  box-sizing: border-box;
+}
+
+/* HEADER: misma jerarquía visual de los rankings */
 
 .evolucion-inventario__header {
-  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--ei-line);
+}
+
+.evolucion-inventario__header > div {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .evolucion-inventario__eyebrow {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  color: var(--ei-green);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.evolucion-inventario__eyebrow::before {
+  content: "";
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--ei-green), #8ab99a);
 }
 
 .evolucion-inventario__title {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.25;
-  font-weight: 700;
-  color: var(--text-primary);
+  margin: 0 0 6px;
+  color: var(--ei-ink);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .evolucion-inventario__description {
-  margin: 8px 0 0;
-  font-size: 13px;
+  max-width: 100%;
+  margin: 0;
+  color: var(--ei-muted);
+  font-size: 12px;
   line-height: 1.5;
-  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
-/* ============================================================
-   CONTENEDOR DE LA GRÁFICA
-   ============================================================ */
+/* GRÁFICA */
 
 .evolucion-inventario__chart {
+  position: relative;
   flex: 1 1 auto;
   width: 100%;
-  min-height: 0;
-  margin-top: var(--spacing-md);
-  position: relative;
+  min-width: 0;
+  min-height: 335px;
+  margin-top: 5px;
   box-sizing: border-box;
 }
 
-/* ============================================================
-   CARGANDO
-   ============================================================ */
+.evolucion-inventario__chart .recharts-responsive-container {
+  min-width: 0;
+}
+
+.evolucion-inventario__chart .recharts-cartesian-grid-horizontal line {
+  stroke: rgba(71, 105, 79, 0.16);
+  stroke-dasharray: 2 5;
+}
+
+.evolucion-inventario__chart .recharts-cartesian-grid-vertical line {
+  stroke: rgba(71, 105, 79, 0.07);
+  stroke-dasharray: 2 6;
+}
+
+.evolucion-inventario__chart .recharts-cartesian-axis-line,
+.evolucion-inventario__chart .recharts-cartesian-axis-tick-line {
+  stroke: transparent;
+}
+
+.evolucion-inventario__chart .recharts-text {
+  fill: #718176;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 10px;
+}
+
+.evolucion-inventario__chart .recharts-legend-wrapper {
+  padding-bottom: 8px;
+}
+
+.evolucion-inventario__chart .recharts-legend-item {
+  margin-left: 14px !important;
+}
+
+.evolucion-inventario__chart .recharts-legend-item-text {
+  color: #53675a !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.evolucion-inventario__chart .recharts-line-curve {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.evolucion-inventario__chart .recharts-line-dots circle {
+  filter: drop-shadow(0 2px 3px rgba(32, 65, 42, 0.16));
+}
+
+/* CARGANDO */
 
 .evolucion-inventario__loading {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-/* ============================================================
-   SIN DATOS
-   ============================================================ */
-
-.evolucion-inventario__empty {
   width: 100%;
   height: 100%;
-  min-height: 0;
+  min-height: 335px;
+  color: var(--ei-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* SIN DATOS */
+
+.evolucion-inventario__empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-height: 335px;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--ei-muted);
 }
 
 .evolucion-inventario__empty-icon {
-  margin-bottom: 8px;
-  font-size: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(40, 122, 72, 0.13);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #edf5ee, #dcebdd);
+  color: var(--ei-green-dark);
+  font-size: 24px;
+  box-shadow: 0 4px 12px rgba(32, 65, 42, 0.06);
 }
 
 .evolucion-inventario__empty p {
   margin: 0;
-  font-size: 14px;
+  color: var(--ei-muted);
+  font-size: 12px;
 }
 
-/* ============================================================
-   TOOLTIP
-   ============================================================ */
+/* TOOLTIP: mismo tratamiento que los tooltips de los rankings */
 
 .evolucion-inventario__tooltip {
-  min-width: 180px;
-  padding: 10px 12px;
-  background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  min-width: 205px;
+  padding: 12px 13px;
+  background: linear-gradient(145deg, #fffefa, #f5f9f4);
+  border: 1px solid rgba(91, 125, 96, 0.2);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(32, 65, 42, 0.16);
+  box-sizing: border-box;
+  pointer-events: none;
 }
 
 .evolucion-inventario__tooltip-periodo {
-  margin-bottom: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-primary);
+  margin-bottom: 9px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ei-line);
+  color: var(--ei-green-dark);
+  font-size: 11px;
+  font-weight: 850;
+  text-transform: capitalize;
 }
 
 .evolucion-inventario__tooltip-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 5px;
-  font-size: 12px;
+  gap: 18px;
+  margin-top: 7px;
+  font-size: 10px;
 }
 
 .evolucion-inventario__tooltip-row span {
-  color: var(--text-secondary);
+  color: var(--ei-muted);
+  font-weight: 600;
 }
 
 .evolucion-inventario__tooltip-row strong {
-  color: var(--text-primary);
+  color: var(--ei-ink);
+  font-size: 10px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
+/* RESPONSIVE */
 
 @media (max-width: 900px) {
   .evolucion-inventario {
-    min-height: 400px;
+    min-height: 410px;
+    padding: 20px;
+  }
+
+  .evolucion-inventario__chart,
+  .evolucion-inventario__loading,
+  .evolucion-inventario__empty {
+    min-height: 310px;
+  }
+}
+
+@media (max-width: 600px) {
+  .evolucion-inventario {
+    min-height: 390px;
+    padding: 17px 14px 14px;
+    border-radius: 15px;
+  }
+
+  .evolucion-inventario__header {
+    padding-bottom: 12px;
+  }
+
+  .evolucion-inventario__title {
+    font-size: 17px;
+  }
+
+  .evolucion-inventario__description {
+    font-size: 11px;
+  }
+
+  .evolucion-inventario__chart,
+  .evolucion-inventario__loading,
+  .evolucion-inventario__empty {
+    min-height: 285px;
+  }
+
+  .evolucion-inventario__chart .recharts-legend-item {
+    margin-left: 8px !important;
+  }
+
+  .evolucion-inventario__chart .recharts-legend-item-text {
+    font-size: 9px;
   }
 }

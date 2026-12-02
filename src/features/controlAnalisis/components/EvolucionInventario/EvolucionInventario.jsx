@@ -170,20 +170,20 @@ export default function EvolucionInventario({
                 bottom: 5,
               }}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="#e5ece5" strokeDasharray="4 4" vertical={false} />
 
               <XAxis
                 dataKey="periodo"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: 11, fill: "#718176" }}
               />
 
               <YAxis
                 axisLine={false}
                 tickLine={false}
                 width={70}
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 10, fill: "#718176" }}
                 tickFormatter={formatearEjeY}
               />
 
@@ -195,7 +195,9 @@ export default function EvolucionInventario({
                 height={30}
                 iconType="line"
                 wrapperStyle={{
-                  fontSize: "12px",
+                  fontSize: "11px",
+                  color: "#53665a",
+                  paddingBottom: "4px",
                 }}
               />
 
@@ -203,10 +205,10 @@ export default function EvolucionInventario({
                 type="monotone"
                 dataKey="valorErp"
                 name="ERP"
-                stroke="#2e7d32"
+                stroke="#287a48"
                 strokeWidth={3}
-                dot={{ r: 5 }}
-                activeDot={{ r: 7 }}
+                dot={{ r: 4, strokeWidth: 2, fill: "#ffffff" }}
+                activeDot={{ r: 6, strokeWidth: 0 }}
                 connectNulls
               />
 
@@ -214,10 +216,10 @@ export default function EvolucionInventario({
                 type="monotone"
                 dataKey="valorValorizado"
                 name="Valorizado"
-                stroke="#f9a825"
+                stroke="#a97842"
                 strokeWidth={3}
-                dot={{ r: 5 }}
-                activeDot={{ r: 7 }}
+                dot={{ r: 4, strokeWidth: 2, fill: "#ffffff" }}
+                activeDot={{ r: 6, strokeWidth: 0 }}
                 connectNulls
               />
             </LineChart>

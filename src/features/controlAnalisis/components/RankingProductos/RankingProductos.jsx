@@ -10,17 +10,17 @@ import "./RankingProductos.css";
 const PRODUCTOS_POR_PAGINA = 10;
 
 const COLORES_GRAFICA = [
-  "#2e7d32",
-  "#4caf50",
-  "#81c784",
-  "#f9a825",
-  "#ffb300",
-  "#8d6e63",
-  "#29b6f6",
-  "#7e57c2",
-  "#ec407a",
-  "#26a69a",
-  "#b0bec5",
+  "url(#ranking-verde-1)",
+  "url(#ranking-verde-2)",
+  "url(#ranking-verde-3)",
+  "url(#ranking-verde-4)",
+  "url(#ranking-verde-5)",
+  "url(#ranking-tierra-1)",
+  "url(#ranking-tierra-2)",
+  "url(#ranking-tierra-3)",
+  "url(#ranking-tierra-4)",
+  "url(#ranking-arena)",
+  "url(#ranking-otros)",
 ];
 
 // ============================================================
@@ -173,6 +173,12 @@ export default function RankingProductos({
       ? Number(valorTotalInventario)
       : sumaDatos;
 
+  const productoMayorValor = datosNormalizados[0] || null;
+  const porcentajeProductoMayor =
+    totalInventario > 0 && productoMayorValor
+      ? (productoMayorValor.valor / totalInventario) * 100
+      : 0;
+
   // ==========================================================
   // PRODUCTOS DE LA PÁGINA ACTUAL
   // ==========================================================
@@ -265,6 +271,52 @@ export default function RankingProductos({
           <div className="ranking-productos__chart">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
+                <defs>
+                  <linearGradient id="ranking-verde-1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#75b887" />
+                    <stop offset="100%" stopColor="#287a48" />
+                  </linearGradient>
+                  <linearGradient id="ranking-verde-2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#4f9b68" />
+                    <stop offset="100%" stopColor="#193d2b" />
+                  </linearGradient>
+                  <linearGradient id="ranking-verde-3" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#a4c9a9" />
+                    <stop offset="100%" stopColor="#5d946a" />
+                  </linearGradient>
+                  <linearGradient id="ranking-verde-4" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#8bb99a" />
+                    <stop offset="100%" stopColor="#3f7955" />
+                  </linearGradient>
+                  <linearGradient id="ranking-verde-5" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#c2dbc5" />
+                    <stop offset="100%" stopColor="#79a987" />
+                  </linearGradient>
+                  <linearGradient id="ranking-tierra-1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#d5b184" />
+                    <stop offset="100%" stopColor="#a97842" />
+                  </linearGradient>
+                  <linearGradient id="ranking-tierra-2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#e2c49d" />
+                    <stop offset="100%" stopColor="#b88752" />
+                  </linearGradient>
+                  <linearGradient id="ranking-tierra-3" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#bd956b" />
+                    <stop offset="100%" stopColor="#89613c" />
+                  </linearGradient>
+                  <linearGradient id="ranking-tierra-4" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#ead9c2" />
+                    <stop offset="100%" stopColor="#c7a77f" />
+                  </linearGradient>
+                  <linearGradient id="ranking-arena" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#f0e5d5" />
+                    <stop offset="100%" stopColor="#d7c2a5" />
+                  </linearGradient>
+                  <linearGradient id="ranking-otros" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#dce5dc" />
+                    <stop offset="100%" stopColor="#aab9ad" />
+                  </linearGradient>
+                </defs>
                 <Pie
                   data={datosGrafica}
                   dataKey="valor"
@@ -320,9 +372,18 @@ export default function RankingProductos({
                 <span
                   className="ranking-productos__legend-dot"
                   style={{
-                    background: item.esOtros
-                      ? COLORES_GRAFICA[COLORES_GRAFICA.length - 1]
-                      : COLORES_GRAFICA[index % (COLORES_GRAFICA.length - 1)],
+                    background: [
+                      "linear-gradient(135deg, #75b887, #287a48)",
+                      "linear-gradient(135deg, #4f9b68, #193d2b)",
+                      "linear-gradient(135deg, #a4c9a9, #5d946a)",
+                      "linear-gradient(135deg, #8bb99a, #3f7955)",
+                      "linear-gradient(135deg, #c2dbc5, #79a987)",
+                      "linear-gradient(135deg, #d5b184, #a97842)",
+                      "linear-gradient(135deg, #e2c49d, #b88752)",
+                      "linear-gradient(135deg, #bd956b, #89613c)",
+                      "linear-gradient(135deg, #ead9c2, #c7a77f)",
+                      "linear-gradient(135deg, #f0e5d5, #d7c2a5)",
+                    ][item.esOtros ? 9 : index % 10],
                   }}
                 />
 
@@ -334,6 +395,37 @@ export default function RankingProductos({
                 </span>
               </div>
             ))}
+          </div>
+
+          {/* LECTURA RÁPIDA DEL INVENTARIO */}
+
+          <div className="ranking-productos__insights">
+            <div className="ranking-productos__insight ranking-productos__insight--green">
+              <span className="ranking-productos__insight-label">
+                PRODUCTO DE MAYOR VALOR
+              </span>
+              <strong className="ranking-productos__insight-value">
+                {formatearPorcentaje(porcentajeProductoMayor)}
+              </strong>
+              <span
+                className="ranking-productos__insight-description"
+                title={productoMayorValor?.nombre || ""}
+              >
+                {productoMayorValor?.nombre || "Sin información"}
+              </span>
+            </div>
+
+            <div className="ranking-productos__insight ranking-productos__insight--earth">
+              <span className="ranking-productos__insight-label">
+                RESTO DEL INVENTARIO
+              </span>
+              <strong className="ranking-productos__insight-value">
+                {formatearPorcentaje(porcentajeOtros)}
+              </strong>
+              <span className="ranking-productos__insight-description">
+                Valor no representado por los productos de esta página
+              </span>
+            </div>
           </div>
         </div>
 

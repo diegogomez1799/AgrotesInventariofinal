@@ -1,119 +1,180 @@
 /* ============================================================
-   FiltrosControl.css
+   FILTROS DE CONTROL Y ANÁLISIS
+   Diseño administrativo AGROTES
    ============================================================ */
 
 .filtros-control {
+  --fc-green: #237a45;
+  --fc-green-dark: #195d35;
+  --fc-green-soft: #edf6f0;
+  --fc-text: #26352d;
+  --fc-muted: #7b8980;
+  --fc-border: #e5ebe6;
+  --fc-background: #ffffff;
+
   width: 100%;
-  padding: var(--spacing-lg);
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  padding: 25px 27px;
+  background: var(--fc-background);
+  border: 1px solid var(--fc-border);
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(28, 58, 39, 0.045);
 }
 
+/* ============================================================
+   ENCABEZADO
+   ============================================================ */
+
 .filtros-control__header {
-  margin-bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.filtros-control__heading {
+  min-width: 0;
+}
+
+.filtros-control__eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--fc-green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
 }
 
 .filtros-control__title {
-  margin: 0 0 var(--spacing-xs);
-  color: var(--text-primary);
-  font-size: 20px;
-  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--fc-text);
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
 }
 
 .filtros-control__description {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: 14px;
+  color: var(--fc-muted);
+  font-size: 13px;
   line-height: 1.5;
 }
+
+.filtros-control__divider {
+  width: 100%;
+  height: 1px;
+  margin: 21px 0;
+  background: var(--fc-border);
+}
+
+/* ============================================================
+   ESTADO DE ACTUALIZACIÓN
+   ============================================================ */
+
+.filtros-control__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.filtros-control__status--success {
+  color: #287447;
+  background: #eff8f2;
+  border-color: #dcefe2;
+}
+
+.filtros-control__status--loading {
+  color: #93691e;
+  background: #fff8e9;
+  border-color: #f3e7c9;
+}
+
+.filtros-control__status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #35a365;
+}
+
+.filtros-control__status--loading .filtros-control__status-dot {
+  background: #d49a31;
+}
+
+/* ============================================================
+   GRID DE FILTROS
+   ============================================================ */
 
 .filtros-control__grid {
   display: grid;
   grid-template-columns:
-    minmax(220px, 1.5fr)
-    minmax(150px, 1fr)
-    minmax(150px, 1fr)
-    auto;
-  gap: var(--spacing-md);
+    minmax(210px, 1.5fr)
+    minmax(145px, 0.85fr)
+    minmax(145px, 0.85fr)
+    minmax(215px, 1.25fr);
+  gap: 18px;
   align-items: end;
 }
 
 .filtros-control__field {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 9px;
+  min-width: 0;
 }
 
 .filtros-control__label {
-  color: var(--text-primary);
-  font-size: 13px;
+  color: var(--fc-text);
+  font-size: 12px;
   font-weight: 700;
 }
 
+/* ============================================================
+   SELECTORES
+   ============================================================ */
+
 .filtros-control__select {
   width: 100%;
-  min-height: 44px;
-  padding: 0 var(--spacing-sm);
-  border: 1px solid #d5d8dc;
-  border-radius: 10px;
-  background: var(--white);
-  color: var(--text-primary);
-  font-size: 14px;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 35px 0 13px;
+  border: 1px solid #dce4de;
+  border-radius: 9px;
+  background-color: #ffffff;
+  color: var(--fc-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   outline: none;
+  cursor: pointer;
   transition:
-    border-color var(--transition),
-    box-shadow var(--transition);
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
 }
 
-.filtros-control__select:hover {
-  border-color: var(--primary);
+.filtros-control__select:hover:not(:disabled) {
+  border-color: #a9c9b2;
 }
 
 .filtros-control__select:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+  border-color: var(--fc-green);
+  box-shadow: 0 0 0 3px rgba(35, 122, 69, 0.11);
 }
 
 .filtros-control__select:disabled {
+  color: #9ba69e;
+  background-color: #f5f7f5;
   cursor: not-allowed;
-  opacity: 0.6;
-  background: #f3f4f4;
-}
-
-.filtros-control__status {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-@media (max-width: 900px) {
-  .filtros-control__grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .filtros-control__status {
-    grid-column: 1 / -1;
-    min-height: auto;
-  }
-}
-
-@media (max-width: 600px) {
-  .filtros-control {
-    padding: var(--spacing-md);
-  }
-
-  .filtros-control__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .filtros-control__status {
-    grid-column: auto;
-  }
+  opacity: 0.75;
 }
 
 /* ============================================================
@@ -123,34 +184,42 @@
 .filtros-control__action {
   display: flex;
   flex-direction: column;
+  gap: 9px;
+  min-width: 0;
 }
 
 .filtros-control__trazabilidad {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 9px;
   width: 100%;
-  min-height: 42px;
-  padding: 0 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #0f172a;
+  min-height: 43px;
+  padding: 0 13px;
+  border: 1px solid #cfe2d4;
+  border-radius: 9px;
+  background: var(--fc-green-soft);
+  color: var(--fc-green-dark);
+  font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: left;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.15s ease;
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .filtros-control__trazabilidad:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
-  transform: translateY(-1px);
+  background: #e2f0e6;
+  border-color: #a9ceb4;
+  box-shadow: 0 2px 7px rgba(35, 122, 69, 0.08);
+}
+
+.filtros-control__trazabilidad:focus-visible {
+  outline: 3px solid rgba(35, 122, 69, 0.17);
+  outline-offset: 2px;
 }
 
 .filtros-control__trazabilidad:disabled {
@@ -159,6 +228,68 @@
 }
 
 .filtros-control__trazabilidad-icon {
-  font-size: 18px;
+  flex-shrink: 0;
+  font-size: 20px;
   line-height: 1;
+}
+
+.filtros-control__trazabilidad-arrow {
+  margin-left: auto;
+  color: #548766;
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.filtros-control__trazabilidad:hover:not(:disabled)
+  .filtros-control__trazabilidad-arrow {
+  transform: translateX(3px);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1100px) {
+  .filtros-control__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .filtros-control {
+    padding: 20px 17px;
+    border-radius: 12px;
+  }
+
+  .filtros-control__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .filtros-control__title {
+    font-size: 18px;
+  }
+
+  .filtros-control__divider {
+    margin: 17px 0;
+  }
+
+  .filtros-control__grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .filtros-control__status {
+    min-height: 29px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filtros-control__select,
+  .filtros-control__trazabilidad,
+  .filtros-control__trazabilidad-arrow {
+    transition: none;
+  }
 }

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Dashboard from "../pages/Dashboard";
+import AdminLayout from "../components/Admin/AdminLayout";
 
 import Productos from "../features/productos/pages/Productos";
 import Inventario from "../features/inventario/pages/Inventario";
@@ -16,15 +17,70 @@ import Herbicidas from "../features/herbicidas/pages/Herbicidas";
 import LoginHerbicidas from "../features/herbicidas/pages/LoginHerbicidas";
 import ProtectedRouteHerbicidas from "../features/herbicidas/components/ProtectedRouteHerbicidas";
 
+// ============================================================
+// INICIO SEGÚN EL ROL
+// ============================================================
+
+function InicioPorRol() {
+  const rolSesion = localStorage.getItem("rolSesion");
+
+  // ADMINISTRADOR: CONTROL Y ANÁLISIS EN LA NUEVA INTERFAZ
+  if (rolSesion === "ADMINISTRADOR") {
+    return (
+      <AdminLayout>
+        <ControlAnalisis />
+      </AdminLayout>
+    );
+  }
+
+  // ALMACENISTA: INTERFAZ ORIGINAL
+  return <Dashboard />;
+}
+
+// ============================================================
+// CONTROL Y ANÁLISIS SEGÚN EL ROL
+// ============================================================
+
+function ControlAnalisisPorRol() {
+  const rolSesion = localStorage.getItem("rolSesion");
+
+  // ADMINISTRADOR: NUEVA INTERFAZ
+  if (rolSesion === "ADMINISTRADOR") {
+    return (
+      <AdminLayout>
+        <ControlAnalisis />
+      </AdminLayout>
+    );
+  }
+
+  // ALMACENISTA: INTERFAZ ORIGINAL
+  return <ControlAnalisis />;
+}
+
+// ============================================================
+// ENRUTADOR PRINCIPAL
+// ============================================================
+
 function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Acceso del sistema principal */}
+        {/* AUTENTICACIÓN PRINCIPAL */}
         <Route path="/login" element={<Login />} />
 
+        {/* INICIO SEGÚN EL ROL */}
         <Route
           path="/"
+          element={
+            <ProtectedRoute>
+              <InicioPorRol />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* INICIO DE LA PWA PARA ACCESO DESDE EL PANEL ADMINISTRATIVO */}
+        <Route
+          path="/inicio-pwa"
           element={
             <ProtectedRoute>
               <Dashboard />
@@ -32,6 +88,7 @@ function AppRouter() {
           }
         />
 
+        {/* MÓDULOS DEL SISTEMA PRINCIPAL */}
         <Route
           path="/productos"
           element={
@@ -77,19 +134,20 @@ function AppRouter() {
           }
         />
 
+        {/* CONTROL Y ANÁLISIS */}
         <Route
           path="/control-analisis"
           element={
             <ProtectedRoute>
-              <ControlAnalisis />
+              <ControlAnalisisPorRol />
             </ProtectedRoute>
           }
         />
 
-        {/* Autenticación independiente de Herbicidas */}
+        {/* AUTENTICACIÓN INDEPENDIENTE DE HERBICIDAS */}
         <Route path="/herbicidas/login" element={<LoginHerbicidas />} />
 
-        {/* Páginas protegidas de Herbicidas */}
+        {/* MÓDULO HERBICIDAS */}
         <Route
           path="/herbicidas"
           element={

@@ -1,32 +1,45 @@
 /* ============================================================
-   RankingProductos.css
+   RankingProductos.css — identidad visual AGROTES
    ============================================================ */
 
 .ranking-productos {
+  --rp-green: #287a48;
+  --rp-green-dark: #193d2b;
+  --rp-green-soft: #cfe5d5;
+  --rp-earth: #a97842;
+  --rp-earth-soft: #ead9c2;
+  --rp-ink: #203329;
+  --rp-muted: #718176;
+  --rp-line: rgba(71, 105, 79, 0.16);
+
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding: var(--spacing-lg);
-  background: var(--white);
-  border: 1px solid rgba(44, 62, 80, 0.08);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  padding: clamp(18px, 2vw, 26px);
+  background:
+    radial-gradient(ellipse at 5% 0%, rgba(207, 229, 213, 0.48), transparent 38%),
+    radial-gradient(ellipse at 100% 100%, rgba(234, 217, 194, 0.34), transparent 36%),
+    linear-gradient(125deg, #fffefa 0%, #f7faf6 58%, #fffaf3 100%);
+  border: 1px solid rgba(91, 125, 96, 0.2);
+  border-radius: 18px;
+  box-shadow:
+    0 14px 34px rgba(32, 65, 42, 0.09),
+    0 3px 9px rgba(32, 65, 42, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   box-sizing: border-box;
   overflow: hidden;
 }
 
-/* ============================================================
-   HEADER
-   ============================================================ */
+/* HEADER */
 
 .ranking-productos__header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--spacing-md);
+  gap: 16px;
   width: 100%;
   min-width: 0;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: 20px;
 }
 
 .ranking-productos__header > div {
@@ -35,18 +48,30 @@
 }
 
 .ranking-productos__eyebrow {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  color: var(--rp-green);
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.ranking-productos__eyebrow::before {
+  content: "";
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--rp-green), #8ab99a);
 }
 
 .ranking-productos__title {
-  margin: 0 0 5px;
-  color: var(--text-primary);
-  font-size: 20px;
+  margin: 0 0 6px;
+  color: var(--rp-ink);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -54,199 +79,168 @@
 .ranking-productos__description {
   max-width: 100%;
   margin: 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--rp-muted);
+  font-size: 12px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .ranking-productos__badge {
   flex-shrink: 0;
-  padding: 6px 10px;
+  padding: 7px 11px;
+  border: 1px solid rgba(40, 122, 72, 0.18);
   border-radius: 999px;
-  background: rgba(76, 175, 80, 0.1);
-  color: var(--secondary);
-  font-size: 10px;
-  font-weight: 800;
+  background: linear-gradient(135deg, rgba(207, 229, 213, 0.72), rgba(255, 255, 255, 0.82));
+  color: var(--rp-green-dark);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  box-shadow: 0 3px 9px rgba(40, 90, 53, 0.07);
 }
 
-/* ============================================================
-   BODY
-   ============================================================ */
+/* BODY */
 
 .ranking-productos__body {
   display: grid;
-  grid-template-columns:
-    minmax(0, 0.95fr)
-    minmax(0, 1.05fr);
-
-  gap: var(--spacing-lg);
-
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(18px, 2.4vw, 30px);
   width: 100%;
   min-width: 0;
   max-width: 100%;
-
   align-items: stretch;
-
   overflow: hidden;
 }
 
-/* ============================================================
-   VISUAL
-   ============================================================ */
+/* DONUT */
 
 .ranking-productos__visual {
   min-width: 0;
   max-width: 100%;
-
   display: flex;
   flex-direction: column;
   align-items: stretch;
-
   overflow: hidden;
 }
 
 .ranking-productos__chart {
   position: relative;
-
   width: 100%;
   max-width: 100%;
-
   height: 285px;
   min-height: 285px;
   min-width: 0;
-
   overflow: hidden;
 }
 
-/* ============================================================
-   CENTRO DEL DONUT
-   ============================================================ */
+.ranking-productos__chart .recharts-pie-sector {
+  filter: drop-shadow(0 3px 3px rgba(36, 72, 44, 0.13));
+  transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.ranking-productos__chart .recharts-pie-sector:hover {
+  filter: drop-shadow(0 5px 6px rgba(36, 72, 44, 0.24));
+}
+
+/* CENTRO */
 
 .ranking-productos__center {
   position: absolute;
-
   top: 48%;
   left: 50%;
-
   width: 155px;
   max-width: 38%;
-
   transform: translate(-50%, -50%);
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
-  padding: 8px;
-
+  padding: 13px 9px;
   text-align: center;
-
   pointer-events: none;
-
-  background: rgba(255, 255, 255, 0.94);
-
-  border-radius: 12px;
-
+  background: linear-gradient(145deg, rgba(255, 255, 252, 0.97), rgba(246, 250, 245, 0.96));
+  border: 1px solid rgba(116, 151, 121, 0.16);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  box-shadow:
+    0 5px 17px rgba(44, 83, 51, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   box-sizing: border-box;
-
   z-index: 2;
 }
 
 .ranking-productos__center span {
-  margin-bottom: 5px;
-
-  color: var(--text-secondary);
-
-  font-size: 10px;
-  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--rp-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
 }
 
 .ranking-productos__center strong {
   display: block;
-
   max-width: 100%;
-
-  color: var(--text-primary);
-
-  font-size: 14px;
+  color: var(--rp-green-dark);
+  font-size: clamp(11px, 1vw, 14px);
   line-height: 1.25;
-  font-weight: 800;
-
+  font-weight: 850;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-/* ============================================================
-   LEYENDA
-   ============================================================ */
+/* LEYENDA */
 
 .ranking-productos__legend {
   display: grid;
-
   grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  gap: 6px 12px;
-
+  gap: 8px 13px;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-
-  margin-top: 2px;
-  padding-top: 7px;
-
+  margin-top: 0;
+  padding: 12px 3px 2px;
+  border-top: 1px solid rgba(71, 105, 79, 0.12);
   overflow: hidden;
 }
 
 .ranking-productos__legend-item {
   display: flex;
   align-items: center;
-
   min-width: 0;
   max-width: 100%;
-
-  gap: 6px;
-
+  gap: 7px;
   overflow: hidden;
 }
 
 .ranking-productos__legend-dot {
-  width: 9px;
-  height: 9px;
-
+  width: 10px;
+  height: 10px;
   flex-shrink: 0;
-
+  border: 1px solid rgba(32, 51, 41, 0.08);
   border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(32, 51, 41, 0.12);
 }
 
 .ranking-productos__legend-name {
   min-width: 0;
   max-width: 100%;
-
   overflow: hidden;
-
-  color: var(--text-secondary);
-
+  color: #53675a;
   font-size: 9px;
-  line-height: 1.2;
-
+  font-weight: 600;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ============================================================
-   SUMMARY
-   ============================================================ */
+/* RANKING */
 
 .ranking-productos__summary {
   min-width: 0;
   max-width: 100%;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
-
+  padding: 5px 0 0;
   overflow: hidden;
 }
 
@@ -254,234 +248,199 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 8px;
-
   width: 100%;
   min-width: 0;
-
-  padding-bottom: 9px;
-  margin-bottom: 2px;
-
-  border-bottom: 1px solid rgba(44, 62, 80, 0.08);
-
-  color: var(--text-secondary);
-
-  font-size: 10px;
-  font-weight: 800;
-
-  letter-spacing: 0.06em;
+  padding: 0 2px 11px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--rp-line);
+  color: var(--rp-muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
 }
 
 .ranking-productos__summary-header span {
   min-width: 0;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .ranking-productos__summary-header strong {
   flex-shrink: 0;
-
-  color: var(--secondary);
-
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(207, 229, 213, 0.68);
+  color: var(--rp-green-dark);
+  font-size: 10px;
 }
-
-/* ============================================================
-   SUMMARY LIST
-   ============================================================ */
 
 .ranking-productos__summary-list {
   display: flex;
   flex-direction: column;
-
   width: 100%;
   min-width: 0;
   max-width: 100%;
-
   overflow: hidden;
 }
 
 .ranking-productos__summary-item {
   display: grid;
-
-  grid-template-columns:
-    28px
-    minmax(0, 1fr)
-    minmax(0, 110px);
-
+  grid-template-columns: 30px minmax(0, 1fr) minmax(0, 118px);
   align-items: center;
-
-  gap: 8px;
-
+  gap: 9px;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-
-  padding: 8px 0;
-
-  border-bottom: 1px solid rgba(44, 62, 80, 0.06);
-
+  padding: 9px 3px;
+  border-bottom: 1px solid rgba(71, 105, 79, 0.105);
   box-sizing: border-box;
-
   overflow: hidden;
+  transition: background 160ms ease, padding 160ms ease;
+}
+
+.ranking-productos__summary-item:hover {
+  padding-right: 8px;
+  padding-left: 8px;
+  background: linear-gradient(90deg, rgba(207, 229, 213, 0.25), rgba(234, 217, 194, 0.13));
+  border-radius: 9px;
 }
 
 .ranking-productos__summary-item:last-child {
   border-bottom: none;
 }
 
-/* ============================================================
-   RANK
-   ============================================================ */
+/* PUESTO */
 
 .ranking-productos__summary-rank {
   display: flex;
   align-items: center;
   justify-content: center;
-
-  width: 24px;
-  height: 24px;
-
+  width: 27px;
+  height: 27px;
   flex-shrink: 0;
-
-  border-radius: 7px;
-
-  background: rgba(44, 62, 80, 0.06);
-
-  color: var(--text-secondary);
-
+  border: 1px solid rgba(40, 122, 72, 0.12);
+  border-radius: 9px;
+  background: linear-gradient(145deg, #edf5ee, #dcebdd);
+  color: var(--rp-green-dark);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: 850;
+  box-shadow: 0 2px 5px rgba(40, 90, 53, 0.06);
 }
 
-/* ============================================================
-   MAIN
-   ============================================================ */
+.ranking-productos__summary-item:nth-child(1) .ranking-productos__summary-rank {
+  background: linear-gradient(145deg, #e8d3b5, #c99c68);
+  border-color: rgba(169, 120, 66, 0.25);
+  color: #604321;
+}
+
+.ranking-productos__summary-item:nth-child(2) .ranking-productos__summary-rank {
+  background: linear-gradient(145deg, #e4eee5, #b8d1bd);
+}
+
+.ranking-productos__summary-item:nth-child(3) .ranking-productos__summary-rank {
+  background: linear-gradient(145deg, #f0e4d3, #ddc5a5);
+  color: #775a37;
+}
+
+/* NOMBRE Y PARTICIPACIÓN */
 
 .ranking-productos__summary-main {
   min-width: 0;
   max-width: 100%;
-
   overflow: hidden;
 }
 
 .ranking-productos__summary-name {
   display: block;
-
   width: 100%;
   min-width: 0;
   max-width: 100%;
-
   overflow: hidden;
-
-  color: var(--text-primary);
-
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.25;
-
+  color: var(--rp-ink);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .ranking-productos__summary-meta {
   display: block;
-
   width: 100%;
   min-width: 0;
-
-  margin-top: 2px;
-
-  color: var(--text-secondary);
-
+  margin-top: 3px;
+  color: var(--rp-muted);
   font-size: 9px;
-
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ============================================================
-   VALUE
-   ============================================================ */
+/* VALOR */
 
 .ranking-productos__summary-value {
   display: block;
-
   min-width: 0;
-  max-width: 110px;
-
+  max-width: 118px;
   overflow: hidden;
-
-  color: var(--text-primary);
-
+  color: var(--rp-green-dark);
   font-size: 10px;
-  font-weight: 700;
-
+  font-weight: 850;
   text-align: right;
-
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ============================================================
-   OTROS
-   ============================================================ */
-
 .ranking-productos__summary-item--others .ranking-productos__summary-rank {
-  background: rgba(176, 190, 197, 0.18);
+  background: linear-gradient(145deg, #f1e8da, #e2d2bc);
+  border-color: rgba(169, 120, 66, 0.15);
+  color: #806344;
 }
 
 .ranking-productos__summary-item--others .ranking-productos__summary-name {
-  color: var(--text-secondary);
+  color: var(--rp-muted);
 }
 
-/* ============================================================
-   TOOLTIP
-   ============================================================ */
+.ranking-productos__summary-item--others .ranking-productos__summary-value {
+  color: #89643e;
+}
+
+/* TOOLTIP */
 
 .ranking-productos__tooltip {
-  width: 215px;
-  max-width: 215px;
-
-  padding: 10px 12px;
-
-  background: var(--white);
-
-  border: 1px solid rgba(44, 62, 80, 0.08);
-
-  border-radius: 10px;
-
-  box-shadow: var(--shadow);
-
+  width: 225px;
+  max-width: 225px;
+  padding: 12px 13px;
+  background: linear-gradient(145deg, #fffefa, #f5f9f4);
+  border: 1px solid rgba(91, 125, 96, 0.2);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(32, 65, 42, 0.16);
   box-sizing: border-box;
-
   pointer-events: none;
 }
 
 .ranking-productos__tooltip-name {
-  margin-bottom: 3px;
-
-  color: var(--text-primary);
-
+  margin-bottom: 4px;
+  color: var(--rp-green-dark);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 850;
   line-height: 1.35;
-
   overflow-wrap: anywhere;
 }
 
 .ranking-productos__tooltip-code {
-  margin-bottom: 8px;
-
-  color: var(--text-secondary);
-
+  margin-bottom: 9px;
+  color: var(--rp-muted);
   font-size: 9px;
-
   overflow-wrap: anywhere;
 }
 
@@ -489,13 +448,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 12px;
-
-  margin-top: 5px;
-
-  color: var(--text-secondary);
-
+  margin-top: 6px;
+  color: var(--rp-muted);
   font-size: 10px;
 }
 
@@ -505,28 +460,20 @@
 
 .ranking-productos__tooltip-row strong {
   flex-shrink: 0;
-
-  color: var(--text-primary);
-
+  color: var(--rp-ink);
   font-size: 10px;
 }
 
-/* ============================================================
-   EMPTY
-   ============================================================ */
+/* ESTADO VACÍO */
 
 .ranking-productos__empty {
   min-height: 320px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
-  padding: var(--spacing-xl);
-
+  padding: 28px;
   text-align: center;
-
   box-sizing: border-box;
 }
 
@@ -534,50 +481,106 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
-  width: 40px;
-  height: 40px;
-
-  margin-bottom: var(--spacing-md);
-
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(40, 122, 72, 0.16);
   border-radius: 50%;
-
-  background: rgba(44, 62, 80, 0.06);
-
-  color: var(--text-secondary);
-
+  background: linear-gradient(145deg, #edf5ee, #dcebdd);
+  color: var(--rp-green);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .ranking-productos__empty h3 {
   margin: 0 0 6px;
-
-  color: var(--text-primary);
-
+  color: var(--rp-ink);
   font-size: 16px;
 }
 
 .ranking-productos__empty p {
   max-width: 360px;
-
   margin: 0;
-
-  color: var(--text-secondary);
-
-  font-size: 13px;
+  color: var(--rp-muted);
+  font-size: 12px;
   line-height: 1.6;
 }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
+/* PAGINACIÓN */
+
+.ranking-productos__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 13px;
+  padding: 13px 2px 0;
+  border-top: 1px solid var(--rp-line);
+  box-sizing: border-box;
+}
+
+.ranking-productos__pagination-info {
+  color: var(--rp-muted);
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-productos__pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ranking-productos__page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 33px;
+  padding: 7px 11px;
+  border: 1px solid rgba(71, 105, 79, 0.2);
+  border-radius: 9px;
+  background: linear-gradient(145deg, #fffefa, #f1f7f1);
+  color: var(--rp-green-dark);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.ranking-productos__page-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(145deg, #edf5ee, #dcebdd);
+  box-shadow: 0 4px 10px rgba(40, 90, 53, 0.1);
+}
+
+.ranking-productos__page-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ranking-productos__page-number {
+  min-width: 42px;
+  color: var(--rp-muted);
+  font-size: 10px;
+  font-weight: 750;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 1050px) {
   .ranking-productos__body {
-    grid-template-columns:
-      minmax(0, 0.9fr)
-      minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
 
   .ranking-productos__chart {
@@ -586,14 +589,12 @@
   }
 
   .ranking-productos__summary-item {
-    grid-template-columns:
-      26px
-      minmax(0, 1fr)
-      minmax(0, 100px);
+    grid-template-columns: 27px minmax(0, 1fr) minmax(0, 105px);
+    gap: 7px;
   }
 
   .ranking-productos__summary-value {
-    max-width: 100px;
+    max-width: 105px;
     font-size: 9px;
   }
 }
@@ -615,7 +616,8 @@
 
 @media (max-width: 600px) {
   .ranking-productos {
-    padding: var(--spacing-md);
+    padding: 16px;
+    border-radius: 15px;
   }
 
   .ranking-productos__header {
@@ -624,8 +626,8 @@
   }
 
   .ranking-productos__chart {
-    height: 280px;
-    min-height: 280px;
+    height: 275px;
+    min-height: 275px;
   }
 
   .ranking-productos__legend {
@@ -633,136 +635,136 @@
   }
 
   .ranking-productos__summary-item {
-    grid-template-columns:
-      26px
-      minmax(0, 1fr)
-      minmax(0, 95px);
+    grid-template-columns: 27px minmax(0, 1fr) minmax(0, 95px);
+    gap: 7px;
+    padding: 8px 2px;
   }
 
   .ranking-productos__summary-value {
     max-width: 95px;
     font-size: 9px;
   }
-}
 
-/* ============================================================
-   PAGINACIÓN DEL RANKING DE PRODUCTOS
-   ============================================================ */
-
-.ranking-productos__pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  width: 100%;
-  min-width: 0;
-
-  margin-top: 12px;
-  padding-top: 14px;
-
-  border-top: 1px solid rgba(44, 62, 80, 0.08);
-  box-sizing: border-box;
-}
-
-.ranking-productos__pagination-info {
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.ranking-productos__pagination-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ranking-productos__page-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  min-height: 34px;
-  padding: 7px 10px;
-
-  border: 1px solid rgba(44, 62, 80, 0.14);
-  border-radius: 8px;
-
-  background: var(--white);
-  color: var(--text-primary);
-
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 700;
-
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-
-  box-sizing: border-box;
-}
-
-.ranking-productos__page-button:hover:not(:disabled) {
-  background: rgba(76, 175, 80, 0.08);
-  border-color: var(--secondary);
-  color: var(--secondary);
-}
-
-.ranking-productos__page-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.ranking-productos__page-button:focus-visible {
-  outline: 2px solid var(--secondary);
-  outline-offset: 2px;
-}
-
-.ranking-productos__page-number {
-  min-width: 40px;
-
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 800;
-
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-
-@media (max-width: 600px) {
   .ranking-productos__pagination {
+    align-items: flex-start;
     flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .ranking-productos__pagination-info {
-    text-align: center;
   }
 
   .ranking-productos__pagination-controls {
-    justify-content: center;
-    gap: 6px;
+    width: 100%;
+    justify-content: space-between;
   }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .ranking-productos__chart .recharts-pie-sector,
+  .ranking-productos__summary-item,
   .ranking-productos__page-button {
-    min-height: 36px;
-    padding: 8px 9px;
-    font-size: 10px;
+    transition: none;
+  }
+}
+
+
+/* LECTURA RÁPIDA DEL INVENTARIO */
+
+.ranking-productos__insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+}
+
+.ranking-productos__insight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: 106px;
+  padding: 13px 14px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ranking-productos__insight--green {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.7), transparent 58%),
+    linear-gradient(135deg, rgba(207, 229, 213, 0.76), rgba(239, 246, 239, 0.92));
+  border-color: rgba(40, 122, 72, 0.16);
+  box-shadow: 0 4px 12px rgba(40, 90, 53, 0.055);
+}
+
+.ranking-productos__insight--earth {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.72), transparent 58%),
+    linear-gradient(135deg, rgba(234, 217, 194, 0.72), rgba(250, 246, 239, 0.94));
+  border-color: rgba(169, 120, 66, 0.17);
+  box-shadow: 0 4px 12px rgba(125, 91, 54, 0.055);
+}
+
+.ranking-productos__insight-label {
+  display: block;
+  width: 100%;
+  margin-bottom: 7px;
+  color: var(--rp-muted);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.075em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ranking-productos__insight-value {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--rp-green-dark);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-productos__insight--earth .ranking-productos__insight-value {
+  color: #89643e;
+}
+
+.ranking-productos__insight-description {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: #64766a;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-productos__insight--earth .ranking-productos__insight-description {
+  color: #806b50;
+}
+
+@media (max-width: 600px) {
+  .ranking-productos__insights {
+    gap: 8px;
   }
 
-  .ranking-productos__page-number {
-    min-width: 36px;
+  .ranking-productos__insight {
+    min-height: 100px;
+    padding: 11px 10px;
+  }
+
+  .ranking-productos__insight-label {
+    font-size: 7px;
+  }
+
+  .ranking-productos__insight-description {
+    font-size: 8px;
   }
 }

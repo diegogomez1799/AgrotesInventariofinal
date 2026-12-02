@@ -6,15 +6,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import Layout from "../../../components/Layout/Layout";
-
-import FiltrosControl from "../components/FiltrosControl/FiltrosControl";
-import ResumenValorizado from "../components/ResumenValorizado/ResumenValorizado";
+import IndicadoresComparacion from "../components/IndicadoresComparacion/IndicadoresComparacion";
 import ComparacionBodegas from "../components/ComparacionBodegas/ComparacionBodegas";
 import EvolucionInventario from "../components/EvolucionInventario/EvolucionInventario";
 import RankingProductos from "../components/RankingProductos/RankingProductos";
 import RankingDiferencias from "../components/RankingDiferencias/RankingDiferencias";
-import ActividadErp from "../components/ActividadErp/ActividadErp";
 
 import {
   obtenerBodegasValorizado,
@@ -68,7 +64,6 @@ export default function ControlAnalisis() {
 
   const [evolucion, setEvolucion] = useState([]);
 
-  const [actividadErp, setActividadErp] = useState([]);
 
   // ==========================================================
   // ESTADO DEL PANEL DE IMPORTACIÓN
@@ -222,49 +217,28 @@ export default function ControlAnalisis() {
         setCargandoConsulta(true);
         setError("");
 
-        const [resumenRespuesta, comparacionRespuesta, actividadRespuesta] =
-          await Promise.all([
-            obtenerResumenValorizado({
-              anio,
-              mes,
-              bodegaId,
-            }),
+        const [resumenRespuesta, comparacionRespuesta] = await Promise.all([
+          obtenerResumenValorizado({
+            anio,
+            mes,
+            bodegaId,
+          }),
 
-            obtenerComparacionErpValorizado({
-              anio,
-              mes,
-              bodegaId,
-            }),
-
-            fetch(
-              `/api/control-analisis/general?anio=${encodeURIComponent(
-                anio,
-              )}&mes=${encodeURIComponent(mes)}`,
-            ).then(async (respuesta) => {
-              let datos;
-
-              try {
-                datos = await respuesta.json();
-              } catch {
-                throw new Error("El servidor devolvió una respuesta inválida.");
-              }
-
-              if (!respuesta.ok || !datos?.ok) {
-                throw new Error(
-                  datos?.mensaje || "No fue posible cargar la actividad ERP.",
-                );
-              }
-
-              return datos;
-            }),
-          ]);
+          obtenerComparacionErpValorizado({
+            anio,
+            mes,
+            bodegaId,
+          }),
+        ]);
 
         if (!activo) {
           return;
         }
 
         // ------------------------------------------------------
-        // RESUMEN
+        // RESUMEN DE DATOS
+        // Se conserva la consulta porque RankingProductos utiliza
+        // valorTotalInventario. No se muestra como tarjeta.
         // ------------------------------------------------------
 
         setResumen(resumenRespuesta);
@@ -275,30 +249,6 @@ export default function ControlAnalisis() {
 
         setComparacion(comparacionRespuesta);
 
-        // ------------------------------------------------------
-        // ACTIVIDAD ERP
-        //
-        // /general devuelve:
-        //
-        // {
-        //   ok: true,
-        //   datos: {
-        //      ...
-        //      actividadErp: [...]
-        //   }
-        // }
-        //
-        // ------------------------------------------------------
-
-        const datosActividad = actividadRespuesta?.datos ?? actividadRespuesta;
-
-        const actividad = Array.isArray(datosActividad?.actividadErp)
-          ? datosActividad.actividadErp
-          : [];
-
-        console.log("ACTIVIDAD ERP:", actividad);
-
-        setActividadErp(actividad);
       } catch (err) {
         if (!activo) {
           return;
@@ -308,7 +258,6 @@ export default function ControlAnalisis() {
 
         setResumen(null);
         setComparacion(null);
-        setActividadErp([]);
 
         setError(err.message || "No fue posible consultar la información.");
       } finally {
@@ -501,216 +450,213 @@ export default function ControlAnalisis() {
   // ==========================================================
 
   return (
-    <Layout>
-      <section className="control-analisis">
-        <div className="control-analisis__container">
-          {/* ==================================================
+    <section className="control-analisis">
+      <div className="control-analisis__container">
+        {/* ==================================================
               CABECERA
           ================================================== */}
 
-          <div className="control-analisis-header">
-            <h2>Control y Análisis</h2>
-
-            <p>
-              Lectura general del inventario, comparación ERP vs Valorizado y
-              detección de diferencias.
-            </p>
+        <div className="control-analisis-header">
+          <div className="control-analisis-header__copy">
+            <h2>Dashboard general</h2>
+            <p>Seguimiento y análisis del comportamiento del inventario.</p>
           </div>
 
-          {/* ==================================================
-              ERROR
-          ================================================== */}
-
-          {error && <div className="control-analisis__error">{error}</div>}
-
-          {/* ==================================================
-              IMPORTADORES
-          ================================================== */}
-
-          <section className="control-analisis__importadores-panel">
+          <div className="control-analisis__admin-actions">
             <button
               type="button"
-              className="control-analisis__importadores-toggle"
+              className="control-analisis__importadores-toggle control-analisis__importadores-toggle--primary"
               onClick={manejarToggleImportadores}
               aria-expanded={mostrarImportadores}
             >
-              <span className="control-analisis__importadores-toggle-icon">
+              <span
+                className="control-analisis__importadores-toggle-icon"
+                aria-hidden="true"
+              >
                 ⚙
               </span>
-
               <span>Importar datos</span>
-
               <span
                 className={`control-analisis__importadores-chevron ${
                   mostrarImportadores
                     ? "control-analisis__importadores-chevron--open"
                     : ""
                 }`}
+                aria-hidden="true"
               >
                 ▾
               </span>
             </button>
 
-            {mostrarImportadores && (
-              <div className="control-analisis__importadores">
-                <ImportarValorizado
-                  onImportacionCompletada={() => {
-                    window.location.reload();
-                  }}
-                />
+            <button
+              type="button"
+              className="control-analisis__importadores-toggle control-analisis__trazabilidad-toggle"
+              onClick={() => manejarAbrirTrazabilidad()}
+            >
+              <span
+                className="control-analisis__importadores-toggle-icon"
+                aria-hidden="true"
+              >
+                ⌕
+              </span>
+              <span>Trazabilidad de producto</span>
+            </button>
+          </div>
+        </div>
 
-                <ImportarErp
-                  onImportacionCompletada={() => {
-                    window.location.reload();
-                  }}
-                />
-              </div>
-            )}
-          </section>
-
-          {/* ==================================================
-              FILTROS
+        {/* ==================================================
+              ERROR
           ================================================== */}
 
-          <div className="control-analisis__filters-wrapper">
-            <div className="control-analisis__filters">
-              <FiltrosControl
-                bodegas={bodegas}
-                periodos={periodosOrdenados}
-                bodegaId={bodegaId}
-                anio={anio}
-                mes={mes}
-                onBodegaChange={manejarCambioBodega}
-                onAnioChange={manejarCambioAnio}
-                onMesChange={manejarCambioMes}
-                onTrazabilidad={() => manejarAbrirTrazabilidad()}
-                cargando={cargandoInicial || cargandoConsulta}
+        {error && <div className="control-analisis__error">{error}</div>}
+
+        {/* ==================================================
+              IMPORTADORES
+          ================================================== */}
+
+        <section className="control-analisis__importadores-panel">
+          {mostrarImportadores && (
+            <div className="control-analisis__importadores">
+              <ImportarValorizado
+                onImportacionCompletada={() => {
+                  window.location.reload();
+                }}
+              />
+
+              <ImportarErp
+                onImportacionCompletada={() => {
+                  window.location.reload();
+                }}
               />
             </div>
-          </div>
+          )}
+        </section>
 
-          {/* ==================================================
+        {/* ==================================================
               CONTENIDO
           ================================================== */}
 
-          <section className="control-analisis__content">
-            {/* =================================================
+        <section className="control-analisis__content">
+          {/* =================================================
                 CARGA INICIAL
             ================================================= */}
 
-            {cargandoInicial && (
-              <div className="control-analisis__loading-panel">
-                <div className="control-analisis__loading">
-                  Cargando información...
-                </div>
+          {cargandoInicial && (
+            <div className="control-analisis__loading-panel">
+              <div className="control-analisis__loading">
+                Cargando información...
               </div>
-            )}
+            </div>
+          )}
 
-            {/* =================================================
+          {/* =================================================
                 CARGANDO CONSULTA
             ================================================= */}
 
-            {!cargandoInicial && cargandoConsulta && (
-              <ResumenValorizado resumen={null} cargando />
-            )}
+          {!cargandoInicial && cargandoConsulta && (
+            <div className="control-analisis__loading-panel">
+              <div className="control-analisis__loading">
+                Actualizando información...
+              </div>
+            </div>
+          )}
 
-            {/* =================================================
+          {/* =================================================
                 DASHBOARD
             ================================================= */}
 
-            {!cargandoInicial &&
-              !cargandoConsulta &&
-              resumen &&
-              comparacion && (
-                <div className="control-analisis__dashboard">
-                  {/* ==========================================
-                      KPIs
+          {!cargandoInicial && !cargandoConsulta && resumen && comparacion && (
+            <div className="control-analisis__dashboard">
+              {/* ==========================================
+                      INDICADORES CIRCULARES PRINCIPALES
                   ========================================== */}
 
-                  <section className="control-analisis__section">
-                    <ResumenValorizado resumen={resumen} />
-                  </section>
+              <section className="control-analisis__indicators">
+                <IndicadoresComparacion
+                  datos={
+                    comparacion.datos?.bodegas ?? comparacion.bodegas ?? []
+                  }
+                  periodos={periodos}
+                  anio={anio}
+                  mes={mes}
+                  onAnioChange={manejarCambioAnio}
+                  onMesChange={manejarCambioMes}
+                  cargando={cargandoInicial || cargandoConsulta}
+                >
+                  <ComparacionBodegas
+                    datos={
+                      comparacion.datos?.bodegas ?? comparacion.bodegas ?? []
+                    }
+                  />
+                </IndicadoresComparacion>
+              </section>
 
-                  {/* ==========================================
-                      GRÁFICAS PRINCIPALES
+              {/* ==========================================
+                      EVOLUCIÓN HISTÓRICA
                   ========================================== */}
 
-                  <section className="control-analisis__charts-grid">
-                    <ComparacionBodegas
-                      datos={
-                        comparacion.datos?.bodegas ?? comparacion.bodegas ?? []
-                      }
-                    />
-
-                    <EvolucionInventario
-                      datos={evolucion}
-                      bodegaNombre={nombreBodegaSeleccionada}
-                      cargando={cargandoEvolucion}
-                    />
-                  </section>
-
-                  {/* ==========================================
+              {/* ==========================================
                       RANKINGS
                   ========================================== */}
 
-                  <section className="control-analisis__grid">
-                    <RankingProductos
-                      datos={
-                        comparacion.datos?.productos?.valorizado ??
-                        comparacion.productos?.valorizado ??
-                        []
-                      }
-                      valorTotalInventario={resumen?.valorValorizado}
-                    />
+              <section className="control-analisis__grid">
+                <RankingProductos
+                  datos={
+                    comparacion.datos?.productos?.valorizado ??
+                    comparacion.productos?.valorizado ??
+                    []
+                  }
+                  valorTotalInventario={resumen?.valorValorizado}
+                />
 
-                    <RankingDiferencias
-                      datos={
-                        comparacion.datos?.productos?.diferencias ??
-                        comparacion.productos?.diferencias ??
-                        []
-                      }
-                    />
-                  </section>
+                <RankingDiferencias
+                  datos={
+                    comparacion.datos?.productos?.diferencias ??
+                    comparacion.productos?.diferencias ??
+                    []
+                  }
+                />
+              </section>
 
-                  {/* ==========================================
-                      ACTIVIDAD ERP
-                  ========================================== */}
+              <section className="control-analisis__charts-grid">
+                <EvolucionInventario
+                  datos={evolucion}
+                  bodegaNombre={nombreBodegaSeleccionada}
+                  cargando={cargandoEvolucion}
+                />
+              </section>
 
-                  <section className="control-analisis__section">
-                    <ActividadErp datos={actividadErp} />
-                  </section>
-                </div>
-              )}
-          </section>
+            </div>
+          )}
+        </section>
 
-          {/* =================================================
+        {/* =================================================
               SIN DATOS
           ================================================= */}
 
-          {!cargandoInicial && !cargandoConsulta && !resumen && !error && (
-            <div className="control-analisis__empty">
-              <div className="control-analisis__empty-icon">📊</div>
+        {!cargandoInicial && !cargandoConsulta && !resumen && !error && (
+          <div className="control-analisis__empty">
+            <div className="control-analisis__empty-icon">📊</div>
 
-              <h2>No hay información disponible</h2>
+            <h2>No hay información disponible</h2>
 
-              <p>No se encontraron datos para los filtros seleccionados.</p>
-            </div>
-          )}
-        </div>
+            <p>No se encontraron datos para los filtros seleccionados.</p>
+          </div>
+        )}
+      </div>
 
-        {/* =================================================
+      {/* =================================================
             TRAZABILIDAD DE PRODUCTO
         ================================================= */}
 
-        <TrazabilidadProducto
-          abierto={mostrarTrazabilidad}
-          onCerrar={manejarCerrarTrazabilidad}
-          codigoProductoInicial={codigoProductoTrazabilidad}
-          anio={anio}
-          mes={mes}
-          bodegaId={bodegaId}
-        />
-      </section>
-    </Layout>
+      <TrazabilidadProducto
+        abierto={mostrarTrazabilidad}
+        onCerrar={manejarCerrarTrazabilidad}
+        codigoProductoInicial={codigoProductoTrazabilidad}
+        anio={anio}
+        mes={mes}
+        bodegaId={bodegaId}
+      />
+    </section>
   );
 }

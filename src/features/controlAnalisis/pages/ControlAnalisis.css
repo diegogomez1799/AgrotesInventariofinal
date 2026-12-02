@@ -1,82 +1,218 @@
 /* ============================================================
-   ControlAnalisis.css
-   ============================================================ */
+   AGROTES - CONTROL Y ANÁLISIS
+   Nueva identidad visual administrativa
+============================================================ */
 
 .control-analisis {
+  --ca-green: #245f2e;
+  --ca-green-dark: #1d5127;
+  --ca-green-soft: #edf5ee;
+  --ca-text: #26352b;
+  --ca-muted: #7b887e;
+  --ca-border: #e7ede7;
+  --ca-background: #f5f7f5;
+  --ca-white: #ffffff;
+  --ca-shadow: 0 3px 14px rgba(34, 60, 38, 0.045);
+
   width: 100%;
   min-height: 100%;
+  padding: 4px 0 32px;
 
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  box-sizing: border-box;
+
+  background: transparent;
+  color: var(--ca-text);
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
+
+.control-analisis,
+.control-analisis * {
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   CONTENEDOR GENERAL
+============================================================ */
 
 .control-analisis__container {
   width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
 
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 23px;
 }
 
 /* ============================================================
-   HEADER DEL MÓDULO
-   ============================================================ */
+   CABECERA DEL DASHBOARD
+============================================================ */
 
 .control-analisis-header {
   width: 100%;
+  min-width: 0;
+  padding: 4px 0 18px;
 
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 
-  padding: 28px;
+  background: transparent;
+  color: var(--ca-text);
 
-  border-radius: 18px;
+  border-bottom: 1px solid var(--ca-border);
+}
 
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+.control-analisis-header__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .control-analisis-header h2 {
-  margin-bottom: 8px;
-  color: white;
+  margin: 0;
+  color: var(--ca-text);
+
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 750;
+  letter-spacing: -0.9px;
+  line-height: 1.2;
 }
 
 .control-analisis-header p {
-  color: rgba(255, 255, 255, 0.9);
+  max-width: 850px;
+  margin: 0;
+  color: var(--ca-muted);
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.control-analisis__admin-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
 }
 
 /* ============================================================
-   ERROR
-   ============================================================ */
+   MENSAJES DE ERROR
+============================================================ */
 
 .control-analisis__error {
-  padding: 13px 16px;
+  width: 100%;
+  padding: 14px 17px;
 
-  border: 1px solid rgba(229, 57, 53, 0.18);
-  border-radius: 12px;
+  border: 1px solid #f1d3d1;
+  border-left: 4px solid #d9534f;
+  border-radius: 9px;
 
-  background: rgba(229, 57, 53, 0.07);
+  background: #fff8f7;
+  color: #a53632;
 
-  color: var(--danger);
-
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.5;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
 }
 
 /* ============================================================
    IMPORTADORES
-   ============================================================ */
+============================================================ */
 
 .control-analisis__importadores-panel {
   width: 100%;
 }
 
-.control-analisis__importadores {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.control-analisis__importadores-toggle {
+  min-height: 42px;
+  padding: 0 15px;
 
-  gap: var(--spacing-lg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border: 1px solid #dce7dd;
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: var(--ca-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(34, 60, 38, 0.045);
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.control-analisis__importadores-toggle:hover {
+  border-color: #c4d9c7;
+  background: #f5f9f5;
+  color: var(--ca-green-dark);
+  box-shadow: 0 4px 12px rgba(34, 60, 38, 0.08);
+  transform: translateY(-1px);
+}
+
+.control-analisis__importadores-toggle--primary {
+  border-color: var(--ca-green);
+  background: linear-gradient(135deg, #287a48 0%, #193d2b 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 11px rgba(40, 122, 72, 0.16);
+}
+
+.control-analisis__importadores-toggle--primary:hover {
+  border-color: #193d2b;
+  background: linear-gradient(135deg, #236d40 0%, #173626 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 15px rgba(40, 122, 72, 0.2);
+}
+
+.control-analisis__importadores-toggle-icon {
+  color: var(--ca-green);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.control-analisis__importadores-toggle--primary
+  .control-analisis__importadores-toggle-icon,
+.control-analisis__importadores-toggle--primary
+  .control-analisis__importadores-chevron {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.control-analisis__importadores-chevron {
+  color: var(--ca-muted);
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.control-analisis__importadores-chevron--open {
+  transform: rotate(180deg);
+}
+
+.control-analisis__importadores {
+  width: 100%;
+  margin-top: 14px;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .control-analisis__importadores > * {
@@ -85,10 +221,11 @@
 
 /* ============================================================
    FILTROS
-   ============================================================ */
+============================================================ */
 
 .control-analisis__filters-wrapper {
   width: 100%;
+  min-width: 0;
 }
 
 .control-analisis__filters {
@@ -97,168 +234,222 @@
 }
 
 /* ============================================================
-   CONTENT
-   ============================================================ */
+   CONTENIDO
+============================================================ */
 
 .control-analisis__content {
   width: 100%;
+  min-width: 0;
 }
 
 .control-analisis__dashboard {
+  width: 100%;
+
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 22px;
 }
 
 .control-analisis__section {
   width: 100%;
-}
-
-/* ============================================================
-   GRID DE RANKINGS
-   ============================================================ */
-
-.control-analisis__grid {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1fr)
-    minmax(0, 1fr);
-
-  gap: var(--spacing-lg);
-
-  align-items: stretch;
-}
-
-.control-analisis__grid > * {
   min-width: 0;
 }
 
 /* ============================================================
-   GRÁFICAS PRINCIPALES
-   ============================================================ */
+   CUADRÍCULAS PRINCIPALES
+============================================================ */
 
 .control-analisis__charts-grid {
+  width: 100%;
   display: grid;
-
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  gap: var(--spacing-lg);
-
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   align-items: stretch;
 }
 
-.control-analisis__charts-grid > * {
+.control-analisis__grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.control-analisis__charts-grid > *,
+.control-analisis__grid > * {
   min-width: 0;
   min-height: 0;
-  height: 100%;
 }
 
 /* ============================================================
-   LOADING
-   ============================================================ */
+   CARGA
+============================================================ */
 
 .control-analisis__loading-panel {
+  width: 100%;
   min-height: 280px;
+  padding: 30px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: var(--spacing-xl);
+  border: 1px solid var(--ca-border);
+  border-radius: 12px;
 
-  background: var(--white);
-
-  border: 1px solid rgba(44, 62, 80, 0.08);
-  border-radius: var(--radius);
-
-  box-shadow: var(--shadow);
+  background: var(--ca-white);
+  box-shadow: var(--ca-shadow);
 }
 
 .control-analisis__loading {
-  color: var(--secondary);
+  color: var(--ca-green);
 
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 /* ============================================================
-   EMPTY
-   ============================================================ */
+   SIN INFORMACIÓN
+============================================================ */
 
 .control-analisis__empty {
-  min-height: 280px;
+  width: 100%;
+  min-height: 300px;
+  padding: 35px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
-  padding: var(--spacing-xl);
+  border: 1px solid var(--ca-border);
+  border-radius: 12px;
 
-  background: var(--white);
-
-  border: 1px solid rgba(44, 62, 80, 0.08);
-  border-radius: var(--radius);
-
-  box-shadow: var(--shadow);
+  background: var(--ca-white);
+  box-shadow: var(--ca-shadow);
 
   text-align: center;
 }
 
 .control-analisis__empty-icon {
-  margin-bottom: var(--spacing-md);
-
-  font-size: 38px;
+  margin-bottom: 15px;
+  font-size: 36px;
 }
 
 .control-analisis__empty h2 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 
-  color: var(--text-primary);
+  color: var(--ca-text);
 
   font-size: 19px;
+  font-weight: 700;
 }
 
 .control-analisis__empty p {
-  max-width: 400px;
-
+  max-width: 420px;
   margin: 0;
 
-  color: var(--text-secondary);
+  color: var(--ca-muted);
 
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 /* ============================================================
-   RESPONSIVE
-   ============================================================ */
+   RESPONSIVE - PORTÁTILES Y TABLETS
+============================================================ */
 
 @media (max-width: 1100px) {
+  .control-analisis__charts-grid,
   .control-analisis__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .control-analisis__charts-grid {
-    grid-template-columns: 1fr;
+  .control-analisis__container {
+    gap: 19px;
   }
 }
 
 @media (max-width: 900px) {
   .control-analisis__importadores {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 700px) {
-  .control-analisis__dashboard {
-    gap: var(--spacing-md);
-  }
-}
+/* ============================================================
+   RESPONSIVE - CELULARES
+============================================================ */
 
 @media (max-width: 760px) {
-  .control-analisis__filters-wrapper {
-    width: 100%;
+  .control-analisis-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 16px;
   }
+
+  .control-analisis__admin-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 650px) {
+  .control-analisis {
+    padding-bottom: 20px;
+  }
+
+  .control-analisis__admin-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .control-analisis__importadores-toggle {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 10px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .control-analisis__trazabilidad-toggle {
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .control-analisis__container {
+    gap: 16px;
+  }
+
+  .control-analisis-header {
+    padding-bottom: 15px;
+  }
+
+  .control-analisis-header h2 {
+    font-size: 22px;
+  }
+
+  .control-analisis-header p {
+    font-size: 12px;
+  }
+
+  .control-analisis__dashboard {
+    gap: 16px;
+  }
+
+  .control-analisis__charts-grid,
+  .control-analisis__grid {
+    gap: 15px;
+  }
+
+  .control-analisis__empty {
+    min-height: 250px;
+    padding: 22px;
+  }
+}
+.control-analisis__importadores-panel:empty {
+  display: none;
 }

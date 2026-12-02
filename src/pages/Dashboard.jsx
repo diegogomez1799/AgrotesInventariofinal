@@ -6,8 +6,6 @@ import MenuCard from "../components/MenuCard/MenuCard";
 function Dashboard() {
   const rolSesion = localStorage.getItem("rolSesion");
 
-  const puedeVerControlAnalisis = rolSesion === "ADMINISTRADOR";
-
   return (
     <Layout>
       <div className="dashboard">
@@ -46,21 +44,14 @@ function Dashboard() {
           route="/reportes"
         />
 
-        {puedeVerControlAnalisis && (
+        {rolSesion !== "ADMINISTRADOR" && (
           <MenuCard
-            icon="📊"
-            title="Control y Análisis"
-            description="Analizar inventarios, movimientos y valores."
-            route="/control-analisis"
+            icon="🧪"
+            title="Herbicidas"
+            description="Gestionar movimientos y existencias de herbicidas."
+            route="/herbicidas"
           />
         )}
-
-        <MenuCard
-          icon="🧪"
-          title="Herbicidas"
-          description="Gestionar movimientos y existencias de herbicidas."
-          route="/herbicidas"
-        />
       </div>
     </Layout>
   );
