@@ -1,0 +1,155 @@
+.resumen-consumo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  color: #26352b;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.resumen-consumo,
+.resumen-consumo * {
+  box-sizing: border-box;
+}
+
+/* ENCABEZADO */
+
+.resumen-consumo__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resumen-consumo__eyebrow {
+  display: block;
+  margin-bottom: 5px;
+
+  color: #7b887e;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+}
+
+.resumen-consumo__header h3 {
+  margin: 0;
+
+  color: #26352b;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.35px;
+}
+
+.resumen-consumo__header p {
+  margin: 5px 0 0;
+
+  color: #7b887e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* INDICADORES */
+
+.resumen-consumo__grid {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.resumen-consumo__card {
+  min-width: 0;
+  min-height: 142px;
+  padding: 19px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+
+  border: 1px solid #e7ede7;
+  border-radius: 12px;
+
+  background: #ffffff;
+  box-shadow: 0 3px 14px rgba(34, 60, 38, 0.045);
+
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.resumen-consumo__card:hover {
+  border-color: #cbdccc;
+  box-shadow: 0 5px 16px rgba(34, 60, 38, 0.075);
+  transform: translateY(-2px);
+}
+
+.resumen-consumo__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.resumen-consumo__label {
+  color: #7b887e;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.resumen-consumo__icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+
+  background: #edf5ee;
+  color: #245f2e;
+}
+
+.resumen-consumo__value {
+  display: block;
+
+  color: #26352b;
+  font-size: clamp(25px, 2.2vw, 31px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-consumo__description {
+  color: #7b887e;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .resumen-consumo__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .resumen-consumo__grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .resumen-consumo__card {
+    min-height: 120px;
+    padding: 16px;
+  }
+
+  .resumen-consumo__header h3 {
+    font-size: 17px;
+  }
+}

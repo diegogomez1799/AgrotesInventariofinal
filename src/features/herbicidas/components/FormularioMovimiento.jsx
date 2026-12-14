@@ -95,6 +95,7 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
   const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
   const [cargandoLotes, setCargandoLotes] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const [estadoRegistro, setEstadoRegistro] = useState("idle");
 
   const [error, setError] = useState("");
   const [exito, setExito] = useState("");
@@ -222,6 +223,14 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
       cancelado = true;
     };
   }, []);
+
+  // Asignar automáticamente la única finca disponible para ALMACENISTA.
+  // El endpoint /fincas ya entrega únicamente las fincas autorizadas.
+  useEffect(() => {
+    if (esAlmacenista && !fincaId && fincas.length === 1) {
+      setFincaId(String(fincas[0].id));
+    }
+  }, [esAlmacenista, fincaId, fincas]);
 
   // =====================================================
   // CARGAR LOTES
@@ -550,6 +559,7 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
       }
     }
 
+    setEstadoRegistro("guardando");
     setGuardando(true);
 
     try {
@@ -595,7 +605,6 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
           (movimiento) => movimiento.irregularidades ?? [],
         );
 
-        setExito("La aplicación de herbicidas se registró correctamente.");
       } else {
         const datosMovimiento = {
           tipoMovimiento,
@@ -616,7 +625,6 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
         irregularidades =
           registroCreado.irregularidades ?? resultado.irregularidades ?? [];
 
-        setExito("La entrada se registró correctamente.");
       }
 
       setAdvertencias(Array.isArray(irregularidades) ? irregularidades : []);
@@ -635,7 +643,16 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
       if (onSuccess) {
         await onSuccess(registroCreado);
       }
+
+      setError("");
+      setExito("El movimiento se registró correctamente y los datos fueron actualizados.");
+      setEstadoRegistro("exito");
+
+      // Mantener visible la confirmación para que el usuario alcance a verla.
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      setEstadoRegistro("idle");
     } catch (errorGuardado) {
+      setEstadoRegistro("idle");
       setError(
         errorGuardado.message || "No fue posible registrar el movimiento.",
       );
@@ -873,21 +890,35 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
             <label htmlFor="mov-finca">
               {esSalida ? "Finca de aplicación *" : "Finca de ingreso *"}
             </label>
-            <select
-              id="mov-finca"
-              value={fincaId}
-              onChange={(event) => setFincaId(event.target.value)}
-              required
-              disabled={guardando}
-            >
-              <option value="">Selecciona una finca</option>
-              {fincas.map((item) => (
-                <option key={String(item.id)} value={String(item.id)}>
-                  {item.nombre}
-                </option>
-              ))}
-            </select>
-            {fincas.length === 0 && (
+            {esAlmacenista ? (
+              <input
+                id="mov-finca"
+                type="text"
+                value={
+                  fincas.find(
+                    (item) => String(item.id) === String(fincaId),
+                  )?.nombre || "Cargando finca asignada..."
+                }
+                readOnly
+                disabled
+              />
+            ) : (
+              <select
+                id="mov-finca"
+                value={fincaId}
+                onChange={(event) => setFincaId(event.target.value)}
+                required
+                disabled={guardando}
+              >
+                <option value="">Selecciona una finca</option>
+                {fincas.map((item) => (
+                  <option key={String(item.id)} value={String(item.id)}>
+                    {item.nombre}
+                  </option>
+                ))}
+              </select>
+            )}
+            {fincas.length === 0 && !cargandoCatalogos && (
               <small>No hay fincas disponibles en el catálogo.</small>
             )}
           </div>
@@ -1226,6 +1257,40 @@ function FormularioMovimiento({ onCancel, onSuccess }) {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {(estadoRegistro === "guardando" || estadoRegistro === "exito") && (
+        <div
+          className="form-movimiento-overlay-proceso"
+          role="status"
+          aria-live="assertive"
+          aria-label={
+            estadoRegistro === "guardando"
+              ? "Registrando movimiento"
+              : "Movimiento registrado correctamente"
+          }
+        >
+          <div className="form-movimiento-overlay-contenido">
+            {estadoRegistro === "guardando" ? (
+              <>
+                <span className="form-movimiento-spinner" aria-hidden="true" />
+                <strong>Registrando movimiento</strong>
+                <p>Guardando la información y actualizando el inventario...</p>
+                <small>Esto puede tardar unos segundos.</small>
+              </>
+            ) : (
+              <>
+                <span className="form-movimiento-check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="m5 12.5 4.2 4.2L19 7" />
+                  </svg>
+                </span>
+                <strong>¡Movimiento registrado!</strong>
+                <p>El inventario se actualizó correctamente.</p>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -11,6 +11,7 @@ import express from "express";
 import {
   consultarComparacionErpValorizado,
   consultarDashboardGeneral,
+  consultarEvolucionHistorica,
   consultarTrazabilidadProducto,
 } from "../controllers/controlAnalisisController.js";
 
@@ -35,6 +36,20 @@ router.get("/general", consultarDashboardGeneral);
 // ============================================================
 
 router.get("/comparacion", consultarComparacionErpValorizado);
+
+// ============================================================
+// EVOLUCIÓN HISTÓRICA
+// ============================================================
+//
+// GET /api/control-analisis/evolucion-historica
+//
+// Parámetros:
+// ?anios=2026,2027
+// &bodegaId=9 (opcional)
+//
+// ============================================================
+
+router.get("/evolucion-historica", consultarEvolucionHistorica);
 
 // ============================================================
 // TRAZABILIDAD DE PRODUCTO

@@ -17,6 +17,7 @@ import {
   obtenerPeriodosValorizado,
   obtenerResumenValorizado,
   obtenerComparacionErpValorizado,
+  obtenerEvolucionHistorica,
 } from "../services/controlAnalisisService.js";
 
 import "./ControlAnalisis.css";
@@ -64,6 +65,10 @@ export default function ControlAnalisis() {
 
   const [evolucion, setEvolucion] = useState([]);
 
+  // Los años de la evolución son independientes de los filtros
+  // principales del dashboard.
+  const [aniosEvolucion, setAniosEvolucion] = useState(["", ""]);
+
 
   // ==========================================================
   // ESTADO DEL PANEL DE IMPORTACIÓN
@@ -95,17 +100,12 @@ export default function ControlAnalisis() {
   }, [periodos]);
 
   // ==========================================================
-  // PERIODOS PARA LA EVOLUCIÓN
+  // AÑOS DISPONIBLES PARA LA EVOLUCIÓN
   // ==========================================================
 
-  const periodosCronologicos = useMemo(() => {
-    return [...periodos].sort((a, b) => {
-      if (a.anio !== b.anio) {
-        return a.anio - b.anio;
-      }
-
-      return a.mes - b.mes;
-    });
+  const aniosDisponiblesEvolucion = useMemo(() => {
+    return [...new Set(periodos.map((periodo) => String(periodo.anio)))]
+      .sort((a, b) => Number(b) - Number(a));
   }, [periodos]);
 
   // ==========================================================
@@ -164,6 +164,15 @@ export default function ControlAnalisis() {
 
         setBodegas(bodegasRespuesta);
         setPeriodos(periodosRespuesta);
+
+        const aniosDisponibles = [
+          ...new Set(periodosRespuesta.map((periodo) => String(periodo.anio))),
+        ].sort((a, b) => Number(b) - Number(a));
+
+        setAniosEvolucion([
+          aniosDisponibles[0] ?? "",
+          aniosDisponibles[1] ?? "",
+        ]);
 
         // ------------------------------------------------------
         // ÚLTIMO PERÍODO DISPONIBLE
@@ -279,8 +288,11 @@ export default function ControlAnalisis() {
   // ============================================================
 
   useEffect(() => {
-    if (periodosCronologicos.length === 0) {
+    const aniosSeleccionados = aniosEvolucion.filter(Boolean);
+
+    if (aniosSeleccionados.length === 0) {
       setEvolucion([]);
+      setCargandoEvolucion(false);
       return;
     }
 
@@ -289,81 +301,73 @@ export default function ControlAnalisis() {
     async function cargarEvolucion() {
       try {
         setCargandoEvolucion(true);
-        setError("");
 
-        const resultados = await Promise.all(
-          periodosCronologicos.map(async (periodo) => {
-            const respuesta = await obtenerComparacionErpValorizado({
-              anio: periodo.anio,
-              mes: periodo.mes,
-              bodegaId,
-            });
-
-            // ======================================================
-            // EL ENDPOINT DEVUELVE:
-            //
-            // {
-            //   ok: true,
-            //   datos: {
-            //     resumen: {...}
-            //   }
-            // }
-            //
-            // También dejamos compatibilidad con una respuesta
-            // directa sin envoltorio.
-            // ======================================================
-
-            const datosRespuesta = respuesta?.datos ?? respuesta;
-
-            const fecha = new Date(
-              Number(periodo.anio),
-              Number(periodo.mes) - 1,
-              1,
-            );
-
-            const nombrePeriodo = fecha.toLocaleDateString("es-CO", {
-              month: "short",
-              year: "numeric",
-            });
-
-            const valorErp =
-              datosRespuesta?.resumen?.valorErp !== null &&
-              datosRespuesta?.resumen?.valorErp !== undefined
-                ? Number(datosRespuesta.resumen.valorErp)
-                : null;
-
-            const valorValorizado =
-              datosRespuesta?.resumen?.valorValorizado !== null &&
-              datosRespuesta?.resumen?.valorValorizado !== undefined
-                ? Number(datosRespuesta.resumen.valorValorizado)
-                : null;
-
-            return {
-              periodo: nombrePeriodo,
-              valorErp: Number.isFinite(valorErp) ? valorErp : null,
-              valorValorizado: Number.isFinite(valorValorizado)
-                ? valorValorizado
-                : null,
-            };
-          }),
-        );
+        const respuesta = await obtenerEvolucionHistorica({
+          anios: aniosSeleccionados,
+          bodegaId,
+        });
 
         if (!activo) {
           return;
         }
 
-        console.log("EVOLUCIÓN INVENTARIO:", resultados);
+        const registros = Array.isArray(respuesta?.datos)
+          ? respuesta.datos
+          : [];
 
-        setEvolucion(resultados);
+        const meses = [
+          "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+          "Jul", "Ago", "Sep", "Oct", "Nov", "Dic",
+        ];
+
+        const registrosPorPeriodo = new Map(
+          registros.map((registro) => [
+            `${registro.anio}-${Number(registro.mes)}`,
+            registro,
+          ]),
+        );
+
+        const datosGrafica = meses.map((nombreMes, indice) => {
+          const punto = {
+            mes: nombreMes,
+            mesNumero: indice + 1,
+          };
+
+          aniosSeleccionados.forEach((anioSeleccionado) => {
+            const registro = registrosPorPeriodo.get(
+              `${anioSeleccionado}-${indice + 1}`,
+            );
+
+            const valorErp =
+              registro?.valorErp !== null &&
+              registro?.valorErp !== undefined
+                ? Number(registro.valorErp)
+                : null;
+
+            const valorValorizado =
+              registro?.valorValorizado !== null &&
+              registro?.valorValorizado !== undefined
+                ? Number(registro.valorValorizado)
+                : null;
+
+            punto[`valorErp_${anioSeleccionado}`] =
+              Number.isFinite(valorErp) ? valorErp : null;
+
+            punto[`valorValorizado_${anioSeleccionado}`] =
+              Number.isFinite(valorValorizado) ? valorValorizado : null;
+          });
+
+          return punto;
+        });
+
+        setEvolucion(datosGrafica);
       } catch (err) {
         if (!activo) {
           return;
         }
 
         console.error("ERROR CARGANDO EVOLUCIÓN:", err);
-
         setEvolucion([]);
-
         setError(
           err.message || "No fue posible cargar la evolución histórica.",
         );
@@ -379,7 +383,23 @@ export default function ControlAnalisis() {
     return () => {
       activo = false;
     };
-  }, [periodosCronologicos, bodegaId]);
+  }, [aniosEvolucion, bodegaId]);
+
+  // ==========================================================
+  // CAMBIO DE AÑO DE LA EVOLUCIÓN
+  // ==========================================================
+
+  function manejarCambioAnioEvolucion(indice, nuevoAnio) {
+    setAniosEvolucion((actuales) => {
+      const siguientes = [...actuales];
+      const otroIndice = indice === 0 ? 1 : 0;
+
+      siguientes[indice] =
+        nuevoAnio && nuevoAnio === actuales[otroIndice] ? "" : nuevoAnio;
+
+      return siguientes;
+    });
+  }
 
   // ==========================================================
   // CAMBIO DE AÑO
@@ -458,11 +478,32 @@ export default function ControlAnalisis() {
 
         <div className="control-analisis-header">
           <div className="control-analisis-header__copy">
-            <h2>Dashboard general</h2>
-            <p>Seguimiento y análisis del comportamiento del inventario.</p>
+            <h2>{bodegaId ? "Evolución del inventario" : "Dashboard general"}</h2>
+            <p>
+              {bodegaId
+                ? `Seguimiento y análisis del inventario de ${nombreBodegaSeleccionada}.`
+                : "Seguimiento y análisis del comportamiento del inventario en todas las bodegas."}
+            </p>
           </div>
 
           <div className="control-analisis__admin-actions">
+            <label className="control-analisis__bodega-filter">
+              <span className="control-analisis__bodega-filter-label">Bodega</span>
+              <select
+                value={bodegaId}
+                onChange={(event) => manejarCambioBodega(event.target.value)}
+                disabled={cargandoInicial || bodegas.length === 0}
+                aria-label="Filtrar dashboard por bodega"
+              >
+                <option value="">Todas las bodegas</option>
+                {bodegas.map((bodega) => (
+                  <option key={bodega.id} value={String(bodega.id)}>
+                    {bodega.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               className="control-analisis__importadores-toggle control-analisis__importadores-toggle--primary"
@@ -568,6 +609,21 @@ export default function ControlAnalisis() {
           {!cargandoInicial && !cargandoConsulta && resumen && comparacion && (
             <div className="control-analisis__dashboard">
               {/* ==========================================
+                      EVOLUCIÓN HISTÓRICA
+                  ========================================== */}
+
+              <section className="control-analisis__charts-grid">
+                <EvolucionInventario
+                  datos={evolucion}
+                  bodegaNombre={nombreBodegaSeleccionada}
+                  cargando={cargandoEvolucion}
+                  aniosDisponibles={aniosDisponiblesEvolucion}
+                  aniosSeleccionados={aniosEvolucion}
+                  onAnioChange={manejarCambioAnioEvolucion}
+                />
+              </section>
+
+              {/* ==========================================
                       INDICADORES CIRCULARES PRINCIPALES
                   ========================================== */}
 
@@ -583,17 +639,15 @@ export default function ControlAnalisis() {
                   onMesChange={manejarCambioMes}
                   cargando={cargandoInicial || cargandoConsulta}
                 >
-                  <ComparacionBodegas
-                    datos={
-                      comparacion.datos?.bodegas ?? comparacion.bodegas ?? []
-                    }
-                  />
+                  {!bodegaId && (
+                    <ComparacionBodegas
+                      datos={
+                        comparacion.datos?.bodegas ?? comparacion.bodegas ?? []
+                      }
+                    />
+                  )}
                 </IndicadoresComparacion>
               </section>
-
-              {/* ==========================================
-                      EVOLUCIÓN HISTÓRICA
-                  ========================================== */}
 
               {/* ==========================================
                       RANKINGS
@@ -615,14 +669,6 @@ export default function ControlAnalisis() {
                     comparacion.productos?.diferencias ??
                     []
                   }
-                />
-              </section>
-
-              <section className="control-analisis__charts-grid">
-                <EvolucionInventario
-                  datos={evolucion}
-                  bodegaNombre={nombreBodegaSeleccionada}
-                  cargando={cargandoEvolucion}
                 />
               </section>
 

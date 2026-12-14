@@ -786,6 +786,272 @@ export async function obtenerComparacionErpValorizado({ anio, mes, bodegaId }) {
 }
 
 // ============================================================
+// EVOLUCIÓN HISTÓRICA ERP VS VALORIZADO
+// ============================================================
+//
+// Consulta los períodos de varios años sin ejecutar los cálculos
+// completos de comparación, rankings ni diferencias.
+//
+// Conserva las reglas de la comparación actual:
+// - Solo movimientos ERP APROBADOS.
+// - Se toma el último movimiento hasta el cierre de cada mes.
+// - El valor ERP usa cantidadAcumulada * valorUnitario.
+// - Se respeta la primera correlación activa por ID.
+//
+// ============================================================
+
+export async function obtenerEvolucionHistorica({ anios, bodegaId }) {
+  const aniosNumericos = [...new Set(anios.map(Number))].sort(
+    (a, b) => a - b,
+  );
+
+  if (aniosNumericos.length === 0) {
+    return [];
+  }
+
+  const whereValorizados = {
+    anio: {
+      in: aniosNumericos,
+    },
+  };
+
+  if (bodegaId !== undefined && bodegaId !== null && bodegaId !== '') {
+    whereValorizados.bodegaValorizadoId = BigInt(bodegaId);
+  }
+
+  // ==========================================================
+  // 1. OBTENER VALORIZADOS Y SUS DETALLES
+  // ==========================================================
+
+  const valorizados = await prisma.valorizadoMensual.findMany({
+    where: whereValorizados,
+
+    orderBy: [
+      { anio: 'asc' },
+      { mes: 'asc' },
+    ],
+
+    select: {
+      anio: true,
+      mes: true,
+      bodegaValorizadoId: true,
+
+      bodegaValorizado: {
+        select: {
+          correlaciones: {
+            where: {
+              activo: true,
+            },
+
+            orderBy: {
+              id: 'asc',
+            },
+
+            take: 1,
+
+            select: {
+              bodegaErp: {
+                select: {
+                  id: true,
+                },
+              },
+            },
+          },
+        },
+      },
+
+      detalles: {
+        select: {
+          productoId: true,
+          valorUnitario: true,
+          valorTotal: true,
+        },
+      },
+    },
+  });
+
+  if (valorizados.length === 0) {
+    return [];
+  }
+
+  // ==========================================================
+  // 2. IDENTIFICAR BODEGAS ERP Y PRODUCTOS NECESARIOS
+  // ==========================================================
+
+  const bodegaErpIds = new Map();
+  const productoIds = new Map();
+
+  for (const valorizado of valorizados) {
+    const correlacion =
+      valorizado.bodegaValorizado.correlaciones[0] ?? null;
+
+    const bodegaErpId = correlacion?.bodegaErp?.id ?? null;
+
+    if (bodegaErpId !== null) {
+      bodegaErpIds.set(bodegaErpId.toString(), bodegaErpId);
+    }
+
+    for (const detalle of valorizado.detalles) {
+      productoIds.set(detalle.productoId.toString(), detalle.productoId);
+    }
+  }
+
+  // ==========================================================
+  // 3. OBTENER MOVIMIENTOS ERP APROBADOS EN UNA SOLA CONSULTA
+  // ==========================================================
+
+  const ultimoAnio = aniosNumericos[aniosNumericos.length - 1];
+  const limiteHistorico = new Date(Date.UTC(ultimoAnio + 1, 0, 1));
+
+  let movimientosErp = [];
+
+  if (bodegaErpIds.size > 0 && productoIds.size > 0) {
+    movimientosErp = await prisma.movimientoERP.findMany({
+      where: {
+        bodegaErpId: {
+          in: [...bodegaErpIds.values()],
+        },
+
+        productoId: {
+          in: [...productoIds.values()],
+        },
+
+        estadoStock: {
+          equals: 'APROBADO',
+          mode: 'insensitive',
+        },
+
+        fechaMovimiento: {
+          lt: limiteHistorico,
+        },
+      },
+
+      // Orden cronológico ascendente para mantener en memoria
+      // el último movimiento de cada combinación bodega/producto.
+      // El ID ascendente conserva el desempate por ID descendente
+      // que utiliza la consulta de comparación original.
+      orderBy: [
+        { fechaMovimiento: 'asc' },
+        { id: 'asc' },
+      ],
+
+      select: {
+        id: true,
+        bodegaErpId: true,
+        productoId: true,
+        fechaMovimiento: true,
+        cantidadAcumulada: true,
+      },
+    });
+  }
+
+  // ==========================================================
+  // 4. AGRUPAR VALORIZADOS POR AÑO Y MES
+  // ==========================================================
+
+  const periodos = new Map();
+
+  for (const valorizado of valorizados) {
+    const clavePeriodo = `${valorizado.anio}-${valorizado.mes}`;
+
+    if (!periodos.has(clavePeriodo)) {
+      periodos.set(clavePeriodo, {
+        anio: valorizado.anio,
+        mes: valorizado.mes,
+        valorizados: [],
+      });
+    }
+
+    const correlacion =
+      valorizado.bodegaValorizado.correlaciones[0] ?? null;
+
+    periodos.get(clavePeriodo).valorizados.push({
+      bodegaErpId: correlacion?.bodegaErp?.id ?? null,
+      detalles: valorizado.detalles,
+    });
+  }
+
+  // ==========================================================
+  // 5. CALCULAR VALORES POR MES
+  // ==========================================================
+
+  const periodosOrdenados = [...periodos.values()].sort((a, b) => {
+    if (a.anio !== b.anio) {
+      return a.anio - b.anio;
+    }
+
+    return a.mes - b.mes;
+  });
+
+  const ultimoStockErp = new Map();
+  const resultados = [];
+  let indiceMovimiento = 0;
+
+  for (const periodo of periodosOrdenados) {
+    const finPeriodo = new Date(
+      Date.UTC(Number(periodo.anio), Number(periodo.mes), 1),
+    );
+
+    // Incorporar todos los movimientos aprobados anteriores al
+    // inicio del mes siguiente: equivale al cierre del período.
+    while (
+      indiceMovimiento < movimientosErp.length &&
+      movimientosErp[indiceMovimiento].fechaMovimiento < finPeriodo
+    ) {
+      const movimiento = movimientosErp[indiceMovimiento];
+
+      const clave =
+        `${movimiento.bodegaErpId.toString()}|` +
+        `${movimiento.productoId.toString()}`;
+
+      ultimoStockErp.set(clave, movimiento);
+      indiceMovimiento += 1;
+    }
+
+    let valorValorizado = 0;
+    let valorErp = 0;
+
+    for (const valorizado of periodo.valorizados) {
+      for (const detalle of valorizado.detalles) {
+        const valorUnitario = Number(detalle.valorUnitario.toString());
+        const valorTotal = Number(detalle.valorTotal.toString());
+
+        valorValorizado += valorTotal;
+
+        if (valorizado.bodegaErpId === null) {
+          continue;
+        }
+
+        const clave =
+          `${valorizado.bodegaErpId.toString()}|` +
+          `${detalle.productoId.toString()}`;
+
+        const movimiento = ultimoStockErp.get(clave);
+
+        if (!movimiento) {
+          continue;
+        }
+
+        const cantidadErp = Number(
+          movimiento.cantidadAcumulada.toString(),
+        );
+
+        valorErp += cantidadErp * valorUnitario;
+      }
+    }
+
+    resultados.push({
+      anio: Number(periodo.anio),
+      mes: Number(periodo.mes),
+      valorValorizado: Number(valorValorizado.toFixed(4)),
+      valorErp: Number(valorErp.toFixed(4)),
+    });
+  }
+
+  return resultados;
+}
+
+// ============================================================
 // DASHBOARD GENERAL
 // ============================================================
 //

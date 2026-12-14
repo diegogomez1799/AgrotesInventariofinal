@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Dashboard from "../pages/Dashboard";
 import AdminLayout from "../components/Admin/AdminLayout";
@@ -17,6 +17,9 @@ import Herbicidas from "../features/herbicidas/pages/Herbicidas";
 import LoginHerbicidas from "../features/herbicidas/pages/LoginHerbicidas";
 import ProtectedRouteHerbicidas from "../features/herbicidas/components/ProtectedRouteHerbicidas";
 
+// NUEVO: DASHBOARD ADMINISTRATIVO DE HERBICIDAS
+import HerbicidasDashboard from "../features/HerbicidasDashboard/pages/HerbicidasDashboard";
+
 // ============================================================
 // INICIO SEGÚN EL ROL
 // ============================================================
@@ -24,7 +27,6 @@ import ProtectedRouteHerbicidas from "../features/herbicidas/components/Protecte
 function InicioPorRol() {
   const rolSesion = localStorage.getItem("rolSesion");
 
-  // ADMINISTRADOR: CONTROL Y ANÁLISIS EN LA NUEVA INTERFAZ
   if (rolSesion === "ADMINISTRADOR") {
     return (
       <AdminLayout>
@@ -33,7 +35,6 @@ function InicioPorRol() {
     );
   }
 
-  // ALMACENISTA: INTERFAZ ORIGINAL
   return <Dashboard />;
 }
 
@@ -44,7 +45,6 @@ function InicioPorRol() {
 function ControlAnalisisPorRol() {
   const rolSesion = localStorage.getItem("rolSesion");
 
-  // ADMINISTRADOR: NUEVA INTERFAZ
   if (rolSesion === "ADMINISTRADOR") {
     return (
       <AdminLayout>
@@ -53,8 +53,26 @@ function ControlAnalisisPorRol() {
     );
   }
 
-  // ALMACENISTA: INTERFAZ ORIGINAL
   return <ControlAnalisis />;
+}
+
+// ============================================================
+// DASHBOARD DE HERBICIDAS
+// ACCESO EXCLUSIVO PARA ADMINISTRADOR DE AGROTES
+// ============================================================
+
+function HerbicidasDashboardPorRol() {
+  const rolSesion = localStorage.getItem("rolSesion");
+
+  if (rolSesion !== "ADMINISTRADOR") {
+    return <Navigate to="/" replace />;
+  }
+
+  return (
+    <AdminLayout>
+      <HerbicidasDashboard />
+    </AdminLayout>
+  );
 }
 
 // ============================================================
@@ -78,7 +96,7 @@ function AppRouter() {
           }
         />
 
-        {/* INICIO DE LA PWA PARA ACCESO DESDE EL PANEL ADMINISTRATIVO */}
+        {/* INICIO DE LA PWA */}
         <Route
           path="/inicio-pwa"
           element={
@@ -144,10 +162,20 @@ function AppRouter() {
           }
         />
 
+        {/* NUEVO: DASHBOARD ADMINISTRATIVO DE HERBICIDAS */}
+        <Route
+          path="/herbicidas/dashboard"
+          element={
+            <ProtectedRoute>
+              <HerbicidasDashboardPorRol />
+            </ProtectedRoute>
+          }
+        />
+
         {/* AUTENTICACIÓN INDEPENDIENTE DE HERBICIDAS */}
         <Route path="/herbicidas/login" element={<LoginHerbicidas />} />
 
-        {/* MÓDULO HERBICIDAS */}
+        {/* MÓDULO OPERATIVO DE HERBICIDAS */}
         <Route
           path="/herbicidas"
           element={

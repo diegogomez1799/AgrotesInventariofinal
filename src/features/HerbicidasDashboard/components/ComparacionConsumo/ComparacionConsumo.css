@@ -1,0 +1,368 @@
+/* ============================================================
+   COMPARACIÓN DE CONSUMO
+   Identidad visual AGROTES
+============================================================ */
+
+.hd-comparacion-panel {
+  width: 100%;
+  min-width: 0;
+  padding: 23px;
+
+  background: #ffffff;
+  border: 1px solid #e7ede7;
+  border-radius: 12px;
+
+  box-shadow: 0 3px 14px rgba(34, 60, 38, 0.045);
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #26352b;
+}
+
+.hd-comparacion-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.hd-comparacion-header h3 {
+  margin: 0;
+
+  color: #26352b;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+
+.hd-comparacion-header p {
+  margin: 7px 0 0;
+
+  color: #7b887e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hd-comparacion-legend {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-top: 5px;
+  flex-shrink: 0;
+}
+
+.hd-comparacion-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #657368;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hd-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.hd-legend-dot--real {
+  background: #245f2e;
+}
+
+.hd-legend-dot--recomendado {
+  background: #a9c9ad;
+}
+
+/* ============================================================
+   LISTA DE HERBICIDAS
+============================================================ */
+
+.hd-comparacion-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hd-comparacion-item {
+  min-width: 0;
+  padding: 17px 18px 14px;
+
+  background: #fafcfb;
+  border: 1px solid #e7ede7;
+  border-radius: 10px;
+
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.hd-comparacion-item:hover {
+  border-color: #cfdfd1;
+  box-shadow: 0 3px 10px rgba(34, 60, 38, 0.045);
+}
+
+.hd-comparacion-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hd-comparacion-producto {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hd-comparacion-producto h4 {
+  margin: 0;
+
+  color: #26352b;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: -0.1px;
+}
+
+.hd-comparacion-producto > span {
+  padding: 3px 7px;
+
+  background: #edf5ee;
+  border-radius: 5px;
+
+  color: #64806a;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   DESVIACIÓN
+============================================================ */
+
+.hd-desviacion {
+  flex-shrink: 0;
+  padding: 5px 8px;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-desviacion--positiva {
+  background: #f8ece9;
+  color: #a84d3e;
+}
+
+.hd-desviacion--negativa {
+  background: #edf5ee;
+  color: #245f2e;
+}
+
+.hd-desviacion--neutral {
+  background: #f0f3f0;
+  color: #657368;
+}
+
+/* ============================================================
+   GRÁFICA
+============================================================ */
+
+.hd-comparacion-chart {
+  width: 100%;
+  height: 76px;
+  margin-top: 13px;
+}
+
+.hd-comparacion-chart .recharts-wrapper {
+  outline: none;
+}
+
+.hd-comparacion-chart .recharts-surface {
+  overflow: visible;
+}
+
+/* ============================================================
+   VALORES
+============================================================ */
+
+.hd-comparacion-valores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  padding-top: 10px;
+  border-top: 1px solid #e9eee9;
+}
+
+.hd-comparacion-valores > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hd-comparacion-valores span {
+  color: #7b887e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hd-comparacion-valores strong {
+  color: #26352b;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.hd-comparacion-valores small {
+  color: #7b887e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   INFORMACIÓN INFERIOR
+============================================================ */
+
+.hd-comparacion-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 13px;
+  padding-top: 10px;
+
+  border-top: 1px solid #e9eee9;
+}
+
+.hd-comparacion-footer span {
+  color: #7b887e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   TOOLTIP
+============================================================ */
+
+.hd-comparacion-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  padding: 12px 14px;
+
+  background: #ffffff;
+  border: 1px solid #e7ede7;
+  border-radius: 9px;
+
+  box-shadow: 0 5px 18px rgba(34, 60, 38, 0.12);
+
+  color: #26352b;
+  font-size: 11px;
+}
+
+.hd-comparacion-tooltip > strong {
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+
+.hd-comparacion-tooltip > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hd-comparacion-tooltip b {
+  margin-left: auto;
+  padding-left: 8px;
+  white-space: nowrap;
+}
+
+.hd-tooltip-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.hd-tooltip-dot--real {
+  background: #245f2e;
+}
+
+.hd-tooltip-dot--recomendado {
+  background: #a9c9ad;
+}
+
+/* ============================================================
+   NOTA
+============================================================ */
+
+.hd-comparacion-nota {
+  margin-top: 17px;
+  padding-top: 13px;
+
+  border-top: 1px solid #e9eee9;
+}
+
+.hd-comparacion-nota span {
+  color: #7b887e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.hd-comparacion-empty {
+  padding: 35px 20px;
+  color: #7b887e;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+
+@media (max-width: 900px) {
+  .hd-comparacion-lista {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .hd-comparacion-panel {
+    padding: 18px 15px;
+  }
+
+  .hd-comparacion-header {
+    flex-direction: column;
+    gap: 13px;
+    margin-bottom: 19px;
+  }
+
+  .hd-comparacion-header h3 {
+    font-size: 17px;
+  }
+
+  .hd-comparacion-legend {
+    padding-top: 0;
+  }
+
+  .hd-comparacion-item {
+    padding: 15px 13px 12px;
+  }
+
+  .hd-comparacion-producto h4 {
+    font-size: 12px;
+  }
+
+  .hd-comparacion-valores strong {
+    font-size: 12px;
+  }
+}

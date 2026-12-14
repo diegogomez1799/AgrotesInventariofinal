@@ -2,6 +2,7 @@ import * as catalogo from "../service/herbicidasCatalogoService.js";
 import * as movimientosService from "../service/herbicidasMovimientosService.js";
 import * as alertasService from "../service/herbicidasAlertasService.js";
 import * as ampliacionesService from "../service/herbicidasAmpliacionesService.js";
+import * as analisisService from "../service/herbicidasAnalisisService.js";
 import * as ciclosService from "../service/herbicidasCiclosService.js";
 import * as observacionesService from "../service/herbicidasObservacionesService.js";
 function serializar(datos) {
@@ -387,5 +388,15 @@ export function crearObservacion(req, res) {
     res,
     () => observacionesService.crearObservacion(req.body, req.usuarioHerbicida),
     201,
+  );
+}
+
+// ------------------------------------------------------------
+// ANÁLISIS Y ESTADÍSTICAS DE CONSUMO
+// ------------------------------------------------------------
+
+export function obtenerAnalisisConsumo(req, res) {
+  return responder(res, () =>
+    analisisService.obtenerAnalisisConsumo(req.query, req.usuarioHerbicida),
   );
 }

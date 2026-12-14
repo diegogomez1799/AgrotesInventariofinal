@@ -1,0 +1,391 @@
+/* ============================================================
+   AGROTES - DASHBOARD HERBICIDAS
+   Identidad visual homologada con Control y Análisis
+============================================================ */
+
+.hd-dashboard {
+  --hd-green: #245f2e;
+  --hd-green-dark: #1d5127;
+  --hd-green-soft: #edf5ee;
+
+  --hd-text: #26352b;
+  --hd-muted: #7b887e;
+
+  --hd-border: #e7ede7;
+  --hd-background: #f5f7f5;
+  --hd-white: #ffffff;
+
+  --hd-shadow: 0 3px 14px rgba(34, 60, 38, 0.045);
+
+  width: 100%;
+  min-height: 100%;
+  padding: 4px 0 32px;
+
+  display: flex;
+  flex-direction: column;
+
+  background: transparent;
+  color: var(--hd-text);
+
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.hd-dashboard,
+.hd-dashboard * {
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   CONTENEDOR GENERAL
+============================================================ */
+
+.hd-container {
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+/* ============================================================
+   CABECERA
+   MISMO PATRÓN DE CONTROL Y ANÁLISIS
+============================================================ */
+
+.hd-header {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  background: transparent;
+  color: var(--hd-text);
+
+  border-bottom: 1px solid var(--hd-border);
+}
+
+.hd-header__copy {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hd-header__copy h2 {
+  margin: 0;
+
+  color: var(--hd-text);
+
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 750;
+  letter-spacing: -0.9px;
+  line-height: 1.2;
+}
+
+.hd-header__copy p {
+  max-width: 850px;
+  margin: 0;
+
+  color: var(--hd-muted);
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.hd-header__actions {
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+/* ============================================================
+   BOTÓN ACTUALIZAR
+============================================================ */
+
+.hd-refresh {
+  min-height: 42px;
+  padding: 0 15px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border: 1px solid #dce7dd;
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: var(--hd-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow: 0 2px 7px rgba(34, 60, 38, 0.045);
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.hd-refresh:hover:not(:disabled) {
+  border-color: #c4d9c7;
+  background: #f5f9f5;
+  color: var(--hd-green-dark);
+
+  box-shadow: 0 4px 12px rgba(34, 60, 38, 0.08);
+  transform: translateY(-1px);
+}
+
+.hd-refresh:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hd-refresh--loading {
+  animation: hd-spin 1s linear infinite;
+}
+
+@keyframes hd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   CONTENIDO
+============================================================ */
+
+.hd-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.hd-dashboard-content {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ============================================================
+   ERROR
+============================================================ */
+
+.hd-error {
+  width: 100%;
+  padding: 14px 17px;
+
+  border: 1px solid #f1d3d1;
+  border-left: 4px solid #d9534f;
+  border-radius: 9px;
+
+  background: #fff8f7;
+  color: #a53632;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   CARGA
+============================================================ */
+
+.hd-loading {
+  width: 100%;
+  min-height: 280px;
+  padding: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--hd-border);
+  border-radius: 12px;
+
+  background: var(--hd-white);
+  box-shadow: var(--hd-shadow);
+
+  color: var(--hd-green);
+
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* ============================================================
+   ESPACIO ANALÍTICO
+============================================================ */
+
+.hd-chart-placeholder {
+  width: 100%;
+  min-height: 220px;
+  padding: 24px;
+
+  border: 1px solid var(--hd-border);
+  border-radius: 12px;
+
+  background: var(--hd-white);
+  box-shadow: var(--hd-shadow);
+}
+
+.hd-section-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+
+  color: var(--hd-green);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+
+.hd-chart-placeholder h3 {
+  margin: 0;
+
+  color: var(--hd-text);
+
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.hd-chart-placeholder p {
+  max-width: 650px;
+  margin: 8px 0 0;
+
+  color: var(--hd-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   SIN INFORMACIÓN
+============================================================ */
+
+.hd-empty {
+  width: 100%;
+  min-height: 300px;
+  padding: 35px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--hd-border);
+  border-radius: 12px;
+
+  background: var(--hd-white);
+  box-shadow: var(--hd-shadow);
+
+  text-align: center;
+}
+
+.hd-empty h3 {
+  margin: 0 0 8px;
+
+  color: var(--hd-text);
+
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.hd-empty p {
+  max-width: 420px;
+  margin: 0;
+
+  color: var(--hd-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   RESPONSIVE - PORTÁTILES Y TABLETS
+============================================================ */
+
+@media (max-width: 1100px) {
+  .hd-container {
+    gap: 19px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE - CELULARES
+============================================================ */
+
+@media (max-width: 760px) {
+  .hd-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+
+  .hd-header__actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 650px) {
+  .hd-dashboard {
+    padding-bottom: 20px;
+  }
+
+  .hd-container {
+    gap: 16px;
+  }
+
+  .hd-header {
+    padding-bottom: 15px;
+  }
+
+  .hd-header__copy h2 {
+    font-size: 22px;
+  }
+
+  .hd-header__copy p {
+    font-size: 12px;
+  }
+
+  .hd-refresh {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .hd-dashboard-content {
+    gap: 16px;
+  }
+
+  .hd-chart-placeholder {
+    padding: 20px;
+  }
+
+  .hd-empty {
+    min-height: 250px;
+    padding: 22px;
+  }
+}

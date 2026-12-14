@@ -1,4 +1,5 @@
 import prisma from "../config/prisma.js";
+import { Prisma } from "@prisma/client";
 
 // ============================================================
 // ERROR CONTROLADO: IMPORTACIÓN ERP YA EXISTE
@@ -246,35 +247,21 @@ async function prepararProductos(tx, movimientos) {
   }
 
   // ----------------------------------------------------------
-  // ACTUALIZAR EXISTENTES
+  // ACTUALIZAR EXISTENTES EN BLOQUE
   // ----------------------------------------------------------
   //
-  // Los hacemos solamente cuando cambió información del
-  // producto.
+  // Solo se comparan los productos que ya existían antes
+  // de crear los faltantes. Los productos nuevos ya se crean
+  // con la información recibida del Excel.
   //
-  // Esto evita escribir innecesariamente.
+  // Las actualizaciones se agrupan en lotes para evitar una
+  // consulta UPDATE individual por cada producto modificado.
   //
   // ----------------------------------------------------------
 
-  const productosActuales =
-    productosNuevos.length > 0
-      ? await tx.producto.findMany({
-          where: {
-            codigo: {
-              in: codigos,
-            },
-          },
+  const productosPorActualizar = [];
 
-          select: {
-            id: true,
-            codigo: true,
-            nombre: true,
-            unidadMedida: true,
-          },
-        })
-      : productosExistentes;
-
-  for (const productoActual of productosActuales) {
+  for (const productoActual of productosExistentes) {
     const productoFuente = productosPorCodigo.get(productoActual.codigo);
 
     if (!productoFuente) {
@@ -287,22 +274,55 @@ async function prepararProductos(tx, movimientos) {
       productoActual.unidadMedida !== productoFuente.unidadMedida;
 
     if (cambioNombre || cambioUnidad) {
-      await tx.producto.update({
-        where: {
-          id: productoActual.id,
-        },
-
-        data: {
-          nombre: productoFuente.nombre,
-
-          unidadMedida: productoFuente.unidadMedida,
-
-          activo: true,
-
-          fechaActualizacion: new Date(),
-        },
+      productosPorActualizar.push({
+        codigo: productoActual.codigo,
+        nombre: productoFuente.nombre,
+        unidadMedida: productoFuente.unidadMedida,
+        fechaActualizacion: new Date(),
       });
     }
+  }
+
+  const TAMANO_LOTE_ACTUALIZACION = 500;
+
+  for (
+    let inicio = 0;
+    inicio < productosPorActualizar.length;
+    inicio += TAMANO_LOTE_ACTUALIZACION
+  ) {
+    const lote = productosPorActualizar.slice(
+      inicio,
+      inicio + TAMANO_LOTE_ACTUALIZACION,
+    );
+
+    const valores = lote.map(
+      (producto) => Prisma.sql`(
+        ${producto.codigo},
+        ${producto.nombre},
+        ${producto.unidadMedida},
+        ${producto.fechaActualizacion}
+      )`,
+    );
+
+    await tx.$executeRaw(
+      Prisma.sql`
+        UPDATE "productos" AS p
+        SET
+          "nombre" = v."nombre",
+          "unidad_medida" = v."unidad_medida",
+          "activo" = TRUE,
+          "fecha_actualizacion" = v."fecha_actualizacion"::timestamptz
+        FROM (
+          VALUES ${Prisma.join(valores)}
+        ) AS v(
+          "codigo",
+          "nombre",
+          "unidad_medida",
+          "fecha_actualizacion"
+        )
+        WHERE p."codigo" = v."codigo"
+      `,
+    );
   }
 
   // ----------------------------------------------------------

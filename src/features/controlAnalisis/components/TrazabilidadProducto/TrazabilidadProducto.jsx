@@ -299,6 +299,25 @@ export default function TrazabilidadProducto({
   }
 
   // ==========================================================
+  // BUSCAR
+  // ==========================================================
+
+  async function manejarBusqueda(evento) {
+    evento.preventDefault();
+
+    if (!productoSeleccionado) {
+      setError("Selecciona un producto de la lista de resultados.");
+      setDatos(null);
+      setMostrarSugerencias(sugerencias.length > 0);
+      return;
+    }
+
+    setPagina(1);
+
+    await cargarTrazabilidad(productoSeleccionado.codigo, 1);
+  }
+
+  // ==========================================================
   // EVOLUCIÓN
   // ==========================================================
 
@@ -335,50 +354,6 @@ export default function TrazabilidadProducto({
     return datos.bodegas;
   }, [datos]);
 
-  // ==========================================================
-  // MOVIMIENTOS
-  // ==========================================================
-
-  const movimientos = datos?.movimientos?.items ?? [];
-
-  const paginacion = datos?.movimientos?.paginacion ?? null;
-
-  const totalPaginas = Number(paginacion?.totalPaginas ?? 1);
-
-  const paginaActual = Number(paginacion?.pagina ?? pagina);
-
-  // ==========================================================
-  // CAMBIAR PÁGINA
-  // ==========================================================
-
-  async function manejarPagina(nuevaPagina) {
-    if (cargando || nuevaPagina < 1 || nuevaPagina > totalPaginas) {
-      return;
-    }
-
-    setPagina(nuevaPagina);
-
-    await cargarTrazabilidad(productoSeleccionado?.codigo, nuevaPagina);
-  }
-
-  // ==========================================================
-  // BUSCAR
-  // ==========================================================
-
-  async function manejarBusqueda(evento) {
-    evento.preventDefault();
-
-    if (!productoSeleccionado) {
-      setError("Selecciona un producto de la lista de resultados.");
-      setDatos(null);
-      setMostrarSugerencias(sugerencias.length > 0);
-      return;
-    }
-
-    setPagina(1);
-
-    await cargarTrazabilidad(productoSeleccionado.codigo, 1);
-  }
 
   // ==========================================================
   // CERRAR CON ESCAPE
@@ -444,8 +419,7 @@ export default function TrazabilidadProducto({
             </h2>
 
             <p className="trazabilidad-producto__subtitle">
-              Evolución, existencias y movimientos aprobados del producto
-              seleccionado.
+              Resumen del inventario y diferencias del producto seleccionado.
             </p>
           </div>
 
@@ -591,9 +565,7 @@ export default function TrazabilidadProducto({
                 <span>BODEGA</span>
 
                 <strong>
-                  {datos.filtros?.bodegaId
-                    ? (bodegas[0]?.bodegaValorizado?.nombre ?? "Seleccionada")
-                    : "Todas"}
+                  {datos.filtros?.bodegaId ? "Seleccionada" : "Todas"}
                 </strong>
               </div>
             </section>
@@ -658,44 +630,6 @@ export default function TrazabilidadProducto({
                   {formatearMoneda(datos.resumen?.diferencia)}
                 </strong>
               </article>
-            </section>
-
-            {/* ==============================================
-                MOVIMIENTO DEL PERÍODO
-            ============================================== */}
-
-            <section className="trazabilidad-producto__flow">
-              <div>
-                <span>ENTRADAS</span>
-
-                <strong>{formatearNumero(datos.resumen?.entradas)}</strong>
-              </div>
-
-              <div>
-                <span>SALIDAS</span>
-
-                <strong>{formatearNumero(datos.resumen?.salidas)}</strong>
-              </div>
-
-              <div>
-                <span>NETO</span>
-
-                <strong>{formatearNumero(datos.resumen?.neto)}</strong>
-              </div>
-
-              <div>
-                <span>MOVIMIENTOS APROBADOS</span>
-
-                <strong>
-                  {formatearNumero(datos.resumen?.movimientosAprobados, 0)}
-                </strong>
-              </div>
-
-              <div>
-                <span>BODEGAS</span>
-
-                <strong>{formatearNumero(datos.resumen?.bodegas, 0)}</strong>
-              </div>
             </section>
 
             {/* ==============================================
@@ -792,10 +726,6 @@ export default function TrazabilidadProducto({
                   <h3>Existencia por bodega</h3>
                 </div>
 
-                <span>
-                  {bodegas.length} bodega
-                  {bodegas.length === 1 ? "" : "s"}
-                </span>
               </div>
 
               {bodegas.length === 0 ? (
@@ -868,129 +798,6 @@ export default function TrazabilidadProducto({
               )}
             </section>
 
-            {/* ==============================================
-                MOVIMIENTOS
-            ============================================== */}
-
-            <section className="trazabilidad-producto__section">
-              <div className="trazabilidad-producto__section-header">
-                <div>
-                  <span className="trazabilidad-producto__section-eyebrow">
-                    ERP
-                  </span>
-
-                  <h3>Movimientos aprobados</h3>
-                </div>
-
-                {paginacion && (
-                  <span>{formatearNumero(paginacion.total, 0)} registros</span>
-                )}
-              </div>
-
-              {movimientos.length === 0 ? (
-                <div className="trazabilidad-producto__empty">
-                  No hay movimientos aprobados para mostrar.
-                </div>
-              ) : (
-                <>
-                  <div className="trazabilidad-producto__table-wrapper">
-                    <table className="trazabilidad-producto__table">
-                      <thead>
-                        <tr>
-                          <th>Fecha</th>
-                          <th>Bodega</th>
-                          <th>Documento</th>
-                          <th>Socio / referencia</th>
-                          <th className="numeric">Entrada</th>
-                          <th className="numeric">Salida</th>
-                          <th className="numeric">Acumulado</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {movimientos.map((movimiento) => (
-                          <tr key={movimiento.id}>
-                            <td>{formatearFecha(movimiento.fecha)}</td>
-
-                            <td>{movimiento.bodega?.nombre ?? "—"}</td>
-
-                            <td>
-                              <strong>{movimiento.documento ?? "—"}</strong>
-
-                              <small>
-                                {movimiento.numeroDocumentoReferencia ??
-                                  "Sin referencia"}
-                              </small>
-                            </td>
-
-                            <td>
-                              <strong>{movimiento.socioNegocio ?? "—"}</strong>
-
-                              <small>{movimiento.observacion ?? ""}</small>
-                            </td>
-
-                            <td className="numeric">
-                              {formatearNumero(movimiento.entrada)}
-                            </td>
-
-                            <td className="numeric">
-                              {formatearNumero(movimiento.salida)}
-                            </td>
-
-                            <td className="numeric">
-                              {formatearNumero(movimiento.cantidadAcumulada)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* ========================================
-                      PAGINACIÓN
-                  ======================================== */}
-
-                  {totalPaginas > 1 && (
-                    <div className="trazabilidad-producto__pagination">
-                      <button
-                        type="button"
-                        onClick={() => manejarPagina(paginaActual - 1)}
-                        disabled={cargando || paginaActual <= 1}
-                      >
-                        Anterior
-                      </button>
-
-                      <span>
-                        Página <strong>{paginaActual}</strong> de{" "}
-                        <strong>{totalPaginas}</strong>
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => manejarPagina(paginaActual + 1)}
-                        disabled={cargando || paginaActual >= totalPaginas}
-                      >
-                        Siguiente
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
-            </section>
-
-            {/* ==============================================
-                REGLAS
-            ============================================== */}
-
-            {Array.isArray(datos.reglas) && datos.reglas.length > 0 && (
-              <section className="trazabilidad-producto__rules">
-                <strong>Criterio del análisis</strong>
-
-                {datos.reglas.map((regla, indice) => (
-                  <span key={indice}>{regla}</span>
-                ))}
-              </section>
-            )}
           </div>
         )}
       </section>

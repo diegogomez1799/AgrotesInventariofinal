@@ -29,12 +29,18 @@ function AdminHeader() {
 
   const inicialUsuario = usuario.trim().charAt(0).toUpperCase() || "A";
 
+  // Rutas correspondientes al Dashboard.
   const dashboardActivo =
-    location.pathname === "/" || location.pathname === "/control-analisis";
+    location.pathname === "/" ||
+    location.pathname === "/control-analisis" ||
+    location.pathname === "/herbicidas/dashboard" ||
+    location.pathname.startsWith("/herbicidas/dashboard/");
 
+  // El dashboard de Herbicidas pertenece a Dashboard, no a Apps.
   const appsActivo =
     location.pathname === "/inicio-pwa" ||
-    location.pathname.startsWith("/herbicidas");
+    (location.pathname.startsWith("/herbicidas") &&
+      !location.pathname.startsWith("/herbicidas/dashboard"));
 
   const cerrarMenus = () => {
     setMenuAbierto(null);
@@ -151,7 +157,9 @@ function AdminHeader() {
               <span className="admin-nav-symbol" aria-hidden="true">
                 <LayoutDashboard size={18} strokeWidth={1.8} />
               </span>
+
               <span>Dashboard</span>
+
               <span className="admin-chevron" aria-hidden="true">
                 <ChevronDown size={15} strokeWidth={1.9} />
               </span>
@@ -175,29 +183,40 @@ function AdminHeader() {
                   <span className="admin-dropdown-symbol" aria-hidden="true">
                     <ChartNoAxesCombined size={19} strokeWidth={1.8} />
                   </span>
+
                   <span className="admin-dropdown-copy">
                     <strong>General</strong>
                     <small>Control y análisis general</small>
                   </span>
+
                   <span className="admin-dropdown-arrow" aria-hidden="true">
                     →
                   </span>
                 </NavLink>
 
-                <div
-                  className="admin-dropdown-link admin-dropdown-disabled"
-                  aria-disabled="true"
-                  title="Disponible en una siguiente fase"
+                {/* Dashboard de Herbicidas */}
+                <NavLink
+                  to="/herbicidas/dashboard"
+                  className={({ isActive }) =>
+                    `admin-dropdown-link ${
+                      isActive ? "admin-dropdown-link-active" : ""
+                    }`
+                  }
+                  onClick={cerrarMenus}
                 >
                   <span className="admin-dropdown-symbol" aria-hidden="true">
                     <Leaf size={19} strokeWidth={1.8} />
                   </span>
+
                   <span className="admin-dropdown-copy">
                     <strong>Herbicidas</strong>
                     <small>Indicadores y análisis del módulo</small>
                   </span>
-                  <span className="admin-coming-soon">PRÓXIMAMENTE</span>
-                </div>
+
+                  <span className="admin-dropdown-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </NavLink>
               </div>
             )}
           </div>
@@ -213,7 +232,9 @@ function AdminHeader() {
               <span className="admin-nav-symbol" aria-hidden="true">
                 <Grid2X2 size={18} strokeWidth={1.8} />
               </span>
+
               <span>Apps</span>
+
               <span className="admin-chevron" aria-hidden="true">
                 <ChevronDown size={15} strokeWidth={1.9} />
               </span>
@@ -233,10 +254,12 @@ function AdminHeader() {
                   <span className="admin-dropdown-symbol" aria-hidden="true">
                     <Package size={19} strokeWidth={1.8} />
                   </span>
+
                   <span className="admin-dropdown-copy">
                     <strong>Inventario</strong>
                     <small>Gestión y contabilización</small>
                   </span>
+
                   <span className="admin-dropdown-arrow" aria-hidden="true">
                     →
                   </span>
@@ -250,10 +273,12 @@ function AdminHeader() {
                   <span className="admin-dropdown-symbol" aria-hidden="true">
                     <Leaf size={19} strokeWidth={1.8} />
                   </span>
+
                   <span className="admin-dropdown-copy">
                     <strong>Herbicidas</strong>
                     <small>Gestión de herbicidas</small>
                   </span>
+
                   <span className="admin-dropdown-arrow" aria-hidden="true">
                     →
                   </span>
@@ -262,7 +287,7 @@ function AdminHeader() {
             )}
           </div>
 
-          {/* Reportes: encabezado reservado para una futura organización */}
+          {/* Reportes */}
           <div className="admin-nav-item">
             <div className="admin-nav-link" aria-disabled="true">
               <span className="admin-nav-symbol" aria-hidden="true">
@@ -272,7 +297,7 @@ function AdminHeader() {
             </div>
           </div>
 
-          {/* Administración: encabezado reservado para una futura organización */}
+          {/* Administración */}
           <div className="admin-nav-item">
             <div className="admin-nav-trigger" aria-disabled="true">
               <span className="admin-nav-symbol" aria-hidden="true">

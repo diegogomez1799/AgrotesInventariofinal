@@ -15,6 +15,7 @@ import controlAnalisisRoutes from "./routes/controlAnalisisRoutes.js";
 import authHerbicidaRoutes from "./routes/authHerbicidaRoutes.js";
 const app = express();
 import herbicidasRoutes from "./routes/herbicidasRoutes.js";
+import herbicidasDashboardRoutes from "./routes/herbicidasDashboardRoutes.js";
 // ============================================================
 // RUTAS ABSOLUTAS
 // ============================================================
@@ -77,6 +78,12 @@ app.use("/api/bodega-correlacion", bodegaCorrelacionRoutes);
 
 app.use("/api/herbicidas/auth", authHerbicidaRoutes);
 app.use("/api/herbicidas", herbicidasRoutes);
+
+// ============================================================
+// RUTAS DASHBOARD ADMINISTRATIVO HERBICIDAS
+// ============================================================
+
+app.use("/api/herbicidas-dashboard", herbicidasDashboardRoutes);
 // ============================================================
 // RUTAS VALORIZADO
 // ============================================================

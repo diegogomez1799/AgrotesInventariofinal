@@ -775,14 +775,7 @@ function Herbicidas() {
    * Se ejecuta después de registrar un movimiento.
    */
   const finalizarRegistro = async () => {
-    setMostrarFormularioMovimiento(false);
-    setSeccion("movimientos");
-
-    setPaginacionMovimientos((actual) => ({
-      ...actual,
-      pagina: 1,
-    }));
-
+    // Actualizar los datos del módulo sin cerrar el formulario ni cambiar de sección.
     await cargarDatos();
   };
 

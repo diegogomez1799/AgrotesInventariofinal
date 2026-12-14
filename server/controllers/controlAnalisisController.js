@@ -9,6 +9,7 @@
 import {
   obtenerComparacionErpValorizado,
   obtenerDashboardGeneral,
+  obtenerEvolucionHistorica,
 } from "../service/controlAnalisisService.js";
 
 import {
@@ -208,6 +209,90 @@ export async function consultarComparacionErpValorizado(req, res, next) {
         mensaje: "No existe información valorizada para el período solicitado.",
       });
     }
+
+    return res.json({
+      ok: true,
+      datos: convertirParaJson(resultado),
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+// ============================================================
+// EVOLUCIÓN HISTÓRICA ERP VS VALORIZADO
+// ============================================================
+//
+// GET /api/control-analisis/evolucion-historica
+//
+// Ejemplo:
+// /api/control-analisis/evolucion-historica?anios=2026,2027
+//
+// Opcional:
+// &bodegaId=9
+//
+// ============================================================
+
+export async function consultarEvolucionHistorica(req, res, next) {
+  try {
+    const { anios, bodegaId } = req.query;
+
+    // ----------------------------------------------------------
+    // VALIDAR AÑOS
+    // ----------------------------------------------------------
+
+    const listaAnios = Array.isArray(anios)
+      ? anios.flatMap((valor) => String(valor).split(","))
+      : String(anios ?? "").split(",");
+
+    const aniosLimpios = listaAnios
+      .map((valor) => valor.trim())
+      .filter(Boolean);
+
+    if (aniosLimpios.length === 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Debe proporcionar al menos un año para consultar la evolución histórica.",
+      });
+    }
+
+    for (const anio of aniosLimpios) {
+      const errorAnio = validarAnio(anio);
+
+      if (errorAnio) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: errorAnio,
+        });
+      }
+    }
+
+    const aniosUnicos = [...new Set(aniosLimpios.map(Number))];
+
+    // ----------------------------------------------------------
+    // VALIDAR BODEGA
+    // ----------------------------------------------------------
+
+    if (bodegaId !== undefined && bodegaId !== null && bodegaId !== "") {
+      const errorBodega = validarEnteroPositivo(bodegaId, "bodegaId");
+
+      if (errorBodega) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: errorBodega,
+        });
+      }
+    }
+
+    // ----------------------------------------------------------
+    // CONSULTAR EVOLUCIÓN HISTÓRICA
+    // ----------------------------------------------------------
+
+    const resultado = await obtenerEvolucionHistorica({
+      anios: aniosUnicos,
+      bodegaId,
+    });
 
     return res.json({
       ok: true,

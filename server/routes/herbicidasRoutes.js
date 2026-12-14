@@ -39,6 +39,7 @@ import {
   crearObservacion,
   editarMovimiento,
   reiniciarCiclo,
+  obtenerAnalisisConsumo,
 } from "../controllers/herbicidasController.js";
 
 import {
@@ -137,7 +138,8 @@ router.patch("/catalogo/:id", soloSuperadmin, editarHerbicida);
 
 // MOVIMIENTOS Y EXISTENCIAS
 router.get("/movimientos", obtenerMovimientos);
-
+// ANÁLISIS DE CONSUMO
+router.get("/analisis/consumo", obtenerAnalisisConsumo);
 // Registrar aplicaciones con varios herbicidas.
 // Solo SUPERADMIN y ALMACENISTA pueden registrar aplicaciones.
 router.post(

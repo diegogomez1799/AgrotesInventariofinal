@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { Prisma } from "@prisma/client";
 
 import prisma from "../config/prisma.js";
 
@@ -253,38 +254,76 @@ async function prepararProductos(tx, productos) {
       : productosExistentes;
 
   // ==========================================================
-  // ACTUALIZAR MAESTRO DE PRODUCTOS
+  // ACTUALIZAR MAESTRO DE PRODUCTOS EN BLOQUE
+  // ==========================================================
+  //
+  // Evita ejecutar un UPDATE individual por producto.
+  // Las actualizaciones se agrupan en lotes para reducir
+  // consultas y mantener acotado el número de parámetros.
+  //
   // ==========================================================
 
-  for (const productoActual of productosActuales) {
-    const productoFuente = productosPorCodigo.get(productoActual.codigo);
+  const productosPorActualizar = productosActuales
+    .map((productoActual) => {
+      const productoFuente = productosPorCodigo.get(productoActual.codigo);
 
-    if (!productoFuente) {
-      continue;
-    }
+      if (!productoFuente) {
+        return null;
+      }
 
-    const cambioNombre = productoActual.nombre !== productoFuente.nombre;
+      const cambioNombre = productoActual.nombre !== productoFuente.nombre;
 
-    const cambioUnidad =
-      productoActual.unidadMedida !== productoFuente.unidadMedida;
+      const cambioUnidad =
+        productoActual.unidadMedida !== productoFuente.unidadMedida;
 
-    if (cambioNombre || cambioUnidad) {
-      await tx.producto.update({
-        where: {
-          id: productoActual.id,
-        },
+      if (!cambioNombre && !cambioUnidad) {
+        return null;
+      }
 
-        data: {
-          nombre: productoFuente.nombre,
+      return {
+        codigo: productoActual.codigo,
+        nombre: productoFuente.nombre,
+        unidadMedida: productoFuente.unidadMedida,
+      };
+    })
+    .filter(Boolean);
 
-          unidadMedida: productoFuente.unidadMedida,
+  const TAMANO_LOTE_ACTUALIZACION = 500;
 
-          activo: true,
+  for (
+    let inicio = 0;
+    inicio < productosPorActualizar.length;
+    inicio += TAMANO_LOTE_ACTUALIZACION
+  ) {
+    const lote = productosPorActualizar.slice(
+      inicio,
+      inicio + TAMANO_LOTE_ACTUALIZACION,
+    );
 
-          fechaActualizacion: new Date(),
-        },
-      });
-    }
+    const valores = lote.map((producto) => Prisma.sql`(
+      ${producto.codigo},
+      ${producto.nombre},
+      ${producto.unidadMedida}
+    )`);
+
+    await tx.$executeRaw(Prisma.sql`
+      UPDATE "productos" AS p
+      SET
+        "nombre" = v.nombre,
+        "unidad_medida" = v.unidad_medida,
+        "activo" = TRUE,
+        "fecha_actualizacion" = NOW()
+      FROM (
+        VALUES ${Prisma.join(valores)}
+      ) AS v(codigo, nombre, unidad_medida)
+      WHERE
+        p.codigo = v.codigo
+        AND (
+          p.nombre IS DISTINCT FROM v.nombre
+          OR p.unidad_medida IS DISTINCT FROM v.unidad_medida
+          OR p.activo IS DISTINCT FROM TRUE
+        )
+    `);
   }
 
   // ==========================================================
@@ -818,7 +857,7 @@ export async function guardarImportacionValorizado(datos, opciones = {}) {
       };
     },
     {
-      timeout: 60000,
+      timeout: 120000,
 
       maxWait: 10000,
     },

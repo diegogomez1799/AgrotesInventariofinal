@@ -296,3 +296,182 @@
     font-size: 9px;
   }
 }
+
+/* CONTROLES DE COMPARACIÓN POR AÑO Y TIPO DE VALOR */
+.evolucion-inventario__controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  width: 100%;
+  margin: 4px 0 8px;
+}
+
+.evolucion-inventario__years {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.evolucion-inventario__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 142px;
+  color: var(--ei-muted);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.9px;
+}
+
+.evolucion-inventario__field select {
+  min-width: 142px;
+  min-height: 34px;
+  padding: 0 28px 0 10px;
+  border: 1px solid rgba(216, 229, 218, 1);
+  border-radius: 9px;
+  outline: none;
+  background: linear-gradient(135deg, #edf5ee, #fffdf8);
+  color: var(--ei-ink);
+  box-shadow: 0 3px 9px rgba(25, 61, 43, 0.055);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.evolucion-inventario__field select:hover:not(:disabled),
+.evolucion-inventario__field select:focus-visible {
+  border-color: #a9c7ae;
+  box-shadow: 0 0 0 3px rgba(40, 122, 72, 0.1);
+}
+
+.evolucion-inventario__field select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.evolucion-inventario__series-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  min-height: 36px;
+  color: var(--ei-ink);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.evolucion-inventario__controls-label {
+  color: var(--ei-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.evolucion-inventario__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.evolucion-inventario__toggle input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--ei-green);
+  cursor: pointer;
+}
+
+.evolucion-inventario__toggle-dot {
+  display: inline-block;
+  width: 17px;
+  height: 3px;
+  border-radius: 3px;
+}
+
+.evolucion-inventario__toggle-dot--erp { background: #287a48; }
+.evolucion-inventario__toggle-dot--valorizado { background: #a97842; }
+
+@media (max-width: 600px) {
+  .evolucion-inventario__controls,
+  .evolucion-inventario__years,
+  .evolucion-inventario__series-controls {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .evolucion-inventario__field,
+  .evolucion-inventario__field select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .evolucion-inventario__field { flex: 1 1 125px; }
+  .evolucion-inventario__series-controls { gap: 9px 12px; }
+}
+
+/* DISTRIBUCIÓN EN DOS MITADES: GRÁFICA Y ESPACIO RESERVADO */
+.evolucion-inventario__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: stretch;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 335px;
+  margin-top: 5px;
+}
+
+.evolucion-inventario__content .evolucion-inventario__chart {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.evolucion-inventario__separator {
+  width: 1px;
+  min-height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(71, 105, 79, 0.24) 8%,
+    rgba(71, 105, 79, 0.24) 92%,
+    transparent 100%
+  );
+}
+
+.evolucion-inventario__reserved-space {
+  min-width: 0;
+  min-height: 100%;
+}
+
+@media (max-width: 600px) {
+  .evolucion-inventario__content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1px minmax(90px, 0.35fr);
+    min-height: 390px;
+  }
+
+  .evolucion-inventario__separator {
+    width: 100%;
+    min-height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(71, 105, 79, 0.24) 8%,
+      rgba(71, 105, 79, 0.24) 92%,
+      transparent 100%
+    );
+  }
+
+  .evolucion-inventario__reserved-space {
+    min-height: 90px;
+  }
+}
+

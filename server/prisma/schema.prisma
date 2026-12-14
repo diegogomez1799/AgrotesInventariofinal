@@ -6,58 +6,43 @@ datasource db {
   provider = "postgresql"
 }
 
-// ============================================================
-// BODEGAS ERP
-// ============================================================
-
 model BodegaERP {
-  id                 BigInt   @id @default(autoincrement())
-  codigo             String?  @unique @db.VarChar(100)
-  nombre             String   @unique @db.VarChar(255)
-  activo             Boolean  @default(true)
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  movimientos   MovimientoERP[]
-  correlaciones BodegaCorrelacion[]
+  id                 BigInt              @id @default(autoincrement())
+  codigo             String?             @unique @db.VarChar(100)
+  nombre             String              @unique @db.VarChar(255)
+  activo             Boolean             @default(true)
+  fechaCreacion      DateTime            @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime            @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  correlaciones      BodegaCorrelacion[]
+  movimientos        MovimientoERP[]
 
   @@index([activo], map: "idx_bodegas_erp_activo")
   @@map("bodegas_erp")
 }
 
-// ============================================================
-// BODEGAS VALORIZADO
-// ============================================================
-
 model BodegaValorizado {
-  id                 BigInt   @id @default(autoincrement())
-  nombre             String   @unique @db.VarChar(255)
-  activo             Boolean  @default(true)
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  correlaciones BodegaCorrelacion[]
-  valorizados   ValorizadoMensual[]
+  id                 BigInt              @id @default(autoincrement())
+  nombre             String              @unique @db.VarChar(255)
+  activo             Boolean             @default(true)
+  fechaCreacion      DateTime            @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime            @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  correlaciones      BodegaCorrelacion[]
+  valorizados        ValorizadoMensual[]
 
   @@index([activo], map: "idx_bodegas_valorizado_activo")
   @@map("bodegas_valorizado")
 }
 
-// ============================================================
-// CORRELACIÓN DE BODEGAS
-// ============================================================
-
 model BodegaCorrelacion {
-  id                 BigInt   @id @default(autoincrement())
-  bodegaErpId        BigInt   @map("bodega_erp_id")
-  bodegaValorizadoId BigInt   @map("bodega_valorizado_id")
-  nombreMostrar      String   @map("nombre_mostrar") @db.VarChar(255)
-  activo             Boolean  @default(true)
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  bodegaErp        BodegaERP        @relation(fields: [bodegaErpId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  bodegaValorizado BodegaValorizado @relation(fields: [bodegaValorizadoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  id                 BigInt           @id @default(autoincrement())
+  bodegaErpId        BigInt           @map("bodega_erp_id")
+  bodegaValorizadoId BigInt           @map("bodega_valorizado_id")
+  nombreMostrar      String           @map("nombre_mostrar") @db.VarChar(255)
+  activo             Boolean          @default(true)
+  fechaCreacion      DateTime         @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime         @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  bodegaErp          BodegaERP        @relation(fields: [bodegaErpId], references: [id])
+  bodegaValorizado   BodegaValorizado @relation(fields: [bodegaValorizadoId], references: [id])
 
   @@unique([bodegaErpId, bodegaValorizadoId], map: "uq_correlacion_bodegas")
   @@index([activo], map: "idx_correlacion_activo")
@@ -66,19 +51,14 @@ model BodegaCorrelacion {
   @@map("bodegas_correlacion")
 }
 
-// ============================================================
-// PRODUCTOS
-// ============================================================
-
 model Producto {
-  id                 BigInt   @id @default(autoincrement())
-  codigo             String   @unique @db.VarChar(100)
-  nombre             String   @db.Text
-  unidadMedida       String?  @map("unidad_medida") @db.VarChar(50)
-  activo             Boolean  @default(true)
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
+  id                 BigInt              @id @default(autoincrement())
+  codigo             String              @unique @db.VarChar(100)
+  nombre             String
+  unidadMedida       String?             @map("unidad_medida") @db.VarChar(50)
+  activo             Boolean             @default(true)
+  fechaCreacion      DateTime            @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime            @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
   movimientos        MovimientoERP[]
   valorizadoDetalles ValorizadoDetalle[]
 
@@ -86,34 +66,24 @@ model Producto {
   @@map("productos")
 }
 
-// ============================================================
-// IMPORTACIONES ERP
-// ============================================================
-
 model ImportacionERP {
-  id            BigInt  @id @default(autoincrement())
-  nombreArchivo String  @map("nombre_archivo") @db.VarChar(500)
-  hashArchivo   String? @map("hash_archivo") @db.VarChar(128)
-
-  organizacion String @db.VarChar(255)
-  anio         Int
-  mes          Int
-
-  fechaInicio DateTime? @map("fecha_inicio") @db.Date
-  fechaFin    DateTime? @map("fecha_fin") @db.Date
-
-  totalFilas        Int @default(0) @map("total_filas")
-  filasNuevas       Int @default(0) @map("filas_nuevas")
-  filasActualizadas Int @default(0) @map("filas_actualizadas")
-  filasSinCambios   Int @default(0) @map("filas_sin_cambios")
-  filasError        Int @default(0) @map("filas_error")
-
-  estado       String  @default("PROCESANDO") @db.VarChar(30)
-  mensajeError String? @map("mensaje_error") @db.Text
-
-  fechaImportacion DateTime @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
-
-  movimientos MovimientoERP[]
+  id                BigInt          @id @default(autoincrement())
+  nombreArchivo     String          @map("nombre_archivo") @db.VarChar(500)
+  hashArchivo       String?         @map("hash_archivo") @db.VarChar(128)
+  organizacion      String          @db.VarChar(255)
+  anio              Int
+  mes               Int
+  fechaInicio       DateTime?       @map("fecha_inicio") @db.Date
+  fechaFin          DateTime?       @map("fecha_fin") @db.Date
+  totalFilas        Int             @default(0) @map("total_filas")
+  filasNuevas       Int             @default(0) @map("filas_nuevas")
+  filasActualizadas Int             @default(0) @map("filas_actualizadas")
+  filasSinCambios   Int             @default(0) @map("filas_sin_cambios")
+  filasError        Int             @default(0) @map("filas_error")
+  estado            String          @default("PROCESANDO") @db.VarChar(30)
+  mensajeError      String?         @map("mensaje_error")
+  fechaImportacion  DateTime        @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
+  movimientos       MovimientoERP[]
 
   @@unique([organizacion, anio, mes], map: "uq_importacion_erp_organizacion_periodo")
   @@index([fechaImportacion], map: "idx_importaciones_erp_fecha")
@@ -123,38 +93,28 @@ model ImportacionERP {
   @@map("importaciones_erp")
 }
 
-// ============================================================
-// MOVIMIENTOS ERP
-// ============================================================
-
 model MovimientoERP {
-  id            BigInt @id @default(autoincrement())
-  bodegaErpId   BigInt @map("bodega_erp_id")
-  productoId    BigInt @map("producto_id")
-  importacionId BigInt @map("importacion_id")
-
-  fechaMovimiento DateTime @map("fecha_movimiento") @db.Timestamptz(6)
-
-  socioNegocio              String? @map("socio_negocio") @db.VarChar(255)
-  documento                 String? @db.VarChar(150)
-  numeroDocumentoReferencia String? @map("numero_documento_referencia") @db.VarChar(150)
-  tipoMovimiento            String? @map("tipo_movimiento") @db.VarChar(100)
-
-  cantidadInicial   Decimal @default(0) @map("cantidad_inicial") @db.Decimal(18, 4)
-  entrada           Decimal @default(0) @db.Decimal(18, 4)
-  salida            Decimal @default(0) @db.Decimal(18, 4)
-  cantidadAcumulada Decimal @default(0) @map("cantidad_acumulada") @db.Decimal(18, 4)
-
-  estadoStock String? @map("estado_stock") @db.VarChar(100)
-  observacion String? @db.Text
-  filaExcel   Int?    @map("fila_excel")
-
-  fechaRegistro      DateTime @default(now()) @map("fecha_registro") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  bodega      BodegaERP      @relation(fields: [bodegaErpId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  producto    Producto       @relation(fields: [productoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  importacion ImportacionERP @relation(fields: [importacionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  id                        BigInt         @id @default(autoincrement())
+  bodegaErpId               BigInt         @map("bodega_erp_id")
+  productoId                BigInt         @map("producto_id")
+  importacionId             BigInt         @map("importacion_id")
+  fechaMovimiento           DateTime       @map("fecha_movimiento") @db.Timestamptz(6)
+  socioNegocio              String?        @map("socio_negocio") @db.VarChar(255)
+  documento                 String?        @db.VarChar(150)
+  numeroDocumentoReferencia String?        @map("numero_documento_referencia") @db.VarChar(150)
+  tipoMovimiento            String?        @map("tipo_movimiento") @db.VarChar(100)
+  cantidadInicial           Decimal        @default(0) @map("cantidad_inicial") @db.Decimal(18, 4)
+  entrada                   Decimal        @default(0) @db.Decimal(18, 4)
+  salida                    Decimal        @default(0) @db.Decimal(18, 4)
+  cantidadAcumulada         Decimal        @default(0) @map("cantidad_acumulada") @db.Decimal(18, 4)
+  estadoStock               String?        @map("estado_stock") @db.VarChar(100)
+  observacion               String?
+  filaExcel                 Int?           @map("fila_excel")
+  fechaRegistro             DateTime       @default(now()) @map("fecha_registro") @db.Timestamptz(6)
+  fechaActualizacion        DateTime       @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  bodega                    BodegaERP      @relation(fields: [bodegaErpId], references: [id])
+  importacion               ImportacionERP @relation(fields: [importacionId], references: [id], onDelete: Cascade)
+  producto                  Producto       @relation(fields: [productoId], references: [id])
 
   @@index([bodegaErpId], map: "idx_movimientos_bodega")
   @@index([bodegaErpId, fechaMovimiento], map: "idx_movimientos_bodega_fecha")
@@ -167,30 +127,21 @@ model MovimientoERP {
   @@map("movimientos_erp")
 }
 
-// ============================================================
-// IMPORTACIONES VALORIZADO
-// ============================================================
-
 model ImportacionValorizado {
-  id            BigInt  @id @default(autoincrement())
-  nombreArchivo String  @map("nombre_archivo") @db.VarChar(500)
-  hashArchivo   String? @map("hash_archivo") @db.VarChar(128)
-
-  anio Int
-  mes  Int
-
-  totalFilas        Int @default(0) @map("total_filas")
-  filasNuevas       Int @default(0) @map("filas_nuevas")
-  filasActualizadas Int @default(0) @map("filas_actualizadas")
-  filasSinCambios   Int @default(0) @map("filas_sin_cambios")
-  filasError        Int @default(0) @map("filas_error")
-
-  estado       String  @default("PROCESANDO") @db.VarChar(30)
-  mensajeError String? @map("mensaje_error") @db.Text
-
-  fechaImportacion DateTime @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
-
-  valorizados ValorizadoMensual[]
+  id                BigInt              @id @default(autoincrement())
+  nombreArchivo     String              @map("nombre_archivo") @db.VarChar(500)
+  hashArchivo       String?             @map("hash_archivo") @db.VarChar(128)
+  anio              Int
+  mes               Int
+  totalFilas        Int                 @default(0) @map("total_filas")
+  filasNuevas       Int                 @default(0) @map("filas_nuevas")
+  filasActualizadas Int                 @default(0) @map("filas_actualizadas")
+  filasSinCambios   Int                 @default(0) @map("filas_sin_cambios")
+  filasError        Int                 @default(0) @map("filas_error")
+  estado            String              @default("PROCESANDO") @db.VarChar(30)
+  mensajeError      String?             @map("mensaje_error")
+  fechaImportacion  DateTime            @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
+  valorizados       ValorizadoMensual[]
 
   @@unique([anio, mes], map: "uq_importacion_valorizado_periodo")
   @@index([hashArchivo], map: "idx_importaciones_valorizado_hash")
@@ -198,29 +149,19 @@ model ImportacionValorizado {
   @@map("importaciones_valorizado")
 }
 
-// ============================================================
-// VALORIZADOS MENSUALES
-// ============================================================
-
 model ValorizadoMensual {
-  id                 BigInt  @id @default(autoincrement())
-  bodegaValorizadoId BigInt  @map("bodega_valorizado_id")
-  importacionId      BigInt? @map("importacion_id")
-
-  anio Int
-  mes  Int
-
-  nombreArchivo String? @map("nombre_archivo") @db.VarChar(500)
-
-  estado String @default("ACTIVO") @db.VarChar(30)
-
-  fechaImportacion   DateTime @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  bodegaValorizado BodegaValorizado       @relation(fields: [bodegaValorizadoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  importacion      ImportacionValorizado? @relation(fields: [importacionId], references: [id], onUpdate: Cascade, onDelete: SetNull)
-
-  detalles ValorizadoDetalle[]
+  id                 BigInt                 @id @default(autoincrement())
+  bodegaValorizadoId BigInt                 @map("bodega_valorizado_id")
+  importacionId      BigInt?                @map("importacion_id")
+  anio               Int
+  mes                Int
+  nombreArchivo      String?                @map("nombre_archivo") @db.VarChar(500)
+  estado             String                 @default("ACTIVO") @db.VarChar(30)
+  fechaImportacion   DateTime               @default(now()) @map("fecha_importacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime               @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  detalles           ValorizadoDetalle[]
+  bodegaValorizado   BodegaValorizado       @relation(fields: [bodegaValorizadoId], references: [id])
+  importacion        ImportacionValorizado? @relation(fields: [importacionId], references: [id])
 
   @@unique([bodegaValorizadoId, anio, mes], map: "uq_valorizado_bodega_periodo")
   @@index([bodegaValorizadoId], map: "idx_valorizados_bodega")
@@ -228,31 +169,22 @@ model ValorizadoMensual {
   @@map("valorizados_mensuales")
 }
 
-// ============================================================
-// DETALLE VALORIZADO
-// ============================================================
-
 model ValorizadoDetalle {
-  id           BigInt @id @default(autoincrement())
-  valorizadoId BigInt @map("valorizado_id")
-  productoId   BigInt @map("producto_id")
-
-  codigoProducto String  @map("codigo_producto") @db.VarChar(100)
-  nombreProducto String? @map("nombre_producto") @db.Text
-  unidadMedida   String? @map("unidad_medida") @db.VarChar(50)
-
-  cantidad      Decimal @default(0) @db.Decimal(18, 4)
-  valorUnitario Decimal @default(0) @map("valor_unitario") @db.Decimal(18, 4)
-  valorTotal    Decimal @default(0) @map("valor_total") @db.Decimal(20, 4)
-
-  filaExcel    Int?    @map("fila_excel")
-  hashRegistro String? @map("hash_registro") @db.VarChar(128)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  valorizado ValorizadoMensual @relation(fields: [valorizadoId], references: [id], onUpdate: Cascade, onDelete: Cascade)
-  producto   Producto          @relation(fields: [productoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
+  id                 BigInt            @id @default(autoincrement())
+  valorizadoId       BigInt            @map("valorizado_id")
+  productoId         BigInt            @map("producto_id")
+  codigoProducto     String            @map("codigo_producto") @db.VarChar(100)
+  nombreProducto     String?           @map("nombre_producto")
+  unidadMedida       String?           @map("unidad_medida") @db.VarChar(50)
+  cantidad           Decimal           @default(0) @db.Decimal(18, 4)
+  valorUnitario      Decimal           @default(0) @map("valor_unitario") @db.Decimal(18, 4)
+  valorTotal         Decimal           @default(0) @map("valor_total") @db.Decimal(20, 4)
+  filaExcel          Int?              @map("fila_excel")
+  hashRegistro       String?           @map("hash_registro") @db.VarChar(128)
+  fechaCreacion      DateTime          @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime          @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  producto           Producto          @relation(fields: [productoId], references: [id])
+  valorizado         ValorizadoMensual @relation(fields: [valorizadoId], references: [id], onDelete: Cascade)
 
   @@unique([valorizadoId, productoId], map: "uq_valorizado_producto")
   @@index([codigoProducto], map: "idx_valorizado_detalle_codigo")
@@ -261,18 +193,294 @@ model ValorizadoDetalle {
   @@map("valorizado_detalle")
 }
 
-// ============================================================
-// MÓDULO HERBICIDAS
-// ============================================================
+model UsuarioHerbicida {
+  id                        BigInt                             @id @default(autoincrement())
+  nombre                    String                             @db.VarChar(255)
+  usuario                   String                             @unique @db.VarChar(100)
+  passwordHash              String                             @map("password_hash")
+  rol                       RolUsuarioHerbicida
+  activo                    Boolean                            @default(true)
+  ultimoAcceso              DateTime?                          @map("ultimo_acceso") @db.Timestamptz(6)
+  fechaCreacion             DateTime                           @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion        DateTime                           @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  fincaId                   BigInt?                            @map("finca_id")
+  aplicacionesRegistradas   AplicacionHerbicida[]              @relation("AplicacionRegistradaPor")
+  historialCiclosRealizados HistorialCicloLoteHerbicida[]      @relation("HistorialCicloRealizadoPor")
+  irregularidadesRevisadas  IrregularidadHerbicida[]           @relation("IrregularidadRevisadaPor")
+  movimientosRegistrados    MovimientoHerbicida[]              @relation("MovimientoRegistradoPor")
+  observacionesCreadas      ObservacionHerbicida[]             @relation("ObservacionCreadaPor")
+  rectificacionesRealizadas RectificacionMovimientoHerbicida[] @relation("RectificacionRealizadaPor")
+  solicitudesRevisadas      SolicitudAmpliacionLoteHerbicida[] @relation("SolicitudRevisadaPor")
+  solicitudesRealizadas     SolicitudAmpliacionLoteHerbicida[] @relation("SolicitudRealizadaPor")
+  finca                     FincaHerbicida?                    @relation("UsuariosPorFinca", fields: [fincaId], references: [id], onDelete: Restrict)
+  fincasAsignadas           FincaHerbicida[]                   @relation("FincasAsignadasAdministrador")
 
-// ============================================================
-// ENUMS
-// ============================================================
+  @@index([activo], map: "idx_usuarios_herbicidas_activo")
+  @@index([rol], map: "idx_usuarios_herbicidas_rol")
+  @@index([fincaId], map: "idx_usuarios_herbicidas_finca")
+  @@map("usuarios_herbicidas")
+}
+
+model FincaHerbicida {
+  id                       BigInt                 @id @default(autoincrement())
+  codigo                   String?                @unique @db.VarChar(100)
+  nombre                   String                 @unique @db.VarChar(255)
+  activo                   Boolean                @default(true)
+  fechaCreacion            DateTime               @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion       DateTime               @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  aplicaciones             AplicacionHerbicida[]
+  lotes                    LoteHerbicida[]
+  movimientos              MovimientoHerbicida[]
+  observaciones            ObservacionHerbicida[]
+  usuarios                 UsuarioHerbicida[]     @relation("UsuariosPorFinca")
+  administradoresAsignados UsuarioHerbicida[]     @relation("FincasAsignadasAdministrador")
+
+  @@index([activo], map: "idx_fincas_herbicidas_activo")
+  @@map("fincas_herbicidas")
+}
+
+model LoteHerbicida {
+  id                    BigInt                             @id @default(autoincrement())
+  fincaId               BigInt                             @map("finca_id")
+  nombre                String                             @db.VarChar(100)
+  areaNeta              Decimal                            @map("area_neta") @db.Decimal(18, 4)
+  areaBruta             Decimal?                           @map("area_bruta") @db.Decimal(18, 4)
+  activo                Boolean                            @default(true)
+  fechaCreacion         DateTime                           @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion    DateTime                           @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  fechaFinCiclo         DateTime?                          @map("fecha_fin_ciclo") @db.Timestamptz(6)
+  fechaInicioCiclo      DateTime?                          @map("fecha_inicio_ciclo") @db.Timestamptz(6)
+  semanasCiclo          Int?                               @map("semanas_ciclo")
+  aplicaciones          AplicacionHerbicida[]
+  historialCiclos       HistorialCicloLoteHerbicida[]
+  finca                 FincaHerbicida                     @relation(fields: [fincaId], references: [id])
+  movimientos           MovimientoHerbicida[]
+  solicitudesAmpliacion SolicitudAmpliacionLoteHerbicida[]
+
+  @@unique([fincaId, nombre], map: "uq_lotes_herbicidas_finca_nombre")
+  @@index([fincaId], map: "idx_lotes_herbicidas_finca")
+  @@index([activo], map: "idx_lotes_herbicidas_activo")
+  @@index([fechaFinCiclo], map: "idx_lotes_herbicidas_fecha_fin_ciclo")
+  @@map("lotes_herbicidas")
+}
+
+model Herbicida {
+  id                 BigInt                @id @default(autoincrement())
+  codigo             String?               @unique @db.VarChar(100)
+  nombre             String                @unique @db.VarChar(255)
+  unidadMedida       String                @default("CC") @map("unidad_medida") @db.VarChar(20)
+  ccPorHectarea      Decimal               @map("cc_por_hectarea") @db.Decimal(18, 6)
+  activo             Boolean               @default(true)
+  fechaCreacion      DateTime              @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime              @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  movimientos        MovimientoHerbicida[]
+
+  @@index([activo], map: "idx_herbicidas_activo")
+  @@index([nombre], map: "idx_herbicidas_nombre")
+  @@map("herbicidas")
+}
+
+model MovimientoHerbicida {
+  id                   BigInt                             @id @default(autoincrement())
+  tipoMovimiento       TipoMovimientoHerbicida            @map("tipo_movimiento")
+  herbicidaId          BigInt                             @map("herbicida_id")
+  fincaId              BigInt?                            @map("finca_id")
+  loteId               BigInt?                            @map("lote_id")
+  nombreOperativo      String?                            @map("nombre_operativo") @db.VarChar(255)
+  registradoPorId      BigInt                             @map("registrado_por_id")
+  cantidad             Decimal                            @db.Decimal(18, 6)
+  hectareasRegistradas Decimal?                           @map("hectareas_registradas") @db.Decimal(18, 4)
+  areaNetaLote         Decimal?                           @map("area_neta_lote") @db.Decimal(18, 4)
+  dosisRecomendada     Decimal?                           @map("dosis_recomendada") @db.Decimal(18, 6)
+  cantidadRecomendada  Decimal?                           @map("cantidad_recomendada") @db.Decimal(18, 6)
+  cantidadUtilizada    Decimal?                           @map("cantidad_utilizada") @db.Decimal(18, 6)
+  cantidadExceso       Decimal?                           @map("cantidad_exceso") @db.Decimal(18, 6)
+  observacion          String?
+  fechaMovimiento      DateTime                           @map("fecha_movimiento") @db.Timestamptz(6)
+  fechaCreacion        DateTime                           @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion   DateTime                           @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  aplicacionId         BigInt?                            @map("aplicacion_id")
+  rolEnAplicacion      RolMovimientoAplicacionHerbicida?  @map("rol_en_aplicacion")
+  irregularidades      IrregularidadHerbicida[]
+  aplicacion           AplicacionHerbicida?               @relation(fields: [aplicacionId], references: [id], onDelete: Restrict)
+  finca                FincaHerbicida?                    @relation(fields: [fincaId], references: [id], onDelete: Restrict)
+  herbicida            Herbicida                          @relation(fields: [herbicidaId], references: [id])
+  lote                 LoteHerbicida?                     @relation(fields: [loteId], references: [id], onDelete: Restrict)
+  registradoPor        UsuarioHerbicida                   @relation("MovimientoRegistradoPor", fields: [registradoPorId], references: [id])
+  observaciones        ObservacionHerbicida[]
+  rectificaciones      RectificacionMovimientoHerbicida[]
+
+  @@index([herbicidaId], map: "idx_movimientos_herbicidas_herbicida")
+  @@index([herbicidaId, fechaMovimiento], map: "idx_movimientos_herbicidas_herbicida_fecha")
+  @@index([fincaId], map: "idx_movimientos_herbicidas_finca")
+  @@index([loteId], map: "idx_movimientos_herbicidas_lote")
+  @@index([loteId, tipoMovimiento], map: "idx_movimientos_herbicidas_lote_tipo")
+  @@index([registradoPorId], map: "idx_movimientos_herbicidas_usuario")
+  @@index([tipoMovimiento], map: "idx_movimientos_herbicidas_tipo")
+  @@index([fechaMovimiento], map: "idx_movimientos_herbicidas_fecha")
+  @@index([aplicacionId], map: "idx_movimientos_herbicidas_aplicacion")
+  @@index([aplicacionId, rolEnAplicacion], map: "idx_movimientos_herbicidas_aplicacion_rol")
+  @@map("movimientos_herbicidas")
+}
+
+model AplicacionHerbicida {
+  id                   BigInt                @id @default(autoincrement())
+  fincaId              BigInt                @map("finca_id")
+  loteId               BigInt                @map("lote_id")
+  nombreOperativo      String                @map("nombre_operativo") @db.VarChar(255)
+  registradoPorId      BigInt                @map("registrado_por_id")
+  hectareasRegistradas Decimal               @map("hectareas_registradas") @db.Decimal(18, 4)
+  areaNetaLote         Decimal               @map("area_neta_lote") @db.Decimal(18, 4)
+  fechaAplicacion      DateTime              @map("fecha_aplicacion") @db.Timestamptz(6)
+  observacion          String?
+  fechaCreacion        DateTime              @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  finca                FincaHerbicida        @relation(fields: [fincaId], references: [id])
+  lote                 LoteHerbicida         @relation(fields: [loteId], references: [id])
+  registradoPor        UsuarioHerbicida      @relation("AplicacionRegistradaPor", fields: [registradoPorId], references: [id])
+  movimientos          MovimientoHerbicida[]
+
+  @@index([fincaId], map: "idx_aplicaciones_herbicidas_finca")
+  @@index([loteId], map: "idx_aplicaciones_herbicidas_lote")
+  @@index([registradoPorId], map: "idx_aplicaciones_herbicidas_usuario")
+  @@index([fechaAplicacion], map: "idx_aplicaciones_herbicidas_fecha")
+  @@map("aplicaciones_herbicidas")
+}
+
+model SolicitudAmpliacionLoteHerbicida {
+  id                   BigInt                        @id @default(autoincrement())
+  loteId               BigInt                        @map("lote_id")
+  hectareasSolicitadas Decimal                       @map("hectareas_solicitadas") @db.Decimal(18, 4)
+  motivo               String
+  solicitadaPorId      BigInt                        @map("solicitada_por_id")
+  estado               EstadoSolicitudAmpliacionLote @default(PENDIENTE)
+  hectareasAutorizadas Decimal?                      @map("hectareas_autorizadas") @db.Decimal(18, 4)
+  revisadaPorId        BigInt?                       @map("revisada_por_id")
+  observacionRevision  String?                       @map("observacion_revision")
+  fechaRevision        DateTime?                     @map("fecha_revision") @db.Timestamptz(6)
+  fechaCreacion        DateTime                      @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion   DateTime                      @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  lote                 LoteHerbicida                 @relation(fields: [loteId], references: [id])
+  revisadaPor          UsuarioHerbicida?             @relation("SolicitudRevisadaPor", fields: [revisadaPorId], references: [id], onDelete: Restrict)
+  solicitadaPor        UsuarioHerbicida              @relation("SolicitudRealizadaPor", fields: [solicitadaPorId], references: [id])
+
+  @@index([loteId], map: "idx_solicitudes_ampliacion_lote")
+  @@index([solicitadaPorId], map: "idx_solicitudes_ampliacion_solicitada_por")
+  @@index([revisadaPorId], map: "idx_solicitudes_ampliacion_revisada_por")
+  @@index([estado], map: "idx_solicitudes_ampliacion_estado")
+  @@index([fechaCreacion], map: "idx_solicitudes_ampliacion_fecha")
+  @@map("solicitudes_ampliacion_lote_herbicidas")
+}
+
+model IrregularidadHerbicida {
+  id                 BigInt                       @id @default(autoincrement())
+  movimientoId       BigInt                       @map("movimiento_id")
+  tipo               TipoIrregularidadHerbicida
+  estado             EstadoIrregularidadHerbicida @default(PENDIENTE)
+  valorReferencia    Decimal?                     @map("valor_referencia") @db.Decimal(18, 6)
+  valorRegistrado    Decimal?                     @map("valor_registrado") @db.Decimal(18, 6)
+  diferencia         Decimal?                     @db.Decimal(18, 6)
+  descripcion        String?
+  revisadaPorId      BigInt?                      @map("revisada_por_id")
+  fechaRevision      DateTime?                    @map("fecha_revision") @db.Timestamptz(6)
+  fechaCreacion      DateTime                     @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime                     @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  movimiento         MovimientoHerbicida          @relation(fields: [movimientoId], references: [id], onDelete: Cascade)
+  revisadaPor        UsuarioHerbicida?            @relation("IrregularidadRevisadaPor", fields: [revisadaPorId], references: [id], onDelete: Restrict)
+  notificaciones     NotificacionHerbicida[]
+
+  @@index([movimientoId], map: "idx_irregularidades_herbicidas_movimiento")
+  @@index([tipo], map: "idx_irregularidades_herbicidas_tipo")
+  @@index([estado], map: "idx_irregularidades_herbicidas_estado")
+  @@index([revisadaPorId], map: "idx_irregularidades_herbicidas_revisada_por")
+  @@map("irregularidades_herbicidas")
+}
+
+model NotificacionHerbicida {
+  id              BigInt                 @id @default(autoincrement())
+  irregularidadId BigInt                 @map("irregularidad_id")
+  titulo          String                 @db.VarChar(255)
+  mensaje         String
+  leida           Boolean                @default(false)
+  fechaLectura    DateTime?              @map("fecha_lectura") @db.Timestamptz(6)
+  fechaCreacion   DateTime               @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  irregularidad   IrregularidadHerbicida @relation(fields: [irregularidadId], references: [id], onDelete: Cascade)
+
+  @@index([irregularidadId], map: "idx_notificaciones_herbicidas_irregularidad")
+  @@index([leida], map: "idx_notificaciones_herbicidas_leida")
+  @@index([fechaCreacion], map: "idx_notificaciones_herbicidas_fecha")
+  @@map("notificaciones_herbicidas")
+}
+
+model ConfiguracionCicloHerbicida {
+  id                 BigInt   @id @default(autoincrement())
+  semanasPorDefecto  Int      @map("semanas_por_defecto")
+  activo             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  @@index([activo], map: "idx_configuracion_ciclo_herbicida_activo")
+  @@map("configuracion_ciclo_herbicida")
+}
+
+model HistorialCicloLoteHerbicida {
+  id                  BigInt           @id @default(autoincrement())
+  loteId              BigInt           @map("lote_id")
+  fechaInicioAnterior DateTime?        @map("fecha_inicio_anterior") @db.Timestamptz(6)
+  fechaFinAnterior    DateTime?        @map("fecha_fin_anterior") @db.Timestamptz(6)
+  semanasAnterior     Int?             @map("semanas_anterior")
+  fechaInicioNuevo    DateTime?        @map("fecha_inicio_nuevo") @db.Timestamptz(6)
+  fechaFinNuevo       DateTime?        @map("fecha_fin_nuevo") @db.Timestamptz(6)
+  semanasNuevo        Int?             @map("semanas_nuevo")
+  motivo              String           @db.VarChar(500)
+  realizadoPorId      BigInt           @map("realizado_por_id")
+  fechaCreacion       DateTime         @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  lote                LoteHerbicida    @relation(fields: [loteId], references: [id])
+  realizadoPor        UsuarioHerbicida @relation("HistorialCicloRealizadoPor", fields: [realizadoPorId], references: [id])
+
+  @@index([loteId], map: "idx_historial_ciclo_lote")
+  @@index([realizadoPorId], map: "idx_historial_ciclo_usuario")
+  @@map("historial_ciclos_lotes_herbicidas")
+}
+
+model ObservacionHerbicida {
+  id                 BigInt               @id @default(autoincrement())
+  fincaId            BigInt               @map("finca_id")
+  usuarioId          BigInt               @map("usuario_id")
+  movimientoId       BigInt?              @map("movimiento_id")
+  contenido          String
+  fechaCreacion      DateTime             @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime             @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+  finca              FincaHerbicida       @relation(fields: [fincaId], references: [id])
+  movimiento         MovimientoHerbicida? @relation(fields: [movimientoId], references: [id])
+  usuario            UsuarioHerbicida     @relation("ObservacionCreadaPor", fields: [usuarioId], references: [id])
+
+  @@index([fincaId, fechaCreacion], map: "idx_observaciones_herbicidas_finca_fecha")
+  @@index([usuarioId], map: "idx_observaciones_herbicidas_usuario")
+  @@index([movimientoId], map: "idx_observaciones_herbicidas_movimiento")
+  @@map("observaciones_herbicidas")
+}
+
+model RectificacionMovimientoHerbicida {
+  id                BigInt              @id @default(autoincrement())
+  movimientoId      BigInt              @map("movimiento_id")
+  usuarioId         BigInt              @map("usuario_id")
+  valoresAnteriores Json                @map("valores_anteriores")
+  valoresNuevos     Json                @map("valores_nuevos")
+  motivo            String
+  fechaCreacion     DateTime            @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  movimiento        MovimientoHerbicida @relation(fields: [movimientoId], references: [id])
+  usuario           UsuarioHerbicida    @relation("RectificacionRealizadaPor", fields: [usuarioId], references: [id])
+
+  @@index([movimientoId], map: "idx_rectificaciones_movimiento")
+  @@index([usuarioId], map: "idx_rectificaciones_usuario")
+  @@index([fechaCreacion], map: "idx_rectificaciones_fecha")
+  @@map("rectificaciones_movimientos_herbicidas")
+}
 
 enum RolUsuarioHerbicida {
   SUPERADMIN
-  ADMINISTRADOR
   ALMACENISTA
+  ADMINISTRADOR
 
   @@map("rol_usuario_herbicida")
 }
@@ -300,481 +508,10 @@ enum EstadoIrregularidadHerbicida {
   REVISADA
 }
 
-// NUEVO:
-// Estado de las solicitudes de ampliación de hectáreas.
 enum EstadoSolicitudAmpliacionLote {
   PENDIENTE
   APROBADA
   RECHAZADA
 
   @@map("estado_solicitud_ampliacion_lote")
-}
-
-// ============================================================
-// USUARIOS HERBICIDAS
-// ============================================================
-
-model UsuarioHerbicida {
-  id           BigInt              @id @default(autoincrement())
-  nombre       String              @db.VarChar(255)
-  usuario      String              @unique @db.VarChar(100)
-  passwordHash String              @map("password_hash") @db.Text
-  rol          RolUsuarioHerbicida
-  activo       Boolean             @default(true)
-
-  fincaId BigInt? @map("finca_id")
-
-  ultimoAcceso       DateTime? @map("ultimo_acceso") @db.Timestamptz(6)
-  fechaCreacion      DateTime  @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime  @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  // Relación individual existente.
-  finca FincaHerbicida? @relation("UsuariosPorFinca", fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  // NUEVO: relación de múltiples fincas para administradores.
-  fincasAsignadas FincaHerbicida[] @relation("FincasAsignadasAdministrador")
-
-  movimientosRegistrados    MovimientoHerbicida[]              @relation("MovimientoRegistradoPor")
-  aplicacionesRegistradas   AplicacionHerbicida[]              @relation("AplicacionRegistradaPor")
-  irregularidadesRevisadas  IrregularidadHerbicida[]           @relation("IrregularidadRevisadaPor")
-  solicitudesRealizadas     SolicitudAmpliacionLoteHerbicida[] @relation("SolicitudRealizadaPor")
-  solicitudesRevisadas      SolicitudAmpliacionLoteHerbicida[] @relation("SolicitudRevisadaPor")
-  historialCiclosRealizados HistorialCicloLoteHerbicida[]      @relation("HistorialCicloRealizadoPor")
-  observacionesCreadas      ObservacionHerbicida[]             @relation("ObservacionCreadaPor")
-  rectificacionesRealizadas RectificacionMovimientoHerbicida[] @relation("RectificacionRealizadaPor")
-
-  @@index([activo], map: "idx_usuarios_herbicidas_activo")
-  @@index([rol], map: "idx_usuarios_herbicidas_rol")
-  @@index([fincaId], map: "idx_usuarios_herbicidas_finca")
-  @@map("usuarios_herbicidas")
-}
-
-// ============================================================
-// FINCAS
-// ============================================================
-
-model FincaHerbicida {
-  id     BigInt  @id @default(autoincrement())
-  codigo String? @unique @db.VarChar(100)
-  nombre String  @unique @db.VarChar(255)
-  activo Boolean @default(true)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  // Relación individual existente.
-  usuarios UsuarioHerbicida[] @relation("UsuariosPorFinca")
-
-  // NUEVO: administradores a quienes se asignó esta finca.
-  administradoresAsignados UsuarioHerbicida[] @relation("FincasAsignadasAdministrador")
-
-  lotes         LoteHerbicida[]
-  movimientos   MovimientoHerbicida[]
-  aplicaciones  AplicacionHerbicida[]
-  observaciones ObservacionHerbicida[]
-
-  @@index([activo], map: "idx_fincas_herbicidas_activo")
-  @@map("fincas_herbicidas")
-}
-
-// ============================================================
-// LOTES
-// ============================================================
-
-model LoteHerbicida {
-  id      BigInt @id @default(autoincrement())
-  fincaId BigInt @map("finca_id")
-  nombre  String @db.VarChar(100)
-
-  // Área física original del lote.
-  // NO se modifica cuando el SUPERADMIN autoriza una ampliación.
-  areaNeta  Decimal  @map("area_neta") @db.Decimal(18, 4)
-  areaBruta Decimal? @map("area_bruta") @db.Decimal(18, 4)
-
-  activo Boolean @default(true)
-
-  // ============================================================
-  // CICLO DEL LOTE
-  // ============================================================
-
-  // Momento en que comenzó el ciclo actualmente vigente.
-  fechaInicioCiclo DateTime? @map("fecha_inicio_ciclo") @db.Timestamptz(6)
-
-  // Duración del ciclo actualmente vigente.
-  // Ejemplo: 8 semanas.
-  semanasCiclo Int? @map("semanas_ciclo")
-
-  // Fecha calculada en la que termina el ciclo actual.
-  fechaFinCiclo DateTime? @map("fecha_fin_ciclo") @db.Timestamptz(6)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  finca FincaHerbicida @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  movimientos MovimientoHerbicida[]
-
-  solicitudesAmpliacion SolicitudAmpliacionLoteHerbicida[]
-  aplicaciones          AplicacionHerbicida[]
-
-  historialCiclos HistorialCicloLoteHerbicida[]
-
-  @@unique([fincaId, nombre], map: "uq_lotes_herbicidas_finca_nombre")
-  @@index([fincaId], map: "idx_lotes_herbicidas_finca")
-  @@index([activo], map: "idx_lotes_herbicidas_activo")
-  @@index([fechaFinCiclo], map: "idx_lotes_herbicidas_fecha_fin_ciclo")
-  @@map("lotes_herbicidas")
-}
-
-// ============================================================
-// HERBICIDAS
-// ============================================================
-
-model Herbicida {
-  id BigInt @id @default(autoincrement())
-
-  codigo String? @unique @db.VarChar(100)
-  nombre String  @unique @db.VarChar(255)
-
-  // Unidad utilizada para manejar las cantidades.
-  // CC = centímetros cúbicos.
-  unidadMedida String @default("CC") @map("unidad_medida") @db.VarChar(20)
-
-  // Dosis recomendada en CC por hectárea.
-  ccPorHectarea Decimal @map("cc_por_hectarea") @db.Decimal(18, 6)
-
-  activo Boolean @default(true)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  movimientos MovimientoHerbicida[]
-
-  @@index([activo], map: "idx_herbicidas_activo")
-  @@index([nombre], map: "idx_herbicidas_nombre")
-  @@map("herbicidas")
-}
-
-// ============================================================
-// MOVIMIENTOS DE HERBICIDAS
-// ============================================================
-
-model MovimientoHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  tipoMovimiento TipoMovimientoHerbicida @map("tipo_movimiento")
-
-  herbicidaId  BigInt  @map("herbicida_id")
-  fincaId      BigInt? @map("finca_id")
-  loteId       BigInt? @map("lote_id")
-  aplicacionId BigInt? @map("aplicacion_id")
-
-  rolEnAplicacion RolMovimientoAplicacionHerbicida? @map("rol_en_aplicacion")
-
-  nombreOperativo String? @map("nombre_operativo") @db.VarChar(255)
-
-  registradoPorId BigInt @map("registrado_por_id")
-
-  cantidad Decimal @db.Decimal(18, 6)
-
-  hectareasRegistradas Decimal? @map("hectareas_registradas") @db.Decimal(18, 4)
-  areaNetaLote         Decimal? @map("area_neta_lote") @db.Decimal(18, 4)
-
-  dosisRecomendada    Decimal? @map("dosis_recomendada") @db.Decimal(18, 6)
-  cantidadRecomendada Decimal? @map("cantidad_recomendada") @db.Decimal(18, 6)
-  cantidadUtilizada   Decimal? @map("cantidad_utilizada") @db.Decimal(18, 6)
-  cantidadExceso      Decimal? @map("cantidad_exceso") @db.Decimal(18, 6)
-
-  observacion String? @db.Text
-
-  fechaMovimiento DateTime @map("fecha_movimiento") @db.Timestamptz(6)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  herbicida     Herbicida            @relation(fields: [herbicidaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  finca         FincaHerbicida?      @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  lote          LoteHerbicida?       @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  registradoPor UsuarioHerbicida     @relation("MovimientoRegistradoPor", fields: [registradoPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  aplicacion    AplicacionHerbicida? @relation(fields: [aplicacionId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  irregularidades IrregularidadHerbicida[]
-  observaciones   ObservacionHerbicida[]
-  rectificaciones RectificacionMovimientoHerbicida[]
-
-  @@index([herbicidaId], map: "idx_movimientos_herbicidas_herbicida")
-  @@index([herbicidaId, fechaMovimiento], map: "idx_movimientos_herbicidas_herbicida_fecha")
-  @@index([fincaId], map: "idx_movimientos_herbicidas_finca")
-  @@index([loteId], map: "idx_movimientos_herbicidas_lote")
-  @@index([loteId, tipoMovimiento], map: "idx_movimientos_herbicidas_lote_tipo")
-  @@index([registradoPorId], map: "idx_movimientos_herbicidas_usuario")
-  @@index([tipoMovimiento], map: "idx_movimientos_herbicidas_tipo")
-  @@index([fechaMovimiento], map: "idx_movimientos_herbicidas_fecha")
-  @@index([aplicacionId], map: "idx_movimientos_herbicidas_aplicacion")
-  @@index([aplicacionId, rolEnAplicacion], map: "idx_movimientos_herbicidas_aplicacion_rol")
-  @@map("movimientos_herbicidas")
-}
-
-// ============================================================
-// APLICACIONES DE HERBICIDAS
-// ============================================================
-
-model AplicacionHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  fincaId BigInt @map("finca_id")
-  loteId  BigInt @map("lote_id")
-
-  // Operario responsable de la aplicación.
-  nombreOperativo String @map("nombre_operativo") @db.VarChar(255)
-
-  // Usuario que registró la aplicación.
-  registradoPorId BigInt @map("registrado_por_id")
-
-  // Superficie que se trató en esta aplicación.
-  hectareasRegistradas Decimal @map("hectareas_registradas") @db.Decimal(18, 4)
-
-  // Área neta del lote al momento del registro.
-  areaNetaLote Decimal @map("area_neta_lote") @db.Decimal(18, 4)
-
-  fechaAplicacion DateTime @map("fecha_aplicacion") @db.Timestamptz(6)
-
-  observacion String? @db.Text
-
-  fechaCreacion DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-
-  // Relaciones principales.
-  finca FincaHerbicida @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  lote LoteHerbicida @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  registradoPor UsuarioHerbicida @relation("AplicacionRegistradaPor", fields: [registradoPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  // Todos los movimientos que pertenecen a esta aplicación.
-  movimientos MovimientoHerbicida[]
-
-  @@index([fincaId], map: "idx_aplicaciones_herbicidas_finca")
-  @@index([loteId], map: "idx_aplicaciones_herbicidas_lote")
-  @@index([registradoPorId], map: "idx_aplicaciones_herbicidas_usuario")
-  @@index([fechaAplicacion], map: "idx_aplicaciones_herbicidas_fecha")
-  @@map("aplicaciones_herbicidas")
-}
-
-// ============================================================
-// SOLICITUDES DE AMPLIACIÓN DE HECTÁREAS
-// ============================================================
-
-model SolicitudAmpliacionLoteHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  loteId BigInt @map("lote_id")
-
-  // Hectáreas adicionales que solicita el almacenista.
-  hectareasSolicitadas Decimal @map("hectareas_solicitadas") @db.Decimal(18, 4)
-
-  // Motivo obligatorio.
-  motivo String @db.Text
-
-  // ALMACENISTA que realizó la solicitud.
-  solicitadaPorId BigInt @map("solicitada_por_id")
-
-  // ==========================================================
-  // RESPUESTA DEL SUPERADMIN
-  // ==========================================================
-
-  estado EstadoSolicitudAmpliacionLote @default(PENDIENTE)
-
-  // Cantidad finalmente autorizada.
-  // Puede ser menor que la solicitada.
-  hectareasAutorizadas Decimal? @map("hectareas_autorizadas") @db.Decimal(18, 4)
-
-  // SUPERADMIN que revisó.
-  revisadaPorId BigInt? @map("revisada_por_id")
-
-  // Observación de la decisión.
-  observacionRevision String? @map("observacion_revision") @db.Text
-
-  fechaRevision DateTime? @map("fecha_revision") @db.Timestamptz(6)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  // ==========================================================
-  // RELACIONES
-  // ==========================================================
-
-  lote LoteHerbicida @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  solicitadaPor UsuarioHerbicida @relation("SolicitudRealizadaPor", fields: [solicitadaPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  revisadaPor UsuarioHerbicida? @relation("SolicitudRevisadaPor", fields: [revisadaPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  @@index([loteId], map: "idx_solicitudes_ampliacion_lote")
-  @@index([solicitadaPorId], map: "idx_solicitudes_ampliacion_solicitada_por")
-  @@index([revisadaPorId], map: "idx_solicitudes_ampliacion_revisada_por")
-  @@index([estado], map: "idx_solicitudes_ampliacion_estado")
-  @@index([fechaCreacion], map: "idx_solicitudes_ampliacion_fecha")
-  @@map("solicitudes_ampliacion_lote_herbicidas")
-}
-
-// ============================================================
-// IRREGULARIDADES
-// ============================================================
-
-model IrregularidadHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  movimientoId BigInt @map("movimiento_id")
-
-  tipo TipoIrregularidadHerbicida
-
-  estado EstadoIrregularidadHerbicida @default(PENDIENTE)
-
-  valorReferencia Decimal? @map("valor_referencia") @db.Decimal(18, 6)
-
-  valorRegistrado Decimal? @map("valor_registrado") @db.Decimal(18, 6)
-
-  diferencia Decimal? @db.Decimal(18, 6)
-
-  descripcion String? @db.Text
-
-  revisadaPorId BigInt? @map("revisada_por_id")
-
-  fechaRevision DateTime? @map("fecha_revision") @db.Timestamptz(6)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  movimiento MovimientoHerbicida @relation(fields: [movimientoId], references: [id], onUpdate: Cascade, onDelete: Cascade)
-
-  revisadaPor UsuarioHerbicida? @relation("IrregularidadRevisadaPor", fields: [revisadaPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  notificaciones NotificacionHerbicida[]
-
-  @@index([movimientoId], map: "idx_irregularidades_herbicidas_movimiento")
-  @@index([tipo], map: "idx_irregularidades_herbicidas_tipo")
-  @@index([estado], map: "idx_irregularidades_herbicidas_estado")
-  @@index([revisadaPorId], map: "idx_irregularidades_herbicidas_revisada_por")
-  @@map("irregularidades_herbicidas")
-}
-
-// ============================================================
-// NOTIFICACIONES
-// ============================================================
-
-model NotificacionHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  irregularidadId BigInt @map("irregularidad_id")
-
-  titulo  String @db.VarChar(255)
-  mensaje String @db.Text
-
-  leida Boolean @default(false)
-
-  fechaLectura DateTime? @map("fecha_lectura") @db.Timestamptz(6)
-
-  fechaCreacion DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-
-  irregularidad IrregularidadHerbicida @relation(fields: [irregularidadId], references: [id], onUpdate: Cascade, onDelete: Cascade)
-
-  @@index([irregularidadId], map: "idx_notificaciones_herbicidas_irregularidad")
-  @@index([leida], map: "idx_notificaciones_herbicidas_leida")
-  @@index([fechaCreacion], map: "idx_notificaciones_herbicidas_fecha")
-  @@map("notificaciones_herbicidas")
-}
-
-model ConfiguracionCicloHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  semanasPorDefecto Int @map("semanas_por_defecto")
-
-  activo Boolean @default(true)
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  @@index([activo], map: "idx_configuracion_ciclo_herbicida_activo")
-  @@map("configuracion_ciclo_herbicida")
-}
-
-model HistorialCicloLoteHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  loteId BigInt @map("lote_id")
-
-  // Ciclo anterior
-  fechaInicioAnterior DateTime? @map("fecha_inicio_anterior") @db.Timestamptz(6)
-  fechaFinAnterior    DateTime? @map("fecha_fin_anterior") @db.Timestamptz(6)
-  semanasAnterior     Int?      @map("semanas_anterior")
-
-  // Nuevo ciclo
-  fechaInicioNuevo DateTime? @map("fecha_inicio_nuevo") @db.Timestamptz(6)
-  fechaFinNuevo    DateTime? @map("fecha_fin_nuevo") @db.Timestamptz(6)
-  semanasNuevo     Int?      @map("semanas_nuevo")
-
-  // Motivo del cambio
-  motivo String @db.VarChar(500)
-
-  // Usuario SUPERADMIN que hizo el cambio
-  realizadoPorId BigInt @map("realizado_por_id")
-
-  fechaCreacion DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-
-  lote LoteHerbicida @relation(fields: [loteId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  realizadoPor UsuarioHerbicida @relation("HistorialCicloRealizadoPor", fields: [realizadoPorId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  @@index([loteId], map: "idx_historial_ciclo_lote")
-  @@index([realizadoPorId], map: "idx_historial_ciclo_usuario")
-  @@map("historial_ciclos_lotes_herbicidas")
-}
-
-model ObservacionHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  fincaId      BigInt  @map("finca_id")
-  usuarioId    BigInt  @map("usuario_id")
-  movimientoId BigInt? @map("movimiento_id")
-
-  contenido String @db.Text
-
-  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-
-  finca      FincaHerbicida       @relation(fields: [fincaId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  usuario    UsuarioHerbicida     @relation("ObservacionCreadaPor", fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-  movimiento MovimientoHerbicida? @relation(fields: [movimientoId], references: [id], onUpdate: Cascade, onDelete: SetNull)
-
-  @@index([fincaId, fechaCreacion], map: "idx_observaciones_herbicidas_finca_fecha")
-  @@index([usuarioId], map: "idx_observaciones_herbicidas_usuario")
-  @@index([movimientoId], map: "idx_observaciones_herbicidas_movimiento")
-  @@map("observaciones_herbicidas")
-}
-
-// ============================================================
-// HISTORIAL DE RECTIFICACIONES DE MOVIMIENTOS
-// ============================================================
-
-model RectificacionMovimientoHerbicida {
-  id BigInt @id @default(autoincrement())
-
-  movimientoId BigInt @map("movimiento_id")
-  usuarioId    BigInt @map("usuario_id")
-
-  valoresAnteriores Json @map("valores_anteriores")
-  valoresNuevos     Json @map("valores_nuevos")
-
-  motivo String @db.Text
-
-  fechaCreacion DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-
-  movimiento MovimientoHerbicida @relation(fields: [movimientoId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  usuario UsuarioHerbicida @relation("RectificacionRealizadaPor", fields: [usuarioId], references: [id], onUpdate: Cascade, onDelete: Restrict)
-
-  @@index([movimientoId], map: "idx_rectificaciones_movimiento")
-  @@index([usuarioId], map: "idx_rectificaciones_usuario")
-  @@index([fechaCreacion], map: "idx_rectificaciones_fecha")
-  @@map("rectificaciones_movimientos_herbicidas")
 }

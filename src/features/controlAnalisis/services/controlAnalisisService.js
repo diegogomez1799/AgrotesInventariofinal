@@ -181,6 +181,42 @@ export async function obtenerComparacionErpValorizado({ anio, mes, bodegaId }) {
   return manejarRespuesta(response);
 }
 // ============================================================
+// OBTENER EVOLUCIÓN HISTÓRICA ERP VS VALORIZADO
+// ============================================================
+//
+// GET /api/control-analisis/evolucion-historica
+//
+// Ejemplo:
+// /api/control-analisis/evolucion-historica?anios=2026,2027&bodegaId=9
+//
+// ============================================================
+
+export async function obtenerEvolucionHistorica({ anios, bodegaId }) {
+  const parametros = new URLSearchParams();
+
+  parametros.set(
+    "anios",
+    (Array.isArray(anios) ? anios : [anios]).map(String).join(","),
+  );
+
+  if (bodegaId !== undefined && bodegaId !== null && bodegaId !== "") {
+    parametros.set("bodegaId", String(bodegaId));
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/control-analisis/evolucion-historica?${parametros.toString()}`,
+    {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+    },
+  );
+
+  return manejarRespuesta(response);
+}
+
+// ============================================================
 // PREPARAR IMPORTACIÓN VALORIZADO
 // ============================================================
 //
