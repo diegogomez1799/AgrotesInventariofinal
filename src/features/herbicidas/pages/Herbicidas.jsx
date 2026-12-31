@@ -78,7 +78,18 @@ function formatearNumero(valor) {
   if (!Number.isFinite(numero)) return "—";
 
   return numero.toLocaleString("es-CO", {
-    maximumFractionDigits: 6,
+    maximumFractionDigits: 0,
+  });
+}
+
+function formatearHectareas(valor) {
+  if (valor === null || valor === undefined || valor === "") return "—";
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) return "—";
+
+  return numero.toLocaleString("es-CO", {
+    maximumFractionDigits: 2,
   });
 }
 
@@ -107,7 +118,7 @@ function formatearCantidadAlerta(valor) {
 
   return new Intl.NumberFormat("es-CO", {
     minimumFractionDigits: 0,
-    maximumFractionDigits: 3,
+    maximumFractionDigits: 2,
   }).format(numero);
 }
 
@@ -747,10 +758,6 @@ function Herbicidas() {
     }));
   };
 
-  /*
-   * Cuando cambia la finca, comprobamos que el lote
-   * seleccionado siga perteneciendo a esa finca.
- 
   /*
    * Cambiar página.
    */
@@ -1773,7 +1780,7 @@ function TablaMovimientos({
                   )}
                 </td>
 
-                <td>{movimiento.hectareasRegistradas ?? "—"}</td>
+                <td>{formatearHectareas(movimiento.hectareasRegistradas)}</td>
 
                 <td>
                   {movimiento.tipoMovimiento === "SALIDA"

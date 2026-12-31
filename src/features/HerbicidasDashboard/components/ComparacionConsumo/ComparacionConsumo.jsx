@@ -1,12 +1,3 @@
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-
 import "./ComparacionConsumo.css";
 
 const formatoNumero = (valor) =>
@@ -14,43 +5,23 @@ const formatoNumero = (valor) =>
     maximumFractionDigits: 2,
   }).format(Number(valor) || 0);
 
-function TooltipConsumo({ active, payload, unidad }) {
-  if (!active || !payload?.length) return null;
-
-  const datos = payload[0].payload;
-
-  return (
-    <div className="hd-comparacion-tooltip">
-      <strong>{datos.nombre}</strong>
-
-      <div>
-        <span className="hd-tooltip-dot hd-tooltip-dot--real" />
-        Consumo real:
-        <b>
-          {formatoNumero(datos.real)} {unidad}
-        </b>
-      </div>
-
-      <div>
-        <span className="hd-tooltip-dot hd-tooltip-dot--recomendado" />
-        Consumo recomendado:
-        <b>
-          {formatoNumero(datos.recomendado)} {unidad}
-        </b>
-      </div>
-    </div>
-  );
-}
+const formatoPorcentaje = (valor) =>
+  `${valor > 0 ? "+" : ""}${formatoNumero(valor)}%`;
 
 export default function ComparacionConsumo({ herbicidas = [] }) {
   const datos = herbicidas
     .filter((item) => {
+      const real = Number(item.consumoReal);
+      const recomendado = Number(item.consumoRecomendado);
+      const desviacion = Number(item.desviacionPorcentual);
+
       return (
         item.tieneMovimientos &&
         item.comparacionCompleta &&
-        item.consumoRecomendado !== null &&
-        Number.isFinite(Number(item.consumoReal)) &&
-        Number.isFinite(Number(item.consumoRecomendado))
+        Number.isFinite(real) &&
+        Number.isFinite(recomendado) &&
+        recomendado > 0 &&
+        Number.isFinite(desviacion)
       );
     })
     .map((item) => ({
@@ -59,168 +30,184 @@ export default function ComparacionConsumo({ herbicidas = [] }) {
       recomendado: Number(item.consumoRecomendado),
       desviacion: Number(item.desviacionPorcentual),
     }))
-    .sort((a, b) => Math.abs(b.desviacion || 0) - Math.abs(a.desviacion || 0));
+    .sort((a, b) => b.desviacion - a.desviacion);
 
   if (!datos.length) {
     return (
       <section className="hd-comparacion-panel">
         <div className="hd-comparacion-empty">
-          No hay herbicidas con información suficiente para comparar el consumo
-          real y recomendado.
+          <span className="hd-comparacion-empty__icon">—</span>
+          <h4>Sin información para comparar</h4>
+          <p>
+            No hay herbicidas con consumo real y recomendado suficiente para
+            construir el ranking.
+          </p>
         </div>
       </section>
     );
   }
 
+  const maxDesviacion = Math.max(
+    10,
+    ...datos.map((item) => Math.abs(item.desviacion)),
+  );
+
   return (
     <section className="hd-comparacion-panel">
-      <div className="hd-comparacion-header">
-        <div>
-          <span className="hd-section-eyebrow">ANÁLISIS DE CONSUMO</span>
+      <header className="hd-comparacion-header">
+        <div className="hd-comparacion-heading">
+          <span className="hd-section-eyebrow">CONTROL DE CONSUMO</span>
 
-          <h3>Consumo real vs. recomendado</h3>
+          <h3>Desviación del consumo recomendado</h3>
 
           <p>
-            Comparación del consumo registrado frente a la cantidad recomendada
-            para cada herbicida.
+            Ranking de herbicidas según la diferencia porcentual entre el
+            consumo real y el consumo recomendado.
           </p>
         </div>
 
-        <div className="hd-comparacion-legend">
-          <span>
-            <i className="hd-legend-dot hd-legend-dot--real" />
-            Real
-          </span>
-
-          <span>
-            <i className="hd-legend-dot hd-legend-dot--recomendado" />
-            Recomendado
-          </span>
+        <div className="hd-comparacion-resumen">
+          <span>Herbicidas analizados</span>
+          <strong>{datos.length}</strong>
         </div>
+      </header>
+
+      <div className="hd-comparacion-leyenda">
+        <span className="hd-comparacion-leyenda__item">
+          <i className="hd-comparacion-punto hd-comparacion-punto--inferior" />
+          Por debajo de lo recomendado
+        </span>
+
+        <span className="hd-comparacion-leyenda__item">
+          <i className="hd-comparacion-punto hd-comparacion-punto--exceso" />
+          Por encima de lo recomendado
+        </span>
+      </div>
+
+      <div className="hd-comparacion-eje">
+        <span>Menor consumo</span>
+        <strong>0% · Recomendado</strong>
+        <span>Mayor consumo</span>
       </div>
 
       <div className="hd-comparacion-lista">
-        {datos.map((item) => {
-          const nombre = item.herbicida.nombre;
-          const unidad = item.herbicida.unidadMedida || "";
+        {datos.map((item, index) => {
+          const herbicida = item.herbicida || {};
+          const nombre = herbicida.nombre || "Herbicida sin nombre";
+          const codigo = herbicida.codigo || "Sin código";
+          const unidad = herbicida.unidadMedida || "";
 
           const desviacion = item.desviacion;
-          const tieneDesviacion = Number.isFinite(desviacion);
+          const esExceso = desviacion > 0;
+          const esInferior = desviacion < 0;
 
-          const desviacionPositiva = tieneDesviacion && desviacion > 0;
-
-          const desviacionNegativa = tieneDesviacion && desviacion < 0;
-
-          const maximo = Math.max(item.real, item.recomendado, 1);
+          const ancho = Math.min(
+            (Math.abs(desviacion) / maxDesviacion) * 50,
+            50,
+          );
 
           return (
-            <article className="hd-comparacion-item" key={item.herbicida.id}>
-              <div className="hd-comparacion-item-header">
-                <div className="hd-comparacion-producto">
+            <article
+              className="hd-comparacion-item"
+              key={herbicida.id ?? `${nombre}-${index}`}
+            >
+              <div className="hd-comparacion-identidad">
+                <span className="hd-comparacion-posicion">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <div className="hd-comparacion-nombre">
                   <h4>{nombre}</h4>
-
-                  <span>Código {item.herbicida.codigo}</span>
+                  <span>{codigo}</span>
                 </div>
 
-                {tieneDesviacion && (
-                  <span
-                    className={`hd-desviacion ${
-                      desviacionPositiva
-                        ? "hd-desviacion--positiva"
-                        : desviacionNegativa
-                          ? "hd-desviacion--negativa"
-                          : "hd-desviacion--neutral"
-                    }`}
-                  >
-                    {desviacion > 0 ? "+" : ""}
-                    {formatoNumero(desviacion)}%
-                  </span>
-                )}
+                <span
+                  className={`hd-comparacion-porcentaje ${
+                    esExceso
+                      ? "hd-comparacion-porcentaje--exceso"
+                      : esInferior
+                        ? "hd-comparacion-porcentaje--inferior"
+                        : "hd-comparacion-porcentaje--neutral"
+                  }`}
+                >
+                  {formatoPorcentaje(desviacion)}
+                </span>
               </div>
 
-              <div className="hd-comparacion-chart">
-                <ResponsiveContainer width="100%" height={76}>
-                  <BarChart
-                    data={[
-                      {
-                        nombre,
-                        real: item.real,
-                        recomendado: item.recomendado,
-                      },
-                    ]}
-                    layout="vertical"
-                    margin={{
-                      top: 5,
-                      right: 12,
-                      bottom: 5,
-                      left: 0,
-                    }}
-                    barGap={5}
-                  >
-                    <XAxis type="number" domain={[0, maximo * 1.25]} hide />
-
-                    <YAxis type="category" dataKey="nombre" hide />
-
-                    <Tooltip
-                      cursor={false}
-                      content={(props) => (
-                        <TooltipConsumo {...props} unidad={unidad} />
-                      )}
+              <div
+                className="hd-comparacion-escala"
+                role="img"
+                aria-label={`${nombre}: desviación de ${formatoPorcentaje(desviacion)}`}
+              >
+                <div className="hd-comparacion-mitad hd-comparacion-mitad--izquierda">
+                  {esInferior && (
+                    <div
+                      className="hd-comparacion-barra hd-comparacion-barra--inferior"
+                      style={{ width: `${ancho * 2}%` }}
                     />
+                  )}
+                </div>
 
-                    <Bar
-                      dataKey="real"
-                      name="Consumo real"
-                      fill="#245f2e"
-                      barSize={12}
-                      radius={[0, 5, 5, 0]}
-                      isAnimationActive={true}
-                    />
+                <div className="hd-comparacion-cero">
+                  <span />
+                </div>
 
-                    <Bar
-                      dataKey="recomendado"
-                      name="Consumo recomendado"
-                      fill="#a9c9ad"
-                      barSize={12}
-                      radius={[0, 5, 5, 0]}
-                      isAnimationActive={true}
+                <div className="hd-comparacion-mitad hd-comparacion-mitad--derecha">
+                  {esExceso && (
+                    <div
+                      className="hd-comparacion-barra hd-comparacion-barra--exceso"
+                      style={{ width: `${ancho * 2}%` }}
                     />
-                  </BarChart>
-                </ResponsiveContainer>
+                  )}
+                </div>
               </div>
 
-              <div className="hd-comparacion-valores">
+              <div className="hd-comparacion-metricas">
                 <div>
-                  <span>Real</span>
+                  <span>Consumo real</span>
                   <strong>
-                    {formatoNumero(item.real)} <small>{unidad}</small>
+                    {formatoNumero(item.real)}
+                    <small>{unidad}</small>
                   </strong>
                 </div>
 
                 <div>
-                  <span>Recomendado</span>
+                  <span>Consumo recomendado</span>
                   <strong>
-                    {formatoNumero(item.recomendado)} <small>{unidad}</small>
+                    {formatoNumero(item.recomendado)}
+                    <small>{unidad}</small>
                   </strong>
                 </div>
-              </div>
 
-              <div className="hd-comparacion-footer">
-                <span>{item.aplicaciones} aplicaciones</span>
+                <div>
+                  <span>Aplicaciones</span>
+                  <strong>{formatoNumero(item.aplicaciones)}</strong>
+                </div>
 
-                <span>{item.aplicacionesConExceso} con exceso</span>
+                <div>
+                  <span>Con exceso</span>
+                  <strong
+                    className={
+                      Number(item.aplicacionesConExceso) > 0
+                        ? "hd-comparacion-dato--alerta"
+                        : ""
+                    }
+                  >
+                    {formatoNumero(item.aplicacionesConExceso)}
+                  </strong>
+                </div>
               </div>
             </article>
           );
         })}
       </div>
 
-      <div className="hd-comparacion-nota">
+      <footer className="hd-comparacion-nota">
         <span>
-          La comparación utiliza una escala independiente para cada herbicida.
-          Los porcentajes corresponden a la desviación calculada por el backend.
+          La línea central representa el consumo recomendado (0% de desviación).
+          Las barras muestran la diferencia porcentual calculada por el backend.
         </span>
-      </div>
+      </footer>
     </section>
   );
 }

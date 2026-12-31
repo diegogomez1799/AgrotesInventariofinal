@@ -357,13 +357,20 @@ model SolicitudAmpliacionLoteHerbicida {
   revisadaPorId        BigInt?                       @map("revisada_por_id")
   observacionRevision  String?                       @map("observacion_revision")
   fechaRevision        DateTime?                     @map("fecha_revision") @db.Timestamptz(6)
-  fechaCreacion        DateTime                      @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  fechaActualizacion   DateTime                      @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
-  lote                 LoteHerbicida                 @relation(fields: [loteId], references: [id])
-  revisadaPor          UsuarioHerbicida?             @relation("SolicitudRevisadaPor", fields: [revisadaPorId], references: [id], onDelete: Restrict)
-  solicitadaPor        UsuarioHerbicida              @relation("SolicitudRealizadaPor", fields: [solicitadaPorId], references: [id])
+
+  // Fecha de inicio del ciclo al que pertenece esta ampliación.
+  // Se asigna cuando SUPERADMIN aprueba la solicitud.
+  fechaInicioCiclo DateTime? @map("fecha_inicio_ciclo") @db.Timestamptz(6)
+
+  fechaCreacion      DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+  fechaActualizacion DateTime @default(now()) @map("fecha_actualizacion") @db.Timestamptz(6)
+
+  lote          LoteHerbicida     @relation(fields: [loteId], references: [id])
+  revisadaPor   UsuarioHerbicida? @relation("SolicitudRevisadaPor", fields: [revisadaPorId], references: [id], onDelete: Restrict)
+  solicitadaPor UsuarioHerbicida  @relation("SolicitudRealizadaPor", fields: [solicitadaPorId], references: [id])
 
   @@index([loteId], map: "idx_solicitudes_ampliacion_lote")
+  @@index([loteId, fechaInicioCiclo], map: "idx_solicitudes_ampliacion_lote_ciclo")
   @@index([solicitadaPorId], map: "idx_solicitudes_ampliacion_solicitada_por")
   @@index([revisadaPorId], map: "idx_solicitudes_ampliacion_revisada_por")
   @@index([estado], map: "idx_solicitudes_ampliacion_estado")
@@ -423,22 +430,34 @@ model ConfiguracionCicloHerbicida {
 }
 
 model HistorialCicloLoteHerbicida {
-  id                  BigInt           @id @default(autoincrement())
-  loteId              BigInt           @map("lote_id")
-  fechaInicioAnterior DateTime?        @map("fecha_inicio_anterior") @db.Timestamptz(6)
-  fechaFinAnterior    DateTime?        @map("fecha_fin_anterior") @db.Timestamptz(6)
-  semanasAnterior     Int?             @map("semanas_anterior")
-  fechaInicioNuevo    DateTime?        @map("fecha_inicio_nuevo") @db.Timestamptz(6)
-  fechaFinNuevo       DateTime?        @map("fecha_fin_nuevo") @db.Timestamptz(6)
-  semanasNuevo        Int?             @map("semanas_nuevo")
-  motivo              String           @db.VarChar(500)
-  realizadoPorId      BigInt           @map("realizado_por_id")
-  fechaCreacion       DateTime         @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
-  lote                LoteHerbicida    @relation(fields: [loteId], references: [id])
-  realizadoPor        UsuarioHerbicida @relation("HistorialCicloRealizadoPor", fields: [realizadoPorId], references: [id])
+  id     BigInt @id @default(autoincrement())
+  loteId BigInt @map("lote_id")
+
+  fechaInicioAnterior DateTime? @map("fecha_inicio_anterior") @db.Timestamptz(6)
+  fechaFinAnterior    DateTime? @map("fecha_fin_anterior") @db.Timestamptz(6)
+  semanasAnterior     Int?      @map("semanas_anterior")
+
+  fechaInicioNuevo DateTime? @map("fecha_inicio_nuevo") @db.Timestamptz(6)
+  fechaFinNuevo    DateTime? @map("fecha_fin_nuevo") @db.Timestamptz(6)
+  semanasNuevo     Int?      @map("semanas_nuevo")
+
+  tipoEvento TipoEventoCicloHerbicida @default(LEGADO) @map("tipo_evento")
+
+  motivo String @db.VarChar(500)
+
+  // Si lo realiza una persona, se guarda su ID.
+  // Si lo realiza el proceso automático, el ID queda null.
+  realizadoPorId      BigInt? @map("realizado_por_id")
+  realizadoPorSistema Boolean @default(false) @map("realizado_por_sistema")
+
+  fechaCreacion DateTime @default(now()) @map("fecha_creacion") @db.Timestamptz(6)
+
+  lote         LoteHerbicida     @relation(fields: [loteId], references: [id])
+  realizadoPor UsuarioHerbicida? @relation("HistorialCicloRealizadoPor", fields: [realizadoPorId], references: [id])
 
   @@index([loteId], map: "idx_historial_ciclo_lote")
   @@index([realizadoPorId], map: "idx_historial_ciclo_usuario")
+  @@index([tipoEvento], map: "idx_historial_ciclo_tipo_evento")
   @@map("historial_ciclos_lotes_herbicidas")
 }
 
@@ -514,4 +533,14 @@ enum EstadoSolicitudAmpliacionLote {
   RECHAZADA
 
   @@map("estado_solicitud_ampliacion_lote")
+}
+
+enum TipoEventoCicloHerbicida {
+  LEGADO
+  INICIO_AUTOMATICO
+  MODIFICACION_MANUAL
+  REINICIO_MANUAL
+  CIERRE_AUTOMATICO
+
+  @@map("tipo_evento_ciclo_herbicida")
 }

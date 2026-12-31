@@ -1,0 +1,417 @@
+/* ============================================================
+   EVOLUCIÓN ANUAL DEL CONSUMO · AGROTES
+============================================================ */
+
+.hd-evolucion-panel {
+  --hde-green: #287a48;
+  --hde-green-dark: #193d2b;
+  --hde-ink: #203329;
+  --hde-muted: #718176;
+  --hde-line: rgba(71, 105, 79, 0.16);
+
+  width: 100%;
+  min-width: 0;
+  min-height: 430px;
+  padding: clamp(18px, 2vw, 26px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid rgba(91, 125, 96, 0.2);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at 5% 0%,
+      rgba(207, 229, 213, 0.48),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(234, 217, 194, 0.34),
+      transparent 36%
+    ),
+    linear-gradient(125deg, #fffefa 0%, #f7faf6 58%, #fffaf3 100%);
+  box-shadow:
+    0 14px 34px rgba(32, 65, 42, 0.09),
+    0 3px 9px rgba(32, 65, 42, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: var(--hde-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.hd-evolucion-panel *,
+.hd-evolucion-panel *::before,
+.hd-evolucion-panel *::after {
+  box-sizing: border-box;
+}
+
+.hd-evolucion-header {
+  width: 100%;
+  margin-bottom: 14px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--hde-line);
+}
+
+.hd-evolucion-header .hd-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  color: var(--hde-green);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.hd-evolucion-header .hd-section-eyebrow::before {
+  content: "";
+  width: 17px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hde-green), #8ab99a);
+}
+
+.hd-evolucion-header h3 {
+  margin: 0 0 6px;
+  color: var(--hde-ink);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.hd-evolucion-header p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--hde-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hd-evolucion-controles {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) minmax(390px, 1.35fr);
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  margin: 3px 0 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--hde-line);
+}
+
+/* Agrupación discreta: conserva la identidad visual original sin recargar */
+.hd-evolucion-grupo {
+  min-width: 0;
+  padding: 9px 12px 11px;
+  border: 1px solid rgba(91, 125, 96, 0.13);
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.62), rgba(239,246,239,0.42));
+}
+
+.hd-evolucion-grupo__encabezado {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.hd-evolucion-grupo__encabezado strong {
+  color: var(--hde-green-dark);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.035em;
+}
+
+.hd-evolucion-grupo__encabezado span {
+  color: #89968b;
+  font-size: 9px;
+}
+
+.hd-evolucion-grupo__campos {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.hd-evolucion-control {
+  display: flex;
+  flex: 1 1 125px;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hd-evolucion-control--finca {
+  flex: 0 0 190px;
+  width: 190px;
+  min-width: 170px;
+  max-width: 190px;
+}
+
+/* Selector de herbicida: ligeramente más amplio */
+.hd-evolucion-control--herbicida {
+  flex: 0 0 230px;
+  width: 230px;
+  min-width: 190px;
+  max-width: 230px;
+}
+
+.hd-evolucion-control--mes {
+  flex: 1.1 1 135px;
+}
+
+.hd-evolucion-control > span,
+.hd-evolucion-unidad > span {
+  color: var(--hde-muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.hd-evolucion-control select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 30px 0 10px;
+  border: 1px solid #d8e5da;
+  border-radius: 9px;
+  outline: none;
+  background: linear-gradient(135deg, #edf5ee, #fffdf8);
+  color: var(--hde-ink);
+  font:
+    700 11px Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  box-shadow: 0 3px 9px rgba(25, 61, 43, 0.055);
+}
+
+.hd-evolucion-control select:focus-visible {
+  border-color: #a9c7ae;
+  box-shadow: 0 0 0 3px rgba(40, 122, 72, 0.1);
+}
+
+.hd-evolucion-unidad {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  margin-left: auto;
+}
+
+.hd-evolucion-unidad strong {
+  color: var(--hde-green);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.hd-evolucion-leyenda {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 3px;
+  color: #53675a;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.hd-evolucion-leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hd-evolucion-leyenda i {
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  border-radius: 3px;
+}
+
+.hd-evolucion-leyenda__actual {
+  background: #287a48;
+}
+
+.hd-evolucion-leyenda__comparativo {
+  background: repeating-linear-gradient(
+    90deg,
+    #a97842 0 6px,
+    transparent 6px 10px
+  );
+}
+
+.hd-evolucion-chart {
+  width: 100%;
+  height: 335px;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.hd-evolucion-chart .recharts-responsive-container,
+.hd-evolucion-chart .recharts-wrapper {
+  min-width: 0;
+}
+
+.hd-evolucion-chart .recharts-wrapper,
+.hd-evolucion-chart .recharts-surface {
+  outline: none;
+  overflow: visible;
+}
+
+.hd-evolucion-chart .recharts-cartesian-axis-line,
+.hd-evolucion-chart .recharts-cartesian-axis-tick-line {
+  stroke: transparent;
+}
+
+.hd-evolucion-chart .recharts-text {
+  fill: #718176;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 10px;
+}
+
+.hd-evolucion-chart .recharts-legend-wrapper {
+  padding-bottom: 7px;
+}
+
+.hd-evolucion-chart .recharts-legend-item-text {
+  color: #53675a !important;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.hd-evolucion-chart .recharts-line-curve {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hd-evolucion-tooltip {
+  min-width: 170px;
+  padding: 11px 12px;
+  border: 1px solid rgba(91, 125, 96, 0.2);
+  border-radius: 11px;
+  background: linear-gradient(145deg, #fffefa, #f5f9f4);
+  box-shadow: 0 12px 28px rgba(32, 65, 42, 0.16);
+  color: var(--hde-ink);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.hd-evolucion-tooltip > strong {
+  display: block;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--hde-line);
+  color: var(--hde-green-dark);
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.hd-evolucion-tooltip__item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: var(--hde-muted);
+}
+
+.hd-evolucion-tooltip__item b {
+  margin-left: auto;
+  color: var(--hde-ink);
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.hd-evolucion-tooltip__dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.hd-evolucion-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 335px;
+  color: var(--hde-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.hd-evolucion-nota {
+  margin: 8px 0 0;
+  padding: 10px 13px;
+  border-left: 3px solid #a9c9ad;
+  border-radius: 5px;
+  background: rgba(244, 248, 243, 0.9);
+  color: var(--hde-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .hd-evolucion-panel {
+    min-height: 410px;
+    padding: 20px;
+  }
+
+  .hd-evolucion-chart,
+  .hd-evolucion-empty {
+    height: 310px;
+    min-height: 310px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hd-evolucion-panel {
+    min-height: 390px;
+    padding: 17px 14px 14px;
+    border-radius: 15px;
+  }
+
+  .hd-evolucion-header {
+    padding-bottom: 12px;
+  }
+
+  .hd-evolucion-header h3 {
+    font-size: 17px;
+  }
+
+  .hd-evolucion-header p {
+    font-size: 11px;
+  }
+
+  .hd-evolucion-controles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .hd-evolucion-grupo__campos {
+    gap: 9px;
+  }
+
+  .hd-evolucion-control,
+  .hd-evolucion-control--finca,
+  .hd-evolucion-control--herbicida,
+  .hd-evolucion-control--mes {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .hd-evolucion-unidad {
+    margin-left: 0;
+  }
+
+  .hd-evolucion-chart,
+  .hd-evolucion-empty {
+    height: 285px;
+    min-height: 285px;
+  }
+}

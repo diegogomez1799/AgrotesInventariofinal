@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./GestionSuperficie.css";
 import GestionCiclos from "./GestionCiclos";
 const API = "/api/herbicidas";
@@ -237,6 +237,7 @@ export default function GestionSuperficie() {
 
   const [cargando, setCargando] = useState(true);
   const [cargandoLotes, setCargandoLotes] = useState(false);
+  const solicitudCargaLotesRef = useRef(0);
   const [guardando, setGuardando] = useState(false);
 
   const [error, setError] = useState("");
@@ -364,20 +365,25 @@ export default function GestionSuperficie() {
   }, []);
 
   const cargarLotes = useCallback(async (fincaId = "") => {
+    const solicitudActual = ++solicitudCargaLotesRef.current;
     setCargandoLotes(true);
 
     try {
       const consulta = fincaId ? `?fincaId=${encodeURIComponent(fincaId)}` : "";
-
       const resultado = await peticion(`/lotes${consulta}`);
-
       const registros = lista(resultado).map(normalizarLote);
 
-      setLotes(registros);
+      // Evita que una respuesta antigua sobrescriba los lotes de la finca
+      // seleccionada más recientemente.
+      if (solicitudActual === solicitudCargaLotesRef.current) {
+        setLotes(registros);
+      }
 
       return registros;
     } finally {
-      setCargandoLotes(false);
+      if (solicitudActual === solicitudCargaLotesRef.current) {
+        setCargandoLotes(false);
+      }
     }
   }, []);
 
@@ -397,10 +403,15 @@ export default function GestionSuperficie() {
     setExito("");
 
     try {
-      const [registrosFincas] = await Promise.all([
-        cargarFincas(),
-        cargarSolicitudes(),
-      ]);
+      // La carga de solicitudes no debe bloquear la selección de finca ni
+      // la consulta inicial de lotes. Son peticiones independientes.
+      const registrosFincas = await cargarFincas();
+      cargarSolicitudes().catch((errorSolicitudes) => {
+        setError(
+          errorSolicitudes.message ||
+            "No fue posible cargar las solicitudes de ampliación.",
+        );
+      });
 
       if (!registrosFincas.length) {
         setFincaFiltro("");
@@ -411,16 +422,11 @@ export default function GestionSuperficie() {
 
       const primeraFinca = String(registrosFincas[0].id);
 
-      setFincaFiltro((actual) => {
-        if (
-          actual &&
-          registrosFincas.some((finca) => String(finca.id) === actual)
-        ) {
-          return actual;
-        }
-
-        return primeraFinca;
-      });
+      // Cargar los lotes iniciales de forma explícita. No dependemos de que
+      // un efecto posterior detecte el cambio del selector.
+      setFincaFiltro(primeraFinca);
+      setLoteFiltro("");
+      await cargarLotes(primeraFinca);
     } catch (errorCarga) {
       setError(
         errorCarga.message || "No fue posible cargar la gestión de superficie.",
@@ -433,24 +439,6 @@ export default function GestionSuperficie() {
   useEffect(() => {
     cargarDatos();
   }, [cargarDatos]);
-
-  useEffect(() => {
-    // Esperar a que termine la carga inicial de fincas.
-    if (cargando) return;
-
-    // Si no hay finca seleccionada, no cargar todos los lotes.
-    if (!fincaFiltro) {
-      setLoteFiltro("");
-      setLotes([]);
-      return;
-    }
-
-    setLoteFiltro("");
-
-    cargarLotes(fincaFiltro).catch((errorCarga) => {
-      setError(errorCarga.message);
-    });
-  }, [fincaFiltro, cargando, cargarLotes]);
 
   const lotesNormalizados = useMemo(() => {
     return lotes.map(normalizarLote);
@@ -545,6 +533,15 @@ export default function GestionSuperficie() {
     setExito("");
     setLoteFiltro("");
     setFincaFiltro(valor);
+
+    if (!valor) {
+      setLotes([]);
+      return;
+    }
+
+    cargarLotes(valor).catch((errorCarga) => {
+      setError(errorCarga.message || "No fue posible cargar los lotes.");
+    });
   }
 
   function cambiarLote(evento) {
@@ -561,9 +558,17 @@ export default function GestionSuperficie() {
     setLoteFiltro("");
 
     if (fincas.length) {
-      setFincaFiltro(String(fincas[0].id));
+      const primeraFinca = String(fincas[0].id);
+      setFincaFiltro(primeraFinca);
+
+      if (primeraFinca !== String(fincaFiltro)) {
+        cargarLotes(primeraFinca).catch((errorCarga) => {
+          setError(errorCarga.message || "No fue posible cargar los lotes.");
+        });
+      }
     } else {
       setFincaFiltro("");
+      setLotes([]);
     }
   }
 

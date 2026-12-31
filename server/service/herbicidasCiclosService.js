@@ -1,5 +1,9 @@
 import prisma from "../config/prisma.js";
 
+// ============================================================
+// UTILIDADES
+// ============================================================
+
 function crearError(mensaje, status = 400) {
   const error = new Error(mensaje);
   error.status = status;
@@ -47,6 +51,10 @@ function obtenerEstadoCiclo(fechaInicio, fechaFin) {
     return "SIN_INICIAR";
   }
 
+  if (!fechaFin) {
+    return "SIN_INICIAR";
+  }
+
   const ahora = new Date();
 
   if (ahora < fechaInicio) {
@@ -58,6 +66,124 @@ function obtenerEstadoCiclo(fechaInicio, fechaFin) {
   }
 
   return "FINALIZADO";
+}
+
+function validarMotivo(motivo, accion = "El cambio") {
+  const texto = typeof motivo === "string" ? motivo.trim() : "";
+
+  if (!texto) {
+    throw crearError(`El motivo de ${accion} es obligatorio.`);
+  }
+
+  if (texto.length > 500) {
+    throw crearError("El motivo no puede superar 500 caracteres.");
+  }
+
+  return texto;
+}
+
+// ============================================================
+// BLOQUEO DEL LOTE
+// ============================================================
+
+/**
+ * Bloquea la fila del lote durante la transacción.
+ *
+ * Esto evita que dos procesos simultáneos modifiquen
+ * el ciclo del mismo lote al mismo tiempo.
+ *
+ * Debe utilizarse antes de consultar y modificar
+ * las fechas del ciclo.
+ */
+export async function bloquearLoteTx(tx, loteId) {
+  const resultado = await tx.$queryRaw`
+    SELECT "id"
+    FROM "lotes_herbicidas"
+    WHERE "id" = ${loteId}
+    FOR UPDATE
+  `;
+
+  if (!resultado || resultado.length === 0) {
+    throw crearError("El lote no existe.", 404);
+  }
+}
+
+// ============================================================
+// CIERRE AUTOMÁTICO DE UN CICLO VENCIDO
+// ============================================================
+
+/**
+ * Esta función trabaja dentro de una transacción.
+ *
+ * IMPORTANTE:
+ * La fila del lote debe estar bloqueada previamente
+ * mediante bloquearLoteTx().
+ *
+ * No elimina movimientos.
+ * No elimina solicitudes de ampliación.
+ * No modifica areaNeta.
+ */
+async function cerrarCicloVencidoBloqueadoTx(tx, lote, ahora) {
+  if (!lote.fechaInicioCiclo || !lote.fechaFinCiclo) {
+    return {
+      cerrado: false,
+      lote,
+      historial: null,
+    };
+  }
+
+  if (lote.fechaFinCiclo > ahora) {
+    return {
+      cerrado: false,
+      lote,
+      historial: null,
+    };
+  }
+
+  const fechaInicioAnterior = lote.fechaInicioCiclo;
+  const fechaFinAnterior = lote.fechaFinCiclo;
+  const semanasAnterior = lote.semanasCiclo;
+
+  // Dejar el lote sin ciclo activo.
+  const actualizado = await tx.loteHerbicida.update({
+    where: {
+      id: lote.id,
+    },
+    data: {
+      fechaInicioCiclo: null,
+      fechaFinCiclo: null,
+      semanasCiclo: null,
+    },
+  });
+
+  // Registrar el cierre automático.
+  const historial = await tx.historialCicloLoteHerbicida.create({
+    data: {
+      loteId: lote.id,
+
+      fechaInicioAnterior,
+      fechaFinAnterior,
+      semanasAnterior,
+
+      fechaInicioNuevo: null,
+      fechaFinNuevo: null,
+      semanasNuevo: null,
+
+      tipoEvento: "CIERRE_AUTOMATICO",
+
+      motivo:
+        "Cierre automático del ciclo por vencimiento de la fecha de finalización.",
+
+      realizadoPorId: null,
+      realizadoPorSistema: true,
+    },
+  });
+
+  return {
+    cerrado: true,
+    lote: actualizado,
+    historial,
+  };
 }
 
 // ============================================================
@@ -113,19 +239,18 @@ export async function actualizarConfiguracionCiclo(datos) {
 // ============================================================
 
 /**
- * Se ejecuta ÚNICAMENTE cuando se registra una SALIDA.
+ * Se ejecuta cuando se registra una SALIDA.
  *
- * Si el lote todavía no tiene ciclo:
- *   - toma la configuración vigente;
- *   - inicia el ciclo con la fecha de la primera salida;
- *   - crea el registro histórico.
+ * Comportamiento:
  *
- * Si ya tiene ciclo:
- *   - no hace absolutamente nada.
+ * 1. Bloquea el lote.
+ * 2. Comprueba si el ciclo actual venció.
+ * 3. Si venció, registra su cierre automático.
+ * 4. Si no hay ciclo activo, inicia uno nuevo.
+ * 5. Registra el inicio automático en el historial.
  *
- * IMPORTANTE:
- * Esta función recibe la transacción `tx` para que el inicio
- * del ciclo y el movimiento formen parte de la misma operación.
+ * El inicio del ciclo y el movimiento deben pertenecer
+ * a la misma transacción.
  */
 export async function iniciarCicloSiNecesarioTx(
   tx,
@@ -133,7 +258,9 @@ export async function iniciarCicloSiNecesarioTx(
   fechaInicio,
   usuarioId,
 ) {
-  const lote = await tx.loteHerbicida.findUnique({
+  await bloquearLoteTx(tx, loteId);
+
+  let lote = await tx.loteHerbicida.findUnique({
     where: {
       id: loteId,
     },
@@ -149,11 +276,44 @@ export async function iniciarCicloSiNecesarioTx(
     throw crearError("El lote no existe.", 404);
   }
 
-  // Ya tiene ciclo: no se reinicia.
+  const ahora = new Date();
+
+  // Primero cerrar el ciclo anterior si ya venció.
+  const cierre = await cerrarCicloVencidoBloqueadoTx(tx, lote, ahora);
+
+  if (cierre.cerrado) {
+    lote = {
+      id: lote.id,
+      fechaInicioCiclo: null,
+      fechaFinCiclo: null,
+      semanasCiclo: null,
+    };
+  }
+
+  // Si todavía existe un ciclo activo, la salida debe pertenecer a sus
+  // límites temporales. Las fechas históricas se corrigen desde SUPERADMIN.
   if (lote.fechaInicioCiclo) {
+    const fechaMovimiento = validarFecha(
+      fechaInicio,
+      "La fecha del movimiento",
+    );
+
+    if (
+      fechaMovimiento < lote.fechaInicioCiclo ||
+      (lote.fechaFinCiclo && fechaMovimiento > lote.fechaFinCiclo)
+    ) {
+      throw crearError(
+        "La fecha de la salida no pertenece al ciclo activo del lote. Las salidas históricas deben corregirse mediante rectificación.",
+        409,
+      );
+    }
+
     return {
       iniciado: false,
+      cierreAutomatico: cierre.cerrado,
       lote,
+      historial: null,
+      historialCierre: cierre.historial,
     };
   }
 
@@ -174,15 +334,56 @@ export async function iniciarCicloSiNecesarioTx(
   }
 
   const semanas = validarSemanas(configuracion.semanasPorDefecto);
+
   const inicio = validarFecha(fechaInicio, "La fecha de inicio del ciclo");
+
+  // Evitar que una salida fechada dentro del ciclo que acaba de cerrarse
+  // vuelva a abrir capacidad sobre ese mismo periodo histórico.
+  if (cierre.cerrado && cierre.historial?.fechaFinAnterior) {
+    if (inicio <= cierre.historial.fechaFinAnterior) {
+      throw crearError(
+        "La fecha de esta salida pertenece al ciclo que acaba de vencer. Si necesitas corregir ese movimiento histórico, utiliza la rectificación de SUPERADMIN.",
+        409,
+      );
+    }
+  } else if (!cierre.cerrado) {
+    const ultimoCierre = await tx.historialCicloLoteHerbicida.findFirst({
+      where: {
+        loteId,
+        tipoEvento: { in: ["CIERRE_AUTOMATICO", "REINICIO_MANUAL"] },
+      },
+      orderBy: [{ fechaCreacion: "desc" }, { id: "desc" }],
+      select: {
+        tipoEvento: true,
+        fechaCreacion: true,
+        fechaFinAnterior: true,
+      },
+    });
+
+    if (
+      ultimoCierre?.tipoEvento === "CIERRE_AUTOMATICO" &&
+      ultimoCierre.fechaFinAnterior &&
+      inicio <= ultimoCierre.fechaFinAnterior
+    ) {
+      throw crearError(
+        "La fecha de esta salida pertenece a un ciclo ya vencido. Los movimientos de ciclos anteriores deben corregirse mediante rectificación.",
+        409,
+      );
+    }
+
+    if (
+      ultimoCierre?.tipoEvento === "REINICIO_MANUAL" &&
+      inicio <= ultimoCierre.fechaCreacion
+    ) {
+      throw crearError(
+        "La fecha de esta salida es anterior al último reinicio manual del lote. Registra la salida en el nuevo ciclo o corrige el movimiento histórico mediante rectificación.",
+        409,
+      );
+    }
+  }
+
   const fin = calcularFechaFin(inicio, semanas);
 
-  /*
-   * Usamos updateMany con la condición fechaInicioCiclo = null.
-   *
-   * Esto evita que dos SALIDAS simultáneas puedan crear dos ciclos
-   * iniciales para el mismo lote.
-   */
   const actualizado = await tx.loteHerbicida.updateMany({
     where: {
       id: loteId,
@@ -210,7 +411,9 @@ export async function iniciarCicloSiNecesarioTx(
 
     return {
       iniciado: false,
+      cierreAutomatico: cierre.cerrado,
       lote: loteActualizado,
+      historialCierre: cierre.historial,
     };
   }
 
@@ -226,14 +429,19 @@ export async function iniciarCicloSiNecesarioTx(
       fechaFinNuevo: fin,
       semanasNuevo: semanas,
 
+      tipoEvento: "INICIO_AUTOMATICO",
+
       motivo: "Inicio automático del ciclo por primera salida de herbicida.",
 
       realizadoPorId: validarId(usuarioId, "Usuario que inicia el ciclo"),
+
+      realizadoPorSistema: false,
     },
   });
 
   return {
     iniciado: true,
+    cierreAutomatico: cierre.cerrado,
     lote: {
       id: loteId,
       fechaInicioCiclo: inicio,
@@ -241,6 +449,87 @@ export async function iniciarCicloSiNecesarioTx(
       semanasCiclo: semanas,
     },
     historial,
+    historialCierre: cierre.historial,
+  };
+}
+
+// ============================================================
+// PROCESAMIENTO PERIÓDICO DE CICLOS VENCIDOS
+// ============================================================
+
+/**
+ * Debe ejecutarse periódicamente desde el servidor.
+ *
+ * Busca ciclos vencidos y procesa cada lote dentro
+ * de una transacción independiente.
+ *
+ * Si el servidor estuvo apagado, al volver a ejecutarse
+ * encontrará los ciclos vencidos y los cerrará.
+ */
+export async function procesarCiclosVencidos() {
+  const ahora = new Date();
+
+  const lotesVencidos = await prisma.loteHerbicida.findMany({
+    where: {
+      fechaInicioCiclo: {
+        not: null,
+      },
+      fechaFinCiclo: {
+        lte: ahora,
+      },
+    },
+    select: {
+      id: true,
+    },
+    orderBy: {
+      fechaFinCiclo: "asc",
+    },
+  });
+
+  let ciclosCerrados = 0;
+  let ciclosOmitidos = 0;
+
+  const errores = [];
+
+  for (const item of lotesVencidos) {
+    try {
+      const resultado = await prisma.$transaction(async (tx) => {
+        await bloquearLoteTx(tx, item.id);
+
+        const lote = await tx.loteHerbicida.findUnique({
+          where: {
+            id: item.id,
+          },
+        });
+
+        if (!lote) {
+          return {
+            cerrado: false,
+          };
+        }
+
+        return cerrarCicloVencidoBloqueadoTx(tx, lote, ahora);
+      });
+
+      if (resultado.cerrado) {
+        ciclosCerrados++;
+      } else {
+        ciclosOmitidos++;
+      }
+    } catch (error) {
+      errores.push({
+        loteId: item.id.toString(),
+        mensaje: error.message,
+      });
+    }
+  }
+
+  return {
+    fechaProceso: ahora,
+    lotesDetectados: lotesVencidos.length,
+    ciclosCerrados,
+    ciclosOmitidos,
+    errores,
   };
 }
 
@@ -363,7 +652,7 @@ export async function obtenerHistorialCiclo(loteId) {
     },
     orderBy: [
       {
-        fechaInicioNuevo: "desc",
+        fechaCreacion: "desc",
       },
       {
         id: "desc",
@@ -378,24 +667,19 @@ export async function obtenerHistorialCiclo(loteId) {
 
 export async function administrarCiclo(loteId, usuarioId, datos) {
   const id = validarId(loteId, "Lote");
+
   const realizadoPorId = validarId(
     usuarioId,
     "Usuario que administra el ciclo",
   );
 
-  const motivo = typeof datos.motivo === "string" ? datos.motivo.trim() : "";
-
-  if (!motivo) {
-    throw crearError("El motivo del cambio de ciclo es obligatorio.");
-  }
-
-  if (motivo.length > 500) {
-    throw crearError("El motivo no puede superar 500 caracteres.");
-  }
+  const motivo = validarMotivo(datos.motivo, "la modificación del ciclo");
 
   const semanas = validarSemanas(datos.semanas);
 
   return prisma.$transaction(async (tx) => {
+    await bloquearLoteTx(tx, id);
+
     const lote = await tx.loteHerbicida.findUnique({
       where: {
         id,
@@ -406,10 +690,7 @@ export async function administrarCiclo(loteId, usuarioId, datos) {
       throw crearError("El lote no existe.", 404);
     }
 
-    /*
-     * No permitimos crear manualmente el primer ciclo.
-     * El primer ciclo SIEMPRE nace con la primera SALIDA.
-     */
+    // No se permite crear manualmente el primer ciclo.
     if (!lote.fechaInicioCiclo) {
       throw crearError(
         "Este lote todavía no ha iniciado su ciclo. El ciclo comenzará automáticamente con la primera salida de herbicida.",
@@ -425,7 +706,7 @@ export async function administrarCiclo(loteId, usuarioId, datos) {
 
     const actualizado = await tx.loteHerbicida.update({
       where: {
-        id: id,
+        id,
       },
       data: {
         fechaInicioCiclo: fechaInicio,
@@ -433,6 +714,21 @@ export async function administrarCiclo(loteId, usuarioId, datos) {
         fechaFinCiclo: fechaFin,
       },
     });
+
+    // Mantener las ampliaciones aprobadas vinculadas al mismo ciclo aunque
+    // SUPERADMIN cambie manualmente su fecha de inicio.
+    if (lote.fechaInicioCiclo.getTime() !== fechaInicio.getTime()) {
+      await tx.solicitudAmpliacionLoteHerbicida.updateMany({
+        where: {
+          loteId: id,
+          estado: "APROBADA",
+          fechaInicioCiclo: lote.fechaInicioCiclo,
+        },
+        data: {
+          fechaInicioCiclo: fechaInicio,
+        },
+      });
+    }
 
     const historial = await tx.historialCicloLoteHerbicida.create({
       data: {
@@ -446,8 +742,12 @@ export async function administrarCiclo(loteId, usuarioId, datos) {
         fechaFinNuevo: fechaFin,
         semanasNuevo: semanas,
 
+        tipoEvento: "MODIFICACION_MANUAL",
+
         motivo,
+
         realizadoPorId,
+        realizadoPorSistema: false,
       },
     });
 
@@ -463,23 +763,31 @@ export async function administrarCiclo(loteId, usuarioId, datos) {
 // REINICIO MANUAL DEL CICLO — EXCLUSIVO SUPERADMIN
 // ============================================================
 
+/**
+ * Reinicia el ciclo y deja el lote SIN_INICIAR.
+ *
+ * CONSERVA:
+ * - Movimientos históricos.
+ * - Solicitudes de ampliación.
+ * - Ampliaciones aprobadas.
+ * - Historial de ciclos.
+ *
+ * No modifica areaNeta ni el stock.
+ */
 export async function reiniciarCiclo(loteId, usuarioId, datos = {}) {
   const id = validarId(loteId, "Lote");
+
   const realizadoPorId = validarId(usuarioId, "Usuario que reinicia el ciclo");
 
-  const motivo = typeof datos.motivo === "string" ? datos.motivo.trim() : "";
-
-  if (!motivo) {
-    throw crearError("El motivo del reinicio es obligatorio.");
-  }
-
-  if (motivo.length > 500) {
-    throw crearError("El motivo no puede superar 500 caracteres.");
-  }
+  const motivo = validarMotivo(datos.motivo, "el reinicio del ciclo");
 
   return prisma.$transaction(async (tx) => {
+    await bloquearLoteTx(tx, id);
+
     const lote = await tx.loteHerbicida.findUnique({
-      where: { id },
+      where: {
+        id,
+      },
     });
 
     if (!lote) {
@@ -490,17 +798,12 @@ export async function reiniciarCiclo(loteId, usuarioId, datos = {}) {
       throw crearError("Este lote todavía no ha iniciado su ciclo.", 409);
     }
 
-    // 1. Conservar el comportamiento actual:
-    // eliminar las solicitudes de ampliación de este lote.
-    const ampliacionesEliminadas =
-      await tx.solicitudAmpliacionLoteHerbicida.deleteMany({
-        where: { loteId: id },
-      });
-
-    // 2. Reiniciar el ciclo sin modificar el área neta,
-    // los movimientos ni el stock.
+    // Reiniciar las fechas del ciclo.
+    // No se eliminan solicitudes de ampliación.
     const actualizado = await tx.loteHerbicida.update({
-      where: { id },
+      where: {
+        id,
+      },
       data: {
         fechaInicioCiclo: null,
         fechaFinCiclo: null,
@@ -508,7 +811,7 @@ export async function reiniciarCiclo(loteId, usuarioId, datos = {}) {
       },
     });
 
-    // 3. Registrar el ciclo anterior y dejar vacío el nuevo.
+    // Registrar el reinicio manual.
     const historial = await tx.historialCicloLoteHerbicida.create({
       data: {
         loteId: id,
@@ -521,15 +824,23 @@ export async function reiniciarCiclo(loteId, usuarioId, datos = {}) {
         fechaFinNuevo: null,
         semanasNuevo: null,
 
-        motivo: `REINICIO DE CICLO: ${motivo}`,
+        tipoEvento: "REINICIO_MANUAL",
+
+        motivo: `Reinicio manual del ciclo: ${motivo}`,
+
         realizadoPorId,
+        realizadoPorSistema: false,
       },
     });
 
     return {
       lote: actualizado,
       historial,
-      ampliacionesEliminadas: ampliacionesEliminadas.count,
+
+      // Se conserva esta propiedad para no romper
+      // consumidores que esperen la respuesta anterior.
+      ampliacionesEliminadas: 0,
+
       ciclo: {
         estado: "SIN_INICIAR",
         fechaInicio: null,

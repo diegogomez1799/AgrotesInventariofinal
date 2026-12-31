@@ -262,7 +262,6 @@ export async function listarLotes(fincaIdSolicitada, usuario) {
 
   if (lotes.length === 0) return [];
 
-  const loteIds = lotes.map((lote) => lote.id);
   const lotesConCiclo = lotes.filter((lote) => lote.fechaInicioCiclo !== null);
 
   const movimientos = lotesConCiclo.length
@@ -274,6 +273,7 @@ export async function listarLotes(fincaIdSolicitada, usuario) {
             loteId: lote.id,
             fechaMovimiento: {
               gte: lote.fechaInicioCiclo,
+              ...(lote.fechaFinCiclo ? { lte: lote.fechaFinCiclo } : {}),
             },
             OR: [{ aplicacionId: null }, { rolEnAplicacion: "PRINCIPAL" }],
           })),
@@ -295,16 +295,21 @@ export async function listarLotes(fincaIdSolicitada, usuario) {
     );
   }
 
-  const ampliaciones = await prisma.solicitudAmpliacionLoteHerbicida.groupBy({
-    by: ["loteId"],
-    where: {
-      loteId: { in: loteIds },
-      estado: "APROBADA",
-    },
-    _sum: {
-      hectareasAutorizadas: true,
-    },
-  });
+  const ampliaciones = lotesConCiclo.length
+    ? await prisma.solicitudAmpliacionLoteHerbicida.groupBy({
+        by: ["loteId"],
+        where: {
+          estado: "APROBADA",
+          OR: lotesConCiclo.map((lote) => ({
+            loteId: lote.id,
+            fechaInicioCiclo: lote.fechaInicioCiclo,
+          })),
+        },
+        _sum: {
+          hectareasAutorizadas: true,
+        },
+      })
+    : [];
 
   const ampliadasPorLote = new Map();
 

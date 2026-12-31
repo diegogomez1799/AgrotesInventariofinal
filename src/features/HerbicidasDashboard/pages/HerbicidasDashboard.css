@@ -1,23 +1,23 @@
 /* ============================================================
-   AGROTES - DASHBOARD HERBICIDAS
-   Identidad visual homologada con Control y Análisis
+   AGROTES · DASHBOARD DE HERBICIDAS
+   Identidad visual homologada con ControlAnalisis
 ============================================================ */
 
 .hd-dashboard {
-  --hd-green: #245f2e;
-  --hd-green-dark: #1d5127;
-  --hd-green-soft: #edf5ee;
-
-  --hd-text: #26352b;
-  --hd-muted: #7b887e;
-
-  --hd-border: #e7ede7;
-  --hd-background: #f5f7f5;
-  --hd-white: #ffffff;
-
-  --hd-shadow: 0 3px 14px rgba(34, 60, 38, 0.045);
+  --hd-green: #287a48;
+  --hd-green-dark: #193d2b;
+  --hd-green-soft: #cfe5d5;
+  --hd-earth: #a97842;
+  --hd-earth-soft: #ead9c2;
+  --hd-ink: #203329;
+  --hd-muted: #718176;
+  --hd-line: rgba(71, 105, 79, 0.16);
+  --hd-border: rgba(91, 125, 96, 0.2);
+  --hd-shadow:
+    0 14px 34px rgba(32, 65, 42, 0.09), 0 3px 9px rgba(32, 65, 42, 0.045);
 
   width: 100%;
+  min-width: 0;
   min-height: 100%;
   padding: 4px 0 32px;
 
@@ -25,8 +25,7 @@
   flex-direction: column;
 
   background: transparent;
-  color: var(--hd-text);
-
+  color: var(--hd-ink);
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   box-sizing: border-box;
 }
@@ -43,37 +42,35 @@
 .hd-container {
   width: 100%;
   max-width: 1800px;
+  min-width: 0;
   margin: 0 auto;
 
   display: flex;
   flex-direction: column;
-  gap: 23px;
+  gap: 22px;
 }
 
 /* ============================================================
-   CABECERA
-   MISMO PATRÓN DE CONTROL Y ANÁLISIS
+   CABECERA GENERAL
 ============================================================ */
 
 .hd-header {
   width: 100%;
   min-width: 0;
-  padding: 4px 0 18px;
+  padding: 4px 0 15px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 
   background: transparent;
-  color: var(--hd-text);
-
-  border-bottom: 1px solid var(--hd-border);
+  color: var(--hd-ink);
+  border-bottom: 1px solid var(--hd-line);
 }
 
 .hd-header__copy {
   min-width: 0;
-
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -81,12 +78,11 @@
 
 .hd-header__copy h2 {
   margin: 0;
+  color: var(--hd-ink);
 
-  color: var(--hd-text);
-
-  font-size: clamp(23px, 2vw, 29px);
-  font-weight: 750;
-  letter-spacing: -0.9px;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
   line-height: 1.2;
 }
 
@@ -95,8 +91,7 @@
   margin: 0;
 
   color: var(--hd-muted);
-
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -115,44 +110,46 @@
 ============================================================ */
 
 .hd-refresh {
-  min-height: 42px;
-  padding: 0 15px;
+  min-height: 36px;
+  padding: 0 12px;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
 
-  border: 1px solid #dce7dd;
-  border-radius: 10px;
+  border: 1px solid rgba(216, 229, 218, 1);
+  border-radius: 9px;
 
-  background: #ffffff;
-  color: var(--hd-text);
+  background: linear-gradient(135deg, #edf5ee, #fffdf8);
+  color: var(--hd-ink);
 
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 10px;
+  font-weight: 750;
   white-space: nowrap;
 
   cursor: pointer;
 
-  box-shadow: 0 2px 7px rgba(34, 60, 38, 0.045);
+  box-shadow: 0 3px 9px rgba(25, 61, 43, 0.055);
 
   transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background 160ms ease;
 }
 
 .hd-refresh:hover:not(:disabled) {
-  border-color: #c4d9c7;
-  background: #f5f9f5;
-  color: var(--hd-green-dark);
-
-  box-shadow: 0 4px 12px rgba(34, 60, 38, 0.08);
+  border-color: #a9c7ae;
+  background: linear-gradient(135deg, #edf5ee, #fffdf8);
+  box-shadow: 0 5px 13px rgba(32, 65, 42, 0.09);
   transform: translateY(-1px);
+}
+
+.hd-refresh:focus-visible {
+  outline: 3px solid rgba(40, 122, 72, 0.16);
+  outline-offset: 2px;
 }
 
 .hd-refresh:disabled {
@@ -171,7 +168,7 @@
 }
 
 /* ============================================================
-   CONTENIDO
+   CONTENIDO DEL DASHBOARD
 ============================================================ */
 
 .hd-content {
@@ -181,23 +178,106 @@
 
 .hd-dashboard-content {
   width: 100%;
+  min-width: 0;
 
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
 
 /* ============================================================
-   ERROR
+   ETIQUETAS DE SECCIÓN
+============================================================ */
+
+.hd-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 8px;
+
+  color: var(--hd-green);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.hd-section-eyebrow::before {
+  content: "";
+
+  width: 17px;
+  height: 2px;
+  flex: 0 0 17px;
+
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hd-green), #8ab99a);
+}
+
+/* ============================================================
+   PLACEHOLDERS Y PANELES
+============================================================ */
+
+.hd-chart-placeholder,
+.hd-loading,
+.hd-empty {
+  border: 1px solid var(--hd-border);
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 5% 0%,
+      rgba(207, 229, 213, 0.48),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(234, 217, 194, 0.34),
+      transparent 36%
+    ),
+    linear-gradient(125deg, #fffefa 0%, #f7faf6 58%, #fffaf3 100%);
+
+  box-shadow:
+    var(--hd-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hd-chart-placeholder {
+  width: 100%;
+  min-width: 0;
+  min-height: 220px;
+  padding: clamp(18px, 2vw, 26px);
+}
+
+.hd-chart-placeholder h3 {
+  margin: 0;
+
+  color: var(--hd-ink);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.hd-chart-placeholder p {
+  max-width: 650px;
+  margin: 8px 0 0;
+
+  color: var(--hd-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   MENSAJE DE ERROR
 ============================================================ */
 
 .hd-error {
   width: 100%;
-  padding: 14px 17px;
+  padding: 12px 15px;
 
   border: 1px solid #f1d3d1;
   border-left: 4px solid #d9534f;
-  border-radius: 9px;
+  border-radius: 10px;
 
   background: #fff8f7;
   color: #a53632;
@@ -208,7 +288,7 @@
 }
 
 /* ============================================================
-   CARGA
+   ESTADO DE CARGA
 ============================================================ */
 
 .hd-loading {
@@ -220,67 +300,13 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid var(--hd-border);
-  border-radius: 12px;
-
-  background: var(--hd-white);
-  box-shadow: var(--hd-shadow);
-
-  color: var(--hd-green);
-
-  font-size: 13px;
-  font-weight: 650;
-}
-
-/* ============================================================
-   ESPACIO ANALÍTICO
-============================================================ */
-
-.hd-chart-placeholder {
-  width: 100%;
-  min-height: 220px;
-  padding: 24px;
-
-  border: 1px solid var(--hd-border);
-  border-radius: 12px;
-
-  background: var(--hd-white);
-  box-shadow: var(--hd-shadow);
-}
-
-.hd-section-eyebrow {
-  display: block;
-  margin-bottom: 8px;
-
-  color: var(--hd-green);
-
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-}
-
-.hd-chart-placeholder h3 {
-  margin: 0;
-
-  color: var(--hd-text);
-
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-}
-
-.hd-chart-placeholder p {
-  max-width: 650px;
-  margin: 8px 0 0;
-
   color: var(--hd-muted);
-
   font-size: 12px;
-  line-height: 1.7;
+  font-weight: 700;
 }
 
 /* ============================================================
-   SIN INFORMACIÓN
+   ESTADO SIN INFORMACIÓN
 ============================================================ */
 
 .hd-empty {
@@ -293,22 +319,15 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid var(--hd-border);
-  border-radius: 12px;
-
-  background: var(--hd-white);
-  box-shadow: var(--hd-shadow);
-
   text-align: center;
 }
 
 .hd-empty h3 {
   margin: 0 0 8px;
 
-  color: var(--hd-text);
-
+  color: var(--hd-ink);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .hd-empty p {
@@ -316,31 +335,30 @@
   margin: 0;
 
   color: var(--hd-muted);
-
   font-size: 12px;
   line-height: 1.7;
 }
 
 /* ============================================================
-   RESPONSIVE - PORTÁTILES Y TABLETS
+   RESPONSIVE
 ============================================================ */
 
 @media (max-width: 1100px) {
   .hd-container {
     gap: 19px;
   }
-}
 
-/* ============================================================
-   RESPONSIVE - CELULARES
-============================================================ */
+  .hd-dashboard-content {
+    gap: 17px;
+  }
+}
 
 @media (max-width: 760px) {
   .hd-header {
     align-items: flex-start;
     flex-direction: column;
     gap: 14px;
-    padding-bottom: 16px;
+    padding-bottom: 15px;
   }
 
   .hd-header__actions {
@@ -359,33 +377,46 @@
     gap: 16px;
   }
 
-  .hd-header {
-    padding-bottom: 15px;
-  }
-
   .hd-header__copy h2 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .hd-header__copy p {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .hd-refresh {
     width: 100%;
-    min-height: 42px;
+    min-height: 38px;
   }
 
   .hd-dashboard-content {
-    gap: 16px;
+    gap: 15px;
   }
 
   .hd-chart-placeholder {
-    padding: 20px;
+    padding: 18px 15px;
+    border-radius: 15px;
   }
 
   .hd-empty {
     min-height: 250px;
     padding: 22px;
+    border-radius: 15px;
+  }
+}
+.hd-secondary-grid {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+@media (max-width: 1100px) {
+  .hd-secondary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
   }
 }

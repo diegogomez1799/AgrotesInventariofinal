@@ -1,9 +1,16 @@
-import { FlaskConical, Sprout, ClipboardList } from "lucide-react";
+import {
+  FlaskConical,
+  Sprout,
+  ClipboardList,
+  CalendarDays,
+} from "lucide-react";
 
 import "./ResumenConsumo.css";
 
-function ResumenConsumo({ resumen, cargando = false }) {
-  const indicadores = [
+const FORMATO_NUMERO = new Intl.NumberFormat("es-CO");
+
+function obtenerIndicadores(resumen) {
+  return [
     {
       id: "herbicidas",
       titulo: "Herbicidas analizados",
@@ -13,9 +20,9 @@ function ResumenConsumo({ resumen, cargando = false }) {
     },
     {
       id: "aplicaciones",
-      titulo: "Aplicaciones realizadas",
+      titulo: "Aplicaciones únicas",
       valor: resumen?.aplicacionesUnicas ?? 0,
-      descripcion: "Aplicaciones únicas registradas",
+      descripcion: "Aplicaciones sin duplicar entre productos",
       icono: Sprout,
     },
     {
@@ -26,23 +33,21 @@ function ResumenConsumo({ resumen, cargando = false }) {
       icono: ClipboardList,
     },
   ];
+}
 
-  const formatoNumero = new Intl.NumberFormat("es-CO");
+function TarjetasIndicadores({ resumen, cargando, periodo }) {
+  const indicadores = obtenerIndicadores(resumen);
 
   return (
-    <section className="resumen-consumo">
-      <div className="resumen-consumo__header">
+    <div className="resumen-consumo__periodo">
+      <div className="resumen-consumo__periodo-header">
+        <div className="resumen-consumo__periodo-icono">
+          <CalendarDays size={17} strokeWidth={1.9} />
+        </div>
+
         <div>
-          <span className="resumen-consumo__eyebrow">
-            INDICADORES GENERALES
-          </span>
-
-          <h3>Resumen de consumo</h3>
-
-          <p>
-            Vista general del comportamiento de los herbicidas registrados en el
-            sistema.
-          </p>
+          <h4>{periodo}</h4>
+          <span>Indicadores del periodo seleccionado</span>
         </div>
       </div>
 
@@ -58,14 +63,14 @@ function ResumenConsumo({ resumen, cargando = false }) {
                 </span>
 
                 <div className="resumen-consumo__icon">
-                  <Icono size={20} strokeWidth={1.8} />
+                  <Icono size={19} strokeWidth={1.8} />
                 </div>
               </div>
 
               <strong className="resumen-consumo__value">
                 {cargando
                   ? "—"
-                  : formatoNumero.format(Number(indicador.valor) || 0)}
+                  : FORMATO_NUMERO.format(Number(indicador.valor) || 0)}
               </strong>
 
               <span className="resumen-consumo__description">
@@ -75,6 +80,54 @@ function ResumenConsumo({ resumen, cargando = false }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function ResumenConsumo({
+  resumen,
+  resumenComparativo = null,
+  cargando = false,
+  periodoActual = "Periodo actual",
+  periodoComparativo = "Periodo comparativo",
+}) {
+  const tieneComparativo =
+    resumenComparativo !== null && resumenComparativo !== undefined;
+
+  return (
+    <section className="resumen-consumo">
+      <div className="resumen-consumo__header">
+        <div>
+          <span className="resumen-consumo__eyebrow">
+            INDICADORES GENERALES
+          </span>
+
+          <h3>Resumen de consumo</h3>
+
+          <p>
+            Consulta los indicadores generales y compara la actividad registrada
+            entre los dos periodos.
+          </p>
+        </div>
+
+        {tieneComparativo && (
+          <span className="resumen-consumo__estado">Comparación activa</span>
+        )}
+      </div>
+
+      <TarjetasIndicadores
+        resumen={resumen}
+        cargando={cargando}
+        periodo={periodoActual}
+      />
+
+      {tieneComparativo && (
+        <TarjetasIndicadores
+          resumen={resumenComparativo}
+          cargando={cargando}
+          periodo={periodoComparativo}
+        />
+      )}
     </section>
   );
 }

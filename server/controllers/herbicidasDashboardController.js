@@ -39,3 +39,24 @@ export async function obtenerAnalisisConsumoDashboard(req, res) {
     });
   }
 }
+
+
+export async function obtenerEvolucionConsumoDashboard(req, res) {
+  try {
+    const usuarioDashboard = { rol: 'SUPERADMIN' };
+    const datos = await analisisService.obtenerEvolucionConsumo(
+      req.query,
+      usuarioDashboard,
+    );
+
+    return res.status(200).json({ ok: true, datos: serializar(datos) });
+  } catch (error) {
+    console.error('Error al consultar evolución de consumo de Herbicidas:', error);
+    return res.status(error.status || 500).json({
+      ok: false,
+      mensaje: error.status
+        ? error.message
+        : 'Error interno al consultar la evolución de consumo.',
+    });
+  }
+}

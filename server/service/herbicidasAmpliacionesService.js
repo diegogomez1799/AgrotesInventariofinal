@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../config/prisma.js";
+import { bloquearLoteTx } from "./herbicidasCiclosService.js";
 
 const Decimal = Prisma.Decimal;
 const ROLES_VALIDOS = ["SUPERADMIN", "ADMINISTRADOR", "ALMACENISTA"];
@@ -95,52 +96,64 @@ function validarFincaDelLote(lote, sesion) {
 // previamente aplicada. No aumentan el área física del lote.
 // ============================================================
 
-async function obtenerEstadoSuperficieLote(loteId, areaNeta) {
-  const [movimientos, ampliaciones] = await Promise.all([
-    prisma.movimientoHerbicida.aggregate({
-      where: {
-        loteId,
-        tipoMovimiento: "SALIDA",
-      },
-      _sum: {
-        hectareasRegistradas: true,
-      },
-    }),
+async function obtenerEstadoSuperficieLote(tx, lote) {
+  const areaNeta = new Decimal(lote.areaNeta.toString());
+  let hectareasAplicadas = new Decimal(0);
+  let hectareasAmpliadas = new Decimal(0);
 
-    prisma.solicitudAmpliacionLoteHerbicida.aggregate({
-      where: {
-        loteId,
-        estado: "APROBADA",
-      },
-      _sum: {
-        hectareasAutorizadas: true,
-      },
-    }),
-  ]);
+  // Un lote sin ciclo iniciado conserva toda su área disponible y no arrastra
+  // ni salidas ni ampliaciones de ciclos anteriores.
+  if (lote.fechaInicioCiclo) {
+    if (lote.fechaFinCiclo && lote.fechaFinCiclo <= new Date()) {
+      throw crearError(
+        "El ciclo del lote ya venció. Espera a que se cierre automáticamente antes de gestionar una ampliación.",
+        409,
+      );
+    }
 
-  const hectareasHistoricas = new Decimal(
-    movimientos._sum.hectareasRegistradas?.toString() ?? "0",
-  );
+    const [movimientos, ampliaciones] = await Promise.all([
+      tx.movimientoHerbicida.aggregate({
+        where: {
+          loteId: lote.id,
+          tipoMovimiento: "SALIDA",
+          fechaMovimiento: {
+            gte: lote.fechaInicioCiclo,
+            ...(lote.fechaFinCiclo ? { lte: lote.fechaFinCiclo } : {}),
+          },
+          OR: [{ aplicacionId: null }, { rolEnAplicacion: "PRINCIPAL" }],
+        },
+        _sum: { hectareasRegistradas: true },
+      }),
+      tx.solicitudAmpliacionLoteHerbicida.aggregate({
+        where: {
+          loteId: lote.id,
+          estado: "APROBADA",
+          fechaInicioCiclo: lote.fechaInicioCiclo,
+        },
+        _sum: { hectareasAutorizadas: true },
+      }),
+    ]);
 
-  const hectareasAmpliadas = new Decimal(
-    ampliaciones._sum.hectareasAutorizadas?.toString() ?? "0",
-  );
+    hectareasAplicadas = new Decimal(
+      movimientos._sum.hectareasRegistradas?.toString() ?? "0",
+    );
+    hectareasAmpliadas = new Decimal(
+      ampliaciones._sum.hectareasAutorizadas?.toString() ?? "0",
+    );
+  }
 
-  const hectareasAplicadasActualmente = Decimal.max(
-    new Decimal(0),
-    hectareasHistoricas.minus(hectareasAmpliadas),
-  );
-
+  const capacidadTotal = areaNeta.plus(hectareasAmpliadas);
   const hectareasDisponibles = Decimal.max(
     new Decimal(0),
-    new Decimal(areaNeta).minus(hectareasAplicadasActualmente),
+    capacidadTotal.minus(hectareasAplicadas),
   );
 
   return {
-    hectareasHistoricas,
+    hectareasHistoricas: hectareasAplicadas,
     hectareasAmpliadas,
-    hectareasAplicadasActualmente,
+    hectareasAplicadasActualmente: hectareasAplicadas,
     hectareasDisponibles,
+    capacidadTotal,
   };
 }
 
@@ -200,7 +213,7 @@ export async function solicitarAmpliacion(datos, usuarioId, usuario) {
     );
   }
 
-  const superficie = await obtenerEstadoSuperficieLote(loteId, areaNeta);
+  const superficie = await obtenerEstadoSuperficieLote(prisma, lote);
 
   if (superficie.hectareasDisponibles.gt(0)) {
     throw crearError(
@@ -267,7 +280,6 @@ export async function ampliarDirectamente(loteId, usuarioId, datos, usuario) {
 
   const idLote = validarId(loteId, "Lote");
   const hectareas = validarDecimal(datos.hectareas, "Las hectáreas a ampliar");
-
   const motivo = typeof datos.motivo === "string" ? datos.motivo.trim() : "";
 
   if (!motivo) {
@@ -280,155 +292,78 @@ export async function ampliarDirectamente(loteId, usuarioId, datos, usuario) {
 
   const superadminId = validarId(usuarioId, "Usuario administrador");
 
-  const lote = await prisma.loteHerbicida.findFirst({
-    where: {
-      id: idLote,
-      activo: true,
-    },
-  });
+  return prisma.$transaction(async (tx) => {
+    await bloquearLoteTx(tx, idLote);
 
-  if (!lote) {
-    throw crearError("El lote no existe o está inactivo.", 404);
-  }
+    const lote = await tx.loteHerbicida.findFirst({
+      where: { id: idLote, activo: true },
+    });
 
-  const areaNeta = new Decimal(lote.areaNeta.toString());
-
-  if (hectareas.gt(areaNeta)) {
-    throw crearError(
-      `No puedes autorizar más de ${areaNeta.toFixed(4)} ha para este lote.`,
-      409,
-    );
-  }
-
-  const superficie = await obtenerEstadoSuperficieLote(idLote, areaNeta);
-
-  if (superficie.hectareasDisponibles.gt(0)) {
-    throw crearError(
-      `El lote "${lote.nombre}" todavía tiene ` +
-        `${superficie.hectareasDisponibles.toFixed(4)} ha disponibles. ` +
-        "La ampliación solo puede autorizarse cuando el lote esté al 100%.",
-      409,
-    );
-  }
-
-  return prisma.solicitudAmpliacionLoteHerbicida.create({
-    data: {
-      loteId: idLote,
-      hectareasSolicitadas: hectareas.toString(),
-      hectareasAutorizadas: hectareas.toString(),
-      motivo,
-      solicitadaPorId: superadminId,
-      estado: "APROBADA",
-      revisadaPorId: superadminId,
-      observacionRevision: "Ampliación realizada directamente por SUPERADMIN.",
-      fechaRevision: new Date(),
-    },
-    include: {
-      lote: {
-        select: {
-          id: true,
-          nombre: true,
-          areaNeta: true,
-          finca: {
-            select: {
-              id: true,
-              nombre: true,
-            },
-          },
-        },
-      },
-      solicitadaPor: {
-        select: {
-          id: true,
-          nombre: true,
-          usuario: true,
-          rol: true,
-        },
-      },
-      revisadaPor: {
-        select: {
-          id: true,
-          nombre: true,
-          usuario: true,
-          rol: true,
-        },
-      },
-    },
-  });
-}
-
-// ============================================================
-// LISTAR SOLICITUDES
-// SUPERADMIN: todas las fincas.
-// OTROS ROLES: únicamente su finca.
-// ============================================================
-
-export async function listarSolicitudes(filtros = {}, usuario) {
-  const sesion = validarUsuario(usuario);
-  const where = {};
-
-  if (filtros.estado) {
-    const estados = ["PENDIENTE", "APROBADA", "RECHAZADA"];
-
-    if (!estados.includes(filtros.estado)) {
-      throw crearError("El estado de solicitud no es válido.");
+    if (!lote) {
+      throw crearError("El lote no existe o está inactivo.", 404);
     }
 
-    where.estado = filtros.estado;
-  }
+    const areaNeta = new Decimal(lote.areaNeta.toString());
 
-  if (filtros.loteId) {
-    where.loteId = validarId(filtros.loteId, "Lote");
-  }
+    if (hectareas.gt(areaNeta)) {
+      throw crearError(
+        `No puedes autorizar más de ${areaNeta.toFixed(4)} ha para este lote.`,
+        409,
+      );
+    }
 
-  if (sesion.rol !== "SUPERADMIN") {
-    where.lote = {
-      fincaId: sesion.fincaId,
-    };
-  } else if (
-    filtros.fincaId !== undefined &&
-    filtros.fincaId !== null &&
-    String(filtros.fincaId).trim() !== ""
-  ) {
-    where.lote = {
-      fincaId: validarId(filtros.fincaId, "Finca"),
-    };
-  }
+    if (!lote.fechaInicioCiclo) {
+      throw crearError(
+        "El lote no tiene un ciclo activo. La ampliación solo puede autorizarse dentro de un ciclo iniciado.",
+        409,
+      );
+    }
 
-  return prisma.solicitudAmpliacionLoteHerbicida.findMany({
-    where,
-    include: {
-      lote: {
-        select: {
-          id: true,
-          nombre: true,
-          areaNeta: true,
-          finca: {
-            select: {
-              id: true,
-              nombre: true,
-            },
+    const superficie = await obtenerEstadoSuperficieLote(tx, lote);
+
+    if (superficie.hectareasDisponibles.gt(0)) {
+      throw crearError(
+        `El lote "${lote.nombre}" todavía tiene ` +
+          `${superficie.hectareasDisponibles.toFixed(4)} ha disponibles. ` +
+          "La ampliación solo puede autorizarse cuando el lote esté al 100%.",
+        409,
+      );
+    }
+
+    return tx.solicitudAmpliacionLoteHerbicida.create({
+      data: {
+        loteId: idLote,
+        hectareasSolicitadas: hectareas.toString(),
+        hectareasAutorizadas: hectareas.toString(),
+        motivo,
+        solicitadaPorId: superadminId,
+        estado: "APROBADA",
+        revisadaPorId: superadminId,
+        observacionRevision: "Ampliación realizada directamente por SUPERADMIN.",
+        fechaRevision: new Date(),
+        fechaInicioCiclo: lote.fechaInicioCiclo,
+      },
+      include: {
+        lote: {
+          select: {
+            id: true,
+            nombre: true,
+            areaNeta: true,
+            finca: { select: { id: true, nombre: true } },
           },
         },
-      },
-      solicitadaPor: {
-        select: {
-          id: true,
-          nombre: true,
-          usuario: true,
-          rol: true,
+        solicitadaPor: {
+          select: { id: true, nombre: true, usuario: true, rol: true },
+        },
+        revisadaPor: {
+          select: { id: true, nombre: true, usuario: true, rol: true },
         },
       },
-      revisadaPor: {
-        select: {
-          id: true,
-          nombre: true,
-          usuario: true,
-          rol: true,
-        },
-      },
-    },
-    orderBy: [{ estado: "asc" }, { fechaCreacion: "desc" }],
+    });
+  }, {
+    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    maxWait: 10000,
+    timeout: 20000,
   });
 }
 
@@ -440,22 +375,7 @@ export async function revisarSolicitud(solicitudId, usuarioId, datos, usuario) {
   exigirSuperadmin(usuario);
 
   const id = validarId(solicitudId, "Solicitud");
-
-  const solicitud = await prisma.solicitudAmpliacionLoteHerbicida.findUnique({
-    where: { id },
-  });
-
-  if (!solicitud) {
-    throw crearError("La solicitud no existe.", 404);
-  }
-
-  if (solicitud.estado !== "PENDIENTE") {
-    throw crearError("Esta solicitud ya fue revisada.", 409);
-  }
-
-  const estado = String(datos.estado || "")
-    .trim()
-    .toUpperCase();
+  const estado = String(datos.estado || "").trim().toUpperCase();
 
   if (!["APROBADA", "RECHAZADA"].includes(estado)) {
     throw crearError("El estado debe ser APROBADA o RECHAZADA.");
@@ -465,104 +385,121 @@ export async function revisarSolicitud(solicitudId, usuarioId, datos, usuario) {
     typeof datos.observacionRevision === "string"
       ? datos.observacionRevision.trim() || null
       : null;
-
   const revisadaPorId = validarId(usuarioId, "Usuario revisor");
 
-  let hectareasAutorizadas = null;
-
-  if (estado === "APROBADA") {
-    const lote = await prisma.loteHerbicida.findFirst({
-      where: {
-        id: solicitud.loteId,
-        activo: true,
-      },
+  return prisma.$transaction(async (tx) => {
+    let solicitud = await tx.solicitudAmpliacionLoteHerbicida.findUnique({
+      where: { id },
     });
 
-    if (!lote) {
-      throw crearError("El lote no existe o está inactivo.", 404);
+    if (!solicitud) {
+      throw crearError("La solicitud no existe.", 404);
     }
 
-    const areaNeta = new Decimal(lote.areaNeta.toString());
+    await bloquearLoteTx(tx, solicitud.loteId);
+    solicitud = await tx.solicitudAmpliacionLoteHerbicida.findUnique({
+      where: { id },
+    });
 
-    const superficie = await obtenerEstadoSuperficieLote(
-      solicitud.loteId,
-      areaNeta,
-    );
-
-    if (superficie.hectareasDisponibles.gt(0)) {
-      throw crearError(
-        `El lote "${lote.nombre}" todavía tiene ` +
-          `${superficie.hectareasDisponibles.toFixed(4)} ha disponibles. ` +
-          "La ampliación solo puede aprobarse cuando el lote esté al 100%.",
-        409,
-      );
+    if (!solicitud) {
+      throw crearError("La solicitud no existe.", 404);
     }
 
-    const solicitadas = new Decimal(solicitud.hectareasSolicitadas.toString());
+    if (solicitud.estado !== "PENDIENTE") {
+      throw crearError("Esta solicitud ya fue revisada.", 409);
+    }
 
-    if (
-      datos.hectareasAutorizadas !== undefined &&
-      datos.hectareasAutorizadas !== null &&
-      String(datos.hectareasAutorizadas).trim() !== ""
-    ) {
-      hectareasAutorizadas = validarDecimal(
-        datos.hectareasAutorizadas,
-        "Las hectáreas autorizadas",
-      );
+    let hectareasAutorizadas = null;
+    let fechaInicioCiclo = null;
 
-      if (hectareasAutorizadas.gt(solicitadas)) {
+    if (estado === "APROBADA") {
+      const lote = await tx.loteHerbicida.findFirst({
+        where: { id: solicitud.loteId, activo: true },
+      });
+
+      if (!lote) {
+        throw crearError("El lote no existe o está inactivo.", 404);
+      }
+
+      if (!lote.fechaInicioCiclo) {
         throw crearError(
-          "Las hectáreas autorizadas no pueden ser mayores que las solicitadas.",
+          "El lote no tiene un ciclo activo. La solicitud no puede aprobarse fuera de un ciclo.",
+          409,
         );
       }
 
-      if (hectareasAutorizadas.gt(areaNeta)) {
+      const areaNeta = new Decimal(lote.areaNeta.toString());
+      const superficie = await obtenerEstadoSuperficieLote(tx, lote);
+
+      if (superficie.hectareasDisponibles.gt(0)) {
         throw crearError(
-          `Las hectáreas autorizadas no pueden superar el área del lote (${areaNeta.toFixed(4)} ha).`,
+          `El lote "${lote.nombre}" todavía tiene ` +
+            `${superficie.hectareasDisponibles.toFixed(4)} ha disponibles. ` +
+            "La ampliación solo puede aprobarse cuando el lote esté al 100%.",
+          409,
         );
       }
-    } else {
-      hectareasAutorizadas = solicitadas;
-    }
-  }
 
-  return prisma.solicitudAmpliacionLoteHerbicida.update({
-    where: { id },
-    data: {
-      estado,
-      hectareasAutorizadas: hectareasAutorizadas?.toString() ?? null,
-      revisadaPorId,
-      observacionRevision,
-      fechaRevision: new Date(),
-    },
-    include: {
-      lote: {
-        select: {
-          id: true,
-          nombre: true,
-          areaNeta: true,
-          finca: {
-            select: {
-              id: true,
-              nombre: true,
-            },
+      const solicitadas = new Decimal(solicitud.hectareasSolicitadas.toString());
+
+      if (
+        datos.hectareasAutorizadas !== undefined &&
+        datos.hectareasAutorizadas !== null &&
+        String(datos.hectareasAutorizadas).trim() !== ""
+      ) {
+        hectareasAutorizadas = validarDecimal(
+          datos.hectareasAutorizadas,
+          "Las hectáreas autorizadas",
+        );
+
+        if (hectareasAutorizadas.gt(solicitadas)) {
+          throw crearError(
+            "Las hectáreas autorizadas no pueden ser mayores que las solicitadas.",
+          );
+        }
+
+        if (hectareasAutorizadas.gt(areaNeta)) {
+          throw crearError(
+            `Las hectáreas autorizadas no pueden superar el área del lote (${areaNeta.toFixed(4)} ha).`,
+          );
+        }
+      } else {
+        hectareasAutorizadas = solicitadas;
+      }
+
+      fechaInicioCiclo = lote.fechaInicioCiclo;
+    }
+
+    return tx.solicitudAmpliacionLoteHerbicida.update({
+      where: { id },
+      data: {
+        estado,
+        hectareasAutorizadas: hectareasAutorizadas?.toString() ?? null,
+        revisadaPorId,
+        observacionRevision,
+        fechaRevision: new Date(),
+        fechaInicioCiclo,
+      },
+      include: {
+        lote: {
+          select: {
+            id: true,
+            nombre: true,
+            areaNeta: true,
+            finca: { select: { id: true, nombre: true } },
           },
         },
-      },
-      solicitadaPor: {
-        select: {
-          id: true,
-          nombre: true,
-          usuario: true,
+        solicitadaPor: {
+          select: { id: true, nombre: true, usuario: true },
+        },
+        revisadaPor: {
+          select: { id: true, nombre: true, usuario: true },
         },
       },
-      revisadaPor: {
-        select: {
-          id: true,
-          nombre: true,
-          usuario: true,
-        },
-      },
-    },
+    });
+  }, {
+    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    maxWait: 10000,
+    timeout: 20000,
   });
 }

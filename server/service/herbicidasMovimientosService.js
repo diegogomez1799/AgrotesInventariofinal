@@ -1,6 +1,9 @@
 import { Prisma } from "@prisma/client";
 import prisma from "../config/prisma.js";
-import { iniciarCicloSiNecesarioTx } from "./herbicidasCiclosService.js";
+import {
+  bloquearLoteTx,
+  iniciarCicloSiNecesarioTx,
+} from "./herbicidasCiclosService.js";
 
 const Decimal = Prisma.Decimal;
 
@@ -208,11 +211,216 @@ async function obtenerStockTx(tx, herbicidaId, fincaId = null) {
   return totalEntradas.minus(totalSalidas).plus(totalAjustes);
 }
 
+/**
+ * Recupera el ciclo histórico al que pertenece una fecha de movimiento.
+ * La reconstrucción se basa en el historial de eventos del lote; nunca
+ * modifica el ciclo vigente ni crea/cierra ciclos durante una rectificación.
+ */
+async function obtenerCicloHistoricoPorFechaTx(tx, loteId, fechaReferencia) {
+  const fecha = new Date(fechaReferencia);
+  if (Number.isNaN(fecha.getTime())) {
+    throw crearError("La fecha de la rectificación no es válida.");
+  }
+
+  const [eventos, loteActual] = await Promise.all([
+    tx.historialCicloLoteHerbicida.findMany({
+      where: { loteId },
+      orderBy: [{ fechaCreacion: "asc" }, { id: "asc" }],
+      select: {
+        fechaInicioAnterior: true,
+        fechaFinAnterior: true,
+        fechaInicioNuevo: true,
+        fechaFinNuevo: true,
+        tipoEvento: true,
+      },
+    }),
+    tx.loteHerbicida.findUnique({
+      where: { id: loteId },
+      select: { fechaInicioCiclo: true, fechaFinCiclo: true },
+    }),
+  ]);
+
+  if (!loteActual) throw crearError("El lote no existe.", 404);
+
+  const ciclos = [];
+
+  const agregarRango = (ciclo, inicio, fin) => {
+    if (!inicio) return;
+    const fechaInicio = new Date(inicio);
+    const fechaFin = fin ? new Date(fin) : null;
+    const existe = ciclo.rangos.some(
+      (rango) =>
+        rango.fechaInicio.getTime() === fechaInicio.getTime() &&
+        (rango.fechaFin?.getTime() ?? null) === (fechaFin?.getTime() ?? null),
+    );
+    if (!existe) ciclo.rangos.push({ fechaInicio, fechaFin });
+  };
+
+  const crearCiclo = (inicio, fin, cerrado = false) => {
+    const ciclo = {
+      fechaInicio: new Date(inicio),
+      fechaFin: fin ? new Date(fin) : null,
+      rangos: [],
+      cerrado,
+    };
+    agregarRango(ciclo, inicio, fin);
+    ciclos.push(ciclo);
+    return ciclo;
+  };
+
+  const buscarAbiertosPorInicio = (inicio) => {
+    if (!inicio) return [];
+    const ms = new Date(inicio).getTime();
+    return ciclos.filter(
+      (ciclo) => !ciclo.cerrado && ciclo.fechaInicio.getTime() === ms,
+    );
+  };
+
+  const procesarModificacion = (evento) => {
+    const anteriores = buscarAbiertosPorInicio(evento.fechaInicioAnterior);
+    let ciclo = anteriores.length === 1 ? anteriores[0] : null;
+
+    if (!ciclo && evento.fechaInicioAnterior && evento.fechaInicioNuevo) {
+      // Historial previo a la clasificación de eventos: reconstruir el ciclo
+      // con ambos estados conocidos, sin descartar su intervalo anterior.
+      ciclo = crearCiclo(
+        evento.fechaInicioAnterior,
+        evento.fechaFinAnterior,
+        false,
+      );
+    }
+
+    if (!ciclo) return;
+
+    agregarRango(ciclo, evento.fechaInicioAnterior, evento.fechaFinAnterior);
+    agregarRango(ciclo, evento.fechaInicioNuevo, evento.fechaFinNuevo);
+    if (evento.fechaInicioNuevo) ciclo.fechaInicio = new Date(evento.fechaInicioNuevo);
+    ciclo.fechaFin = evento.fechaFinNuevo ? new Date(evento.fechaFinNuevo) : null;
+  };
+
+  for (const evento of eventos) {
+    const tipo = evento.tipoEvento;
+
+    if (tipo === "INICIO_AUTOMATICO") {
+      if (evento.fechaInicioNuevo) {
+        crearCiclo(evento.fechaInicioNuevo, evento.fechaFinNuevo, false);
+      }
+      continue;
+    }
+
+    if (tipo === "MODIFICACION_MANUAL") {
+      procesarModificacion(evento);
+      continue;
+    }
+
+    if (tipo === "CIERRE_AUTOMATICO" || tipo === "REINICIO_MANUAL") {
+      const abiertos = buscarAbiertosPorInicio(evento.fechaInicioAnterior);
+      let ciclo = abiertos.length === 1 ? abiertos[0] : null;
+
+      if (!ciclo && evento.fechaInicioAnterior) {
+        ciclo = crearCiclo(
+          evento.fechaInicioAnterior,
+          evento.fechaFinAnterior,
+          false,
+        );
+      }
+
+      if (ciclo) {
+        agregarRango(ciclo, evento.fechaInicioAnterior, evento.fechaFinAnterior);
+        ciclo.fechaFin = evento.fechaFinAnterior
+          ? new Date(evento.fechaFinAnterior)
+          : ciclo.fechaFin;
+        ciclo.cerrado = true;
+      }
+      continue;
+    }
+
+    // LEGADO: antes de la migración todos los eventos tenían este valor.
+    // Se infiere el tipo usando las columnas anterior/nueva.
+    if (tipo === "LEGADO") {
+      if (evento.fechaInicioAnterior && evento.fechaInicioNuevo) {
+        procesarModificacion(evento);
+      } else if (!evento.fechaInicioAnterior && evento.fechaInicioNuevo) {
+        crearCiclo(evento.fechaInicioNuevo, evento.fechaFinNuevo, false);
+      } else if (evento.fechaInicioAnterior && !evento.fechaInicioNuevo) {
+        const abiertos = buscarAbiertosPorInicio(evento.fechaInicioAnterior);
+        let ciclo = abiertos.length === 1 ? abiertos[0] : null;
+        if (!ciclo) {
+          ciclo = crearCiclo(
+            evento.fechaInicioAnterior,
+            evento.fechaFinAnterior,
+            false,
+          );
+        }
+        agregarRango(ciclo, evento.fechaInicioAnterior, evento.fechaFinAnterior);
+        ciclo.cerrado = true;
+      }
+    }
+  }
+
+  // El ciclo vigente puede no tener evento reconstruible en datos migrados.
+  if (loteActual.fechaInicioCiclo) {
+    const inicioActual = new Date(loteActual.fechaInicioCiclo);
+    const abiertos = buscarAbiertosPorInicio(inicioActual);
+    if (abiertos.length === 0) {
+      crearCiclo(inicioActual, loteActual.fechaFinCiclo, false);
+    } else if (abiertos.length === 1) {
+      agregarRango(abiertos[0], inicioActual, loteActual.fechaFinCiclo);
+      abiertos[0].fechaInicio = inicioActual;
+      abiertos[0].fechaFin = loteActual.fechaFinCiclo
+        ? new Date(loteActual.fechaFinCiclo)
+        : null;
+    }
+  }
+
+  const contiene = (ciclo) =>
+    ciclo.rangos.some(
+      (rango) =>
+        fecha >= rango.fechaInicio &&
+        (!rango.fechaFin || fecha <= rango.fechaFin),
+    );
+
+  const coincidencias = ciclos.filter(contiene);
+
+  if (coincidencias.length > 1) {
+    throw crearError(
+      "La fecha coincide con más de un ciclo histórico. La rectificación se bloqueó para evitar modificar un ciclo incorrecto.",
+      409,
+    );
+  }
+
+  if (coincidencias.length === 0) {
+    throw crearError(
+      "No se pudo identificar el ciclo histórico de esta rectificación. No se modificó ningún movimiento.",
+      409,
+    );
+  }
+
+  const ciclo = coincidencias[0];
+  return {
+    fechaInicio: ciclo.fechaInicio,
+    fechaFin: ciclo.fechaFin,
+    rangos: ciclo.rangos,
+  };
+}
+
+function crearFiltroFechasCiclo(ciclo) {
+  return {
+    OR: ciclo.rangos.map((rango) => ({
+      fechaMovimiento: {
+        gte: rango.fechaInicio,
+        ...(rango.fechaFin ? { lte: rango.fechaFin } : {}),
+      },
+    })),
+  };
+}
+
 async function obtenerResumenSuperficieLoteTx(
   tx,
   loteId,
   areaNetaLote,
   fechaInicioCiclo = null,
+  fechaFinCiclo = null,
 ) {
   // 1. Calcular las hectáreas aplicadas en el ciclo actual.
   // Si el ciclo no ha iniciado, las salidas históricas no cuentan.
@@ -225,17 +433,11 @@ async function obtenerResumenSuperficieLoteTx(
         tipoMovimiento: "SALIDA",
         fechaMovimiento: {
           gte: fechaInicioCiclo,
+          ...(fechaFinCiclo ? { lte: fechaFinCiclo } : {}),
         },
         OR: [
-          // Movimientos históricos anteriores a las aplicaciones.
-          {
-            aplicacionId: null,
-          },
-
-          // Aplicaciones nuevas: solamente cuenta el movimiento principal.
-          {
-            rolEnAplicacion: "PRINCIPAL",
-          },
+          { aplicacionId: null },
+          { rolEnAplicacion: "PRINCIPAL" },
         ],
       },
       _sum: {
@@ -248,21 +450,27 @@ async function obtenerResumenSuperficieLoteTx(
     );
   }
 
-  // 2. Consultar las ampliaciones aprobadas del lote.
-  const ampliacionesAprobadas =
-    await tx.solicitudAmpliacionLoteHerbicida.aggregate({
-      where: {
-        loteId,
-        estado: "APROBADA",
-      },
-      _sum: {
-        hectareasAutorizadas: true,
-      },
-    });
+  // 2. Consultar únicamente las ampliaciones aprobadas del ciclo actual.
+  // Si todavía no existe fecha de inicio, no se arrastran ampliaciones anteriores.
+  let hectareasAmpliadas = new Decimal(0);
 
-  const hectareasAmpliadas = new Decimal(
-    ampliacionesAprobadas._sum.hectareasAutorizadas?.toString() ?? "0",
-  );
+  if (fechaInicioCiclo) {
+    const ampliacionesAprobadas =
+      await tx.solicitudAmpliacionLoteHerbicida.aggregate({
+        where: {
+          loteId,
+          estado: "APROBADA",
+          fechaInicioCiclo,
+        },
+        _sum: {
+          hectareasAutorizadas: true,
+        },
+      });
+
+    hectareasAmpliadas = new Decimal(
+      ampliacionesAprobadas._sum.hectareasAutorizadas?.toString() ?? "0",
+    );
+  }
 
   // 3. Determinar las hectáreas aplicadas en el ciclo actual.
   const hectareasAplicadas = fechaInicioCiclo
@@ -824,20 +1032,23 @@ export async function registrarMovimiento(datos, usuarioId, usuario) {
 
         areaNetaLote = new Decimal(lote.areaNeta.toString());
 
-        const loteCiclo = await tx.loteHerbicida.findUnique({
-          where: { id: lote.id },
-          select: { fechaInicioCiclo: true },
-        });
+        // Iniciar el ciclo (o cerrar el vencido e iniciar uno nuevo) antes
+        // de calcular la superficie disponible para esta salida.
+        const resultadoCiclo = await iniciarCicloSiNecesarioTx(
+          tx,
+          loteId,
+          fechaMovimiento,
+          registradoPorId,
+        );
 
-        if (!loteCiclo) {
-          throw crearError("El lote no existe.", 404);
-        }
+        const fechaInicioCiclo = resultadoCiclo.lote?.fechaInicioCiclo ?? null;
 
         const resumenSuperficie = await obtenerResumenSuperficieLoteTx(
           tx,
           lote.id,
           areaNetaLote,
-          loteCiclo.fechaInicioCiclo,
+          fechaInicioCiclo,
+          resultadoCiclo.lote?.fechaFinCiclo ?? null,
         );
 
         if (hectareas.gt(resumenSuperficie.hectareasDisponibles)) {
@@ -866,15 +1077,6 @@ export async function registrarMovimiento(datos, usuarioId, usuario) {
             409,
           );
         }
-      }
-
-      if (tipo === "SALIDA") {
-        await iniciarCicloSiNecesarioTx(
-          tx,
-          loteId,
-          fechaMovimiento,
-          registradoPorId,
-        );
       }
 
       const movimiento = await tx.movimientoHerbicida.create({
@@ -1216,6 +1418,7 @@ export async function registrarAplicacionHerbicidas(datos, usuarioId, usuario) {
         loteId,
         areaNetaLote,
         fechaInicioCiclo,
+        resultadoCiclo.lote?.fechaFinCiclo ?? null,
       );
 
       if (hectareas.gt(resumenSuperficie.hectareasDisponibles)) {
@@ -1507,7 +1710,7 @@ export async function editarMovimiento(
   return prisma
     .$transaction(
       async (tx) => {
-        const anterior = await tx.movimientoHerbicida.findUnique({
+        let anterior = await tx.movimientoHerbicida.findUnique({
           where: { id },
           include: {
             herbicida: true,
@@ -1518,6 +1721,18 @@ export async function editarMovimiento(
 
         if (!anterior) {
           throw crearError("El movimiento no existe.", 404);
+        }
+
+        if (anterior.loteId) {
+          await bloquearLoteTx(tx, anterior.loteId);
+          anterior = await tx.movimientoHerbicida.findUnique({
+            where: { id },
+            include: {
+              herbicida: true,
+              finca: true,
+              lote: true,
+            },
+          });
         }
 
         if (anterior.aplicacionId) {
@@ -1715,32 +1930,79 @@ export async function editarMovimiento(
           );
         }
 
-        // Validar la superficie acumulada del lote, excluyendo
-        // la salida original que se está rectificando.
+        // Toda rectificación de una salida conserva la trazabilidad del ciclo
+        // original, incluso si SUPERADMIN corrige el tipo de movimiento.
+        let cicloOriginal = null;
+        if (anterior.tipoMovimiento === "SALIDA") {
+          if (!anterior.loteId) {
+            throw crearError(
+              "La salida original no tiene un lote asociado y no se puede identificar su ciclo.",
+              409,
+            );
+          }
+
+          cicloOriginal = await obtenerCicloHistoricoPorFechaTx(
+            tx,
+            anterior.loteId,
+            anterior.fechaMovimiento,
+          );
+
+          if (!cicloOriginal.rangos.some((rango) =>
+            fechaMovimiento >= rango.fechaInicio &&
+            (!rango.fechaFin || fechaMovimiento <= rango.fechaFin)
+          )) {
+            throw crearError(
+              "La fecha rectificada debe permanecer dentro del ciclo original.",
+              409,
+            );
+          }
+        }
+
+        // No se permite convertir otro tipo de movimiento en una salida,
+        // porque no existe un ciclo original al cual atribuirla.
         if (tipoMovimiento === "SALIDA") {
+          if (anterior.tipoMovimiento !== "SALIDA" || !anterior.loteId) {
+            throw crearError(
+              "No se puede convertir este movimiento en una salida porque no pertenece a un ciclo de aplicación identificado.",
+              409,
+            );
+          }
+
+          if (loteId !== anterior.loteId) {
+            throw crearError(
+              "La rectificación debe conservar el lote original para no afectar otro ciclo.",
+              409,
+            );
+          }
+
           const otrasSalidas = await tx.movimientoHerbicida.aggregate({
             where: {
               loteId,
               tipoMovimiento: "SALIDA",
               id: { not: id },
+              AND: [
+                crearFiltroFechasCiclo(cicloOriginal),
+                { OR: [{ aplicacionId: null }, { rolEnAplicacion: "PRINCIPAL" }] },
+              ],
             },
             _sum: { hectareasRegistradas: true },
           });
 
-          const ampliaciones =
-            await tx.solicitudAmpliacionLoteHerbicida.aggregate({
-              where: { loteId, estado: "APROBADA" },
-              _sum: { hectareasAutorizadas: true },
-            });
+          const ampliaciones = await tx.solicitudAmpliacionLoteHerbicida.aggregate({
+            where: {
+              loteId,
+              estado: "APROBADA",
+              fechaInicioCiclo: cicloOriginal.fechaInicio,
+            },
+            _sum: { hectareasAutorizadas: true },
+          });
 
           const hectareasUsadas = new Decimal(
             otrasSalidas._sum.hectareasRegistradas?.toString() ?? "0",
           );
-
           const hectareasAmpliadas = new Decimal(
             ampliaciones._sum.hectareasAutorizadas?.toString() ?? "0",
           );
-
           const disponibles = Decimal.max(
             new Decimal(0),
             areaNetaLote.plus(hectareasAmpliadas).minus(hectareasUsadas),
@@ -1748,7 +2010,7 @@ export async function editarMovimiento(
 
           if (hectareas.gt(disponibles)) {
             throw crearError(
-              `Superficie insuficiente. Disponibles: ${disponibles.toFixed(4)} ha.`,
+              `Superficie insuficiente en el ciclo original. Disponibles: ${disponibles.toFixed(4)} ha.`,
               409,
             );
           }
@@ -1970,7 +2232,21 @@ export async function editarAplicacionHerbicidas(
   return prisma.$transaction(
     async (tx) => {
       // 1. Consultar la aplicación y todos sus movimientos originales.
-      const aplicacion = await tx.aplicacionHerbicida.findUnique({
+      let aplicacion = await tx.aplicacionHerbicida.findUnique({
+        where: { id },
+        include: {
+          movimientos: {
+            orderBy: { id: "asc" },
+          },
+        },
+      });
+
+      if (!aplicacion) {
+        throw crearError("La aplicación no existe.", 404);
+      }
+
+      await bloquearLoteTx(tx, aplicacion.loteId);
+      aplicacion = await tx.aplicacionHerbicida.findUnique({
         where: { id },
         include: {
           movimientos: {
@@ -2066,62 +2342,71 @@ export async function editarAplicacionHerbicidas(
         herbicidas.set(producto.herbicidaId.toString(), herbicida);
       }
 
-      // 4. Iniciar el ciclo del lote si todavía no existe.
-      await iniciarCicloSiNecesarioTx(
-        tx,
-        loteId,
-        fechaMovimiento,
-        responsableId,
-      );
-
-      const loteCiclo = await tx.loteHerbicida.findUnique({
-        where: { id: loteId },
-        select: { fechaInicioCiclo: true },
-      });
-
-      if (!loteCiclo) {
-        throw crearError("No fue posible consultar el ciclo del lote.", 404);
+      // 4. Identificar el ciclo histórico original de la aplicación.
+      // Una rectificación nunca inicia, cierra ni reinicia ciclos.
+      if (loteId !== aplicacion.loteId) {
+        throw crearError(
+          "La rectificación debe conservar el lote original para no afectar otro ciclo.",
+          409,
+        );
       }
 
-      // 5. Validar superficie excluyendo la aplicación que se rectifica.
+      const cicloOriginal = await obtenerCicloHistoricoPorFechaTx(
+        tx,
+        aplicacion.loteId,
+        aplicacion.fechaAplicacion,
+      );
+
+      if (
+        !cicloOriginal.rangos.some(
+          (rango) =>
+            fechaMovimiento >= rango.fechaInicio &&
+            (!rango.fechaFin || fechaMovimiento <= rango.fechaFin),
+        )
+      ) {
+        throw crearError(
+          "La fecha rectificada debe permanecer dentro del ciclo original de la aplicación.",
+          409,
+        );
+      }
+
+      // 5. Validar superficie dentro del ciclo original, excluyendo
+      // todos los movimientos de la aplicación que se está rectificando.
       const otrasSuperficies = await tx.movimientoHerbicida.aggregate({
         where: {
           loteId,
           tipoMovimiento: "SALIDA",
-          fechaMovimiento: {
-            gte: loteCiclo.fechaInicioCiclo ?? new Date(0),
-          },
-          OR: [
-            { aplicacionId: null },
+          AND: [
+            crearFiltroFechasCiclo(cicloOriginal),
             {
-              aplicacionId: { not: id },
-              rolEnAplicacion: "PRINCIPAL",
+              OR: [
+                { aplicacionId: null },
+                {
+                  aplicacionId: { not: id },
+                  rolEnAplicacion: "PRINCIPAL",
+                },
+              ],
             },
           ],
         },
-        _sum: {
-          hectareasRegistradas: true,
-        },
+        _sum: { hectareasRegistradas: true },
       });
 
       const ampliaciones = await tx.solicitudAmpliacionLoteHerbicida.aggregate({
         where: {
           loteId,
           estado: "APROBADA",
+          fechaInicioCiclo: cicloOriginal.fechaInicio,
         },
-        _sum: {
-          hectareasAutorizadas: true,
-        },
+        _sum: { hectareasAutorizadas: true },
       });
 
       const hectareasOcupadas = new Decimal(
         otrasSuperficies._sum.hectareasRegistradas?.toString() ?? "0",
       );
-
       const hectareasAmpliadas = new Decimal(
         ampliaciones._sum.hectareasAutorizadas?.toString() ?? "0",
       );
-
       const hectareasDisponibles = Decimal.max(
         new Decimal(0),
         areaNetaLote.plus(hectareasAmpliadas).minus(hectareasOcupadas),
@@ -2129,7 +2414,7 @@ export async function editarAplicacionHerbicidas(
 
       if (hectareas.gt(hectareasDisponibles)) {
         throw crearError(
-          `Superficie insuficiente. Disponibles: ${hectareasDisponibles.toFixed(4)} ha.`,
+          `Superficie insuficiente en el ciclo original. Disponibles: ${hectareasDisponibles.toFixed(4)} ha.`,
           409,
         );
       }
